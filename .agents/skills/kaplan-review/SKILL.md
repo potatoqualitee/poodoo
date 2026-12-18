@@ -25,6 +25,8 @@ Start with the exact IDs, versions, screenshots or brief in the request. Limit f
 
 ## Judge a walking scene
 
+For a playable build, compare the [approved H3 study](../../../art-direction/h3-lane-v03/scene.png) with the actual [phone viewport on entry](../kaplan-test/SKILL.md#check-the-walking-view). Include the controls in the frame. Check legibility while walking and inspect the approach, overlap and exit around scenery. A still or a cropped canvas alone cannot show whether a player can use the controls or walk behind an object.
+
 View the [mill social card](../../../game/public/art/poodoo-wide.jpg) beside the exported scene at equal display width, then inspect the candidate at 1×. Compare the [matching materials](../kaplan-art/references/style.md#bring-the-mill-into-a-walking-scene) at a useful size. A passing PNG check establishes dimensions and transparency only.
 
 - **Playability.** Can you find the visitor, planted feet and route immediately in sun and shade?

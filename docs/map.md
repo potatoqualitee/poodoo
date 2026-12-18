@@ -46,4 +46,4 @@ Run `npm run tiles` to compile the source map and [H1 overlay](../world/holy-ros
 
 Read each layer as `[row][column]`. A value of 1 marks cemetery ground in `terrain`, a mapped lane centreline in `paths` or a mapped building footprint in `obstacles`. The spawn and junction coordinates use `[column, row]`. The compiler fills gaps at diagonal steps so the visitor can reach each junction using four directions.
 
-The spawn is provisional. The grid describes mapped geometry. Physical clearance, access and grave locations remain unverified. Player collision is a later task.
+The spawn is provisional. The walking view uses the terrain and obstacle layers for collision. The grid describes mapped geometry. Physical clearance, access and grave locations remain unverified.

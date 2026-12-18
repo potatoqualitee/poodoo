@@ -13,7 +13,7 @@ const workflows = {
   'stardew-art': 'guide pixel-art technique',
   'art-restraint': 'simplify a busy rendering',
   'kaplan-review': 'compare candidates or map captures privately',
-  'kaplan-test': 'verify the build and map navigation'
+  'kaplan-test': 'verify the build, navigation and first screen on mobile'
 }
 
 export function skillContext(event) {
@@ -57,17 +57,19 @@ export function skillContext(event) {
   const preview = matches(/\b(?:town map|map (?:preview|renderer|geometry|boundary|data|projection|scale))\b/)
   // Match roadmap assignments without treating HTML headings as milestones.
   const tasks = new Set()
-  for (const match of prompt.matchAll(/(?<!<)\bh[123]\b(?! (?:heading|tag|font|style|element))/g)) {
+  for (const match of prompt.matchAll(/(?<!<)\bh[1-5]\b(?! (?:heading|tag|font|style|element))/g)) {
     if (matches(/\btasks\.md\b/) ||
         /\b(?:task|milestone|tackle|implement|work on|do|start|finish|try|retry|redo|complete|resume)\s+$/.test(prompt.slice(0, match.index))) {
       tasks.add(match[0])
     }
   }
   const tiles = tasks.has('h2') || matches(/\b(?:walking grid|npm run tiles|holy-rosary-tiles|pipeline[\\/]tiles\.py)\b/)
-  const cemetery = tasks.has('h1') || tasks.has('h3') || matches(/\b(?:holy rosary|cossinade|cemeter(?:y|ies))\b/)
+  const walking = tasks.has('h4') || matches(/\b(?:walk holy rosary|walking (?:controls|view)|direction pad|walk\.spec\.ts)\b/)
+  const scene = tasks.has('h3') || tasks.has('h5')
+  const cemetery = tasks.has('h1') || scene || matches(/\b(?:holy rosary|cossinade|cemeter(?:y|ies))\b/)
   const laneMap = (cemetery || matches(/\bmap\b/)) && matches(/\b(?:lanes?|junctions?|service roads?)\b/)
   const siteAccess = cemetery && matches(/\b(?:spawn|entrances?|gates?|overlay)\b/)
-  if (tasks.has('h1') || tiles || laneMap || siteAccess || mapWork || mapSource ||
+  if (tasks.has('h1') || tiles || walking || laneMap || siteAccess || mapWork || mapSource ||
       (preview && !selected.has('kaplan-place') && !selected.has('kaplan-review'))) {
     selected.add('kaplan-map')
   }
@@ -77,14 +79,14 @@ export function skillContext(event) {
   if (walk || matches(/\bstardew(?: valley)?\b/)) selected.add('stardew-art')
   if (matches(/\b(?:too busy|too detailed|overdecorated|overworked|simplify|less detail)\b/) &&
       matches(/\b(?:art|artwork|scene|drawing|sprites?|image|render|pixels?|illustration|grass tiles?|textures?)\b/)) selected.add('art-restraint')
-  if (tasks.has('h3')) selected.add('kaplan-review')
-  if (tiles || matches(/\b(?:npm (?:test|run check(?!:))|playwright|e2e|end-to-end)\b/) ||
+  if (scene) selected.add('kaplan-review')
+  if (tiles || walking || tasks.has('h5') || matches(/\b(?:npm (?:test|run check(?!:))|playwright|e2e|end-to-end)\b/) ||
       matches(/\b(?:verify|test|check|validate) (?:the )?(?:build|game|preview|map navigation|pipeline)\b/)) {
     selected.add('kaplan-test')
   }
 
   const residential = home && (review || matches(/\b(?:design|revise|sketch|redesign|draw|render|make|create)\b/))
-  const art = tasks.has('h3') || isArtRequest(prompt) || residential || conversion ||
+  const art = scene || isArtRequest(prompt) || residential || conversion ||
     selected.has('stardew-art') || selected.has('art-restraint')
   if (home && (art || matches(/\b(?:recipes?|house factory)\b/))) selected.add('kaplan-houses')
   if (!art && !selected.size) return

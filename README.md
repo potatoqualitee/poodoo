@@ -12,7 +12,9 @@ Choose **Explore map** to see 2.8 km of Kaplan from west to east, including the 
 
 Use **Town map** to zoom back out or **Back to title** to return to the cover. On a keyboard, press **Enter** on the cover and **Esc** on the map. If the main site is down, [open the backup site](https://poodoo-9ar.pages.dev/).
 
-**What’s next?** Today you can switch between the two map views. The [first playable visit](TASKS.md) will let you walk down a lane, meet someone, read a memory and pick up where you left off. A character creator and a private family journal are planned for later.
+Choose **Walk Holy Rosary** to explore the mapped grounds. Use the arrow keys, WASD or hold an on-screen direction. The orange marker shows the provisional starting point. The walking view uses a simplified map. Physical access and obstacles have not been surveyed.
+
+**What’s next?** The [first playable visit](TASKS.md) will let you meet someone, read a memory and pick up where you left off. A character creator and a private family journal are planned for later.
 
 ## Install and explore offline
 
@@ -60,7 +62,7 @@ Linux dependencies live in a Docker volume, separate from Windows `node_modules`
 
 Start with [the map renderer](game/src/atlas.ts), [the map generator](pipeline/map.py) or [the browser test](tests/atlas.spec.ts). The [map notes](docs/map.md) explain the coordinates and known gaps. Keep the original extract and cover unchanged. Put manual map corrections in [world/](world/).
 
-Run `npm run check` after code changes. For visual changes, review the cover, town and cemetery screenshots in `poodoo-prairie-tests` in your system temporary directory. The next run replaces them.
+Run `npm run check` after code changes. For visual changes, review the cover, town, cemetery and walking screenshots in `poodoo-prairie-tests` in your system temporary directory. Check `walking-initial.png` for the whole scene and all four directions before scrolling. The next run replaces the captures.
 
 Keep personal references out of public builds and tracked files. Use the private inbox workflow below.
 
@@ -97,7 +99,7 @@ The [PNG checker](.agents/skills/kaplan-art/SKILL.md#before-delivery) also accep
 
 | Command | Result |
 | --- | --- |
-| `npm run dev` | Regenerate map data and start Vite on loopback port 5173. |
+| `npm run dev` | Regenerate map and walking grid data and start Vite on loopback port 5173. |
 | `npm run map` | Validate the extract and rebuild the preview and source report. |
 | `npm run tiles` | Compile the [Holy Rosary walking grid](docs/map.md#holy-rosary-walking-grid) locally from the pinned map and H1 overlay. |
 | `npm run inbox` | Index local references and report new, changed and removed files. |

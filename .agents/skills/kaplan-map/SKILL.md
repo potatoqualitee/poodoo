@@ -1,6 +1,6 @@
 ---
 name: kaplan-map
-description: Check Kaplan lane junctions, road connections, entrances, H1 overlays and the H2 walking grid. Rebuild or debug the north-up Overture map, west extension and Holy Rosary preview. Use kaplan-place for private street matches.
+description: Check Kaplan lane junctions, entrances, H1 overlays, the H2 walking grid and H4 movement. Rebuild or debug the north-up Overture map, Holy Rosary walking view and touch controls. Use kaplan-place for private street matches.
 ---
 
 # Check the map in metres
@@ -29,6 +29,8 @@ For tile work, follow the [walking grid notes](../../../docs/map.md#holy-rosary-
 Compare two builds byte for byte. Check the spawn against the overlay, terrain, path and obstacle layers. Traverse open path cells from spawn using only shared edges and compare the reached junctions with the original overlay. Repair any missing connections and repeat the check. A provisional spawn suffices for testing the grid. Physical access remains a separate question.
 
 ## Diagnose the preview
+
+For walking changes, trace the [camera and controls](../../../game/src/walk.ts) and [footprint checks](../../../game/src/collision.ts) back to the grid. Check the visitor against a blocked edge and a building, then walk back to the provisional start. If the scene or controls are clipped, follow [the first-screen checks](../kaplan-test/SKILL.md#check-the-walking-view) and adjust the layout without changing world coordinates. Reopen both maps afterward.
 
 | Symptom | Check first |
 | --- | --- |

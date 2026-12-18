@@ -69,6 +69,7 @@
           <nav aria-label="Map views">
             <button id="town" aria-pressed="true">Town map</button>
             <button id="rosary" aria-pressed="false">Holy Rosary Cemetery</button>
+            <button id="walk">Walk Holy Rosary</button>
           </nav>
           <ul aria-label="Map key">
             <li>Roads</li>
@@ -79,6 +80,7 @@
         </div>
         <figure>
           <div id="map" role="img" aria-label="North-up map of Kaplan"></div>
+          <div id="walking" hidden></div>
           <figcaption>
             <span><span id="scale" aria-live="polite"></span> ·
               <a href="/generated/kaplan.json" download>Map data</a> ·
@@ -87,6 +89,15 @@
             <a href="https://docs.overturemaps.org/attribution/">Overture Maps Foundation</a></span>
           </figcaption>
         </figure>
+        <div id="walk-controls">
+          <p>Use arrow keys, WASD or hold a button.<br>Orange marks the provisional start.</p>
+          <div class="directions" role="group" aria-label="Walking controls">
+            <button data-direction="up" aria-label="Walk north">↑</button>
+            <button data-direction="left" aria-label="Walk west">←</button>
+            <button data-direction="down" aria-label="Walk south">↓</button>
+            <button data-direction="right" aria-label="Walk east">→</button>
+          </div>
+        </div>
       </section>
     </main>
   </body>
