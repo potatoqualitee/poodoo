@@ -1,0 +1,112 @@
+name: PR preview
+
+# Run only the trusted workflow and allowlist from main with deployment access.
+on:
+  workflow_run:
+    workflows: [Site]
+    types: [completed]
+  pull_request_target:
+    branches: [main]
+    types: [closed]
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+  deployments: write
+
+env:
+  PR: ${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number }}
+  WRANGLER_SEND_METRICS: 'false'
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: >-
+      (github.event_name == 'pull_request_target' &&
+       github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.pull_requests[0].base.ref == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: preview
+      deployment: false
+    steps:
+      - name: Check PR state and skip superseded builds
+        id: state
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          [[ "$PR" =~ ^[1-9][0-9]*$ ]]
+          data=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR")
+          if [[ $(jq -r .state <<< "$data") == closed ]]; then
+            echo "action=remove" >> "$GITHUB_OUTPUT"
+          elif [[ $(jq -r .head.sha <<< "$data") == "$SHA" ]]; then
+            echo "action=deploy" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.state.outputs.action != ''
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.state.outputs.action != ''
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.state.outputs.action == 'deploy'
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          name: site
+          path: game/dist
+      - name: Validate static files without running PR code
+        if: steps.state.outputs.action == 'deploy'
+        run: node scripts/check-site.mjs
+      - name: Update the PR site
+        if: steps.state.outputs.action == 'deploy'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_TOKEN }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          npx --yes wrangler@4.176.0 pages deploy game/dist --project-name poodoo \
+            --branch "pr-$PR" --commit-hash "$SHA" --commit-message "Preview PR $PR"
+      - name: Remove this PR's preview deployments
+        if: steps.state.outputs.action == 'remove'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_TOKEN }}
+        run: node scripts/remove-preview.mjs
+      - name: Update the GitHub deployment on the PR
+        if: steps.state.outputs.action != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          ACTION: ${{ steps.state.outputs.action }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY/deployments"
+          if [[ "$ACTION" == deploy ]]; then
+            url="https://pr-$PR.poodoo-9ar.pages.dev/"
+            curl -fsS --retry 8 --retry-all-errors --retry-delay 4 "$url" -o /dev/null
+            id=$(jq -n --arg ref "$SHA" --arg env "pr-$PR" \
+              '{ref:$ref, environment:$env, auto_merge:false, required_contexts:[],
+                transient_environment:true, production_environment:false}' |
+              gh api "$api" --input - --jq .id)
+            gh api "$api/$id/statuses" -f state=success -f environment_url="$url" --silent
+            echo "[Open preview for PR #$PR]($url)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            id=$(gh api "$api?environment=pr-$PR&per_page=1" --jq '.[0].id // empty')
+            if [[ -n "$id" ]]; then
+              gh api "$api/$id/statuses" -f state=inactive --silent
+            fi
+          fi

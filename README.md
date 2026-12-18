@@ -72,7 +72,7 @@ Keep personal references out of public builds and tracked files. Use the private
 | `npm run dev` | Regenerate map data and start Vite on loopback port 5173. |
 | `npm run map` | Validate the extract and rebuild the preview and source report. |
 | `npm run inbox` | Index local references and report new, changed and removed files. |
-| `npm test` | Test coordinates, validation and incremental indexing using synthetic references. |
+| `npm test` | Test coordinates, validation, incremental indexing and PR preview cleanup with synthetic data. |
 | `npm run build` | Generate the map, type-check TypeScript and bundle the app and versioned offline cache list into `game/dist/`. |
 | `npm run test:e2e` | Build and test the production bundle in desktop and phone-sized Chromium using temporary port 4173. |
 | `npm run check` | Run tests, build and browser checks together. |
@@ -115,7 +115,21 @@ Keep personal material out of `game/public/`, source code and tracked documents.
 
 The primary site runs on [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/). Wrangler manages the [custom domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) `poodoo.town` on the `poodoo-town` Worker, including DNS and HTTPS. Leave the root hostname assigned to that Worker. The same build also goes to [Cloudflare Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) project `poodoo` on production branch `main` to keep the original link working.
 
-Git pushes do not publish changes. Run `npm run deploy` only when you intend to publish the current checkout, including any uncommitted changes. Follow it with `npm run test:live`. To test only the primary site, use `npm run test:live -- --project=town-*`. The deployment command uses the signed-in Wrangler profile. On a new machine, run `npx wrangler@4.176.0 login` first.
+The [Site workflow](.github/workflows/site.yml) runs `npm run check` and validates the public files. Each push to `main`, including a merged PR, publishes the tested bundle to both hosts and checks their service workers. The existing Worker domain stays in place.
+
+Open a PR to `main` from a branch in this repository for a public preview. After checks pass, use **View deployment** on the PR or the link in the [PR preview workflow](.github/workflows/preview.yml) summary. The URL follows the pattern `https://pr-123.poodoo-9ar.pages.dev/` and updates with each successful build. Closing or merging the PR removes its Pages deployments. Fork PRs run checks only.
+
+Deployment jobs use GitHub environments restricted to the `main` branch. The preview job runs the workflow and file validator from `main` and treats PR artifacts as static files. Keep these secrets in the indicated environments.
+
+| Secret | Environments | Cloudflare access |
+| --- | --- | --- |
+| `CLOUDFLARE_ACCOUNT_ID` | `preview`, `production` | Account containing the two sites |
+| `CLOUDFLARE_PAGES_TOKEN` | `preview`, `production` | [Cloudflare Pages Edit](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/) for the hosting account |
+| `CLOUDFLARE_WORKER_TOKEN` | `production` | [Workers Editor](https://developers.cloudflare.com/workers/authorization/workers/) scoped to `poodoo-town` |
+
+Keep DNS and route permissions off both tokens. A Pages Edit token can also change the mirror, so keep it out of the PR build job.
+
+For manual recovery, `npm run deploy` publishes the current checkout, including any uncommitted changes. Follow it with `npm run test:live`. To test only the primary site, use `npm run test:live -- --project=town-*`. The manual deployment command uses the signed-in Wrangler profile. On a new machine, run `npx wrangler@4.176.0 login` first.
 
 Only `game/dist/` is uploaded. Review the content as well as the filenames. The [file check](scripts/check-site.mjs) rejects unexpected paths and symlinks. When intentionally adding a new public asset, review its permissions before updating the allowed paths. See [domain checks](docs/domain.md) for DNS and HTTPS troubleshooting.
 
