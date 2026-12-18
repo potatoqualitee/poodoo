@@ -1,0 +1,4 @@
+interface:
+  display_name: "Kaplan Cajun Culture"
+  short_description: "Keep Poodoo Prairie true to Kaplan and its people"
+  default_prompt: "Use $kaplan-culture to check this Poodoo Prairie scene for local details, wording and anything that feels out of place."

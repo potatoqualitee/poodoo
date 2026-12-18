@@ -1,0 +1,4 @@
+interface:
+  display_name: "Kaplan Cemeteries and Catholic Funerals"
+  short_description: "Check Holy Rosary, Vincent Funeral Home and local customs"
+  default_prompt: "Use $kaplan-cemetery to review a Holy Rosary visit for local markers, Catholic imagery, names and funeral customs."

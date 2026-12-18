@@ -1,0 +1,4 @@
+interface:
+  display_name: "Stardew Valley Art Direction"
+  short_description: "Design original farm-town pixel art at game scale"
+  default_prompt: "Use $stardew-art to design an original villager and a porch house that read together at native size."
