@@ -1,8 +1,16 @@
 import { expect, test } from '@playwright/test';
 
-test('shared links work without JavaScript', async ({ browser, baseURL }) => {
-  const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
-  await page.goto('/');
+test('Facebook can fetch shared links without JavaScript', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({
+    baseURL,
+    javaScriptEnabled: false,
+    userAgent: 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)',
+  });
+  const robots = await page.request.get('/robots.txt');
+  expect(robots.status()).toBe(200);
+  expect(await robots.text()).toMatch(/^User-agent: facebookexternalhit\r?\nAllow: \/\r?$/im);
+  const response = await page.goto('/');
+  expect(response?.status()).toBe(200);
   const home = 'https://poodoo.town/';
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', home);
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', home);
@@ -27,6 +35,7 @@ test('shared links work without JavaScript', async ({ browser, baseURL }) => {
       await expect(page.locator(`meta[property="og:image:${key}"]`).nth(index)).toHaveAttribute('content', String(value));
     }
     const response = await page.request.get('/art/poodoo-' + name + '.jpg');
+    expect(response.status()).toBe(200);
     expect(response.headers()['content-type']).toContain('image/jpeg');
     expect((await response.body()).length).toBeLessThan(500_000);
   }
