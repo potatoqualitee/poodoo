@@ -66,7 +66,17 @@ Keep personal references out of public builds and tracked files. Use the private
 
 ### Make a house
 
-Open [House factory](tools/houses/index.html) from disk to edit a fictional house, compare local photos and export a grouped SVG or transparent PNG. Run `npm run houses` for a sample street. The [developer guide](tools/houses/README.md) covers private batches, the recipe format and adding new parts. The editor runs offline and stays outside the game.
+Open [House factory](tools/houses/index.html) from disk to edit a fictional house, compare local photos and export a grouped SVG or transparent PNG. Choose Dawn, Day, Evening or Night for the whole street. Run `npm run houses` for the daylight sample or `npm run houses -- --time night` to see it after dark. The [developer guide](tools/houses/README.md) covers private batches, the recipe format and adding new parts. The editor runs offline and stays outside the game.
+
+### Make street art from a photo, video or folder
+
+In a Codex chat for this project, run [`$kaplan-street`](.agents/skills/kaplan-street/SKILL.md) with a local path. For example, use `$kaplan-street videos/` for a folder or `$kaplan-street "inbox/buildings/front view.jpg"` for one photo. This uses the local House factory, FFmpeg and ffprobe.
+
+Codex selects views and draws up to three distinct subjects, including storefronts, homes, trees, vehicles and street fixtures. The [recognition guide](.agents/skills/kaplan-street/references/recognition.md) covers the details that make a place feel familiar. Review the private gallery at native scale, switch the signs on and off and compare four lighting variants. To process the rest, use `$kaplan-street continue videos/` with the same path and any feedback. The checkpoint and review notes stay in `review/streets/`, separate from generated sprites. The skill leaves originals, approved assets and the game unchanged.
+
+Try a fictional corner without any personal media. Run `node .agents/skills/kaplan-street/scripts/example.mjs` and open `review/street-sign-study/index.html`. The [object recipe guide](.agents/skills/kaplan-street/references/objects.md) explains how to preserve custom architecture and place objects in a scene.
+
+Use [`$kaplan-place`](.agents/skills/kaplan-place/SKILL.md) with the study directory to compare the artwork with the real town grid. The offline overlay keeps suggested matches separate from confirmed locations. Objects with insufficient evidence stay unplaced. The public game remains a map preview.
 
 <details>
 <summary>Commands for development, testing and publishing</summary>

@@ -4,6 +4,7 @@ const photos = new Map();
 let collection = structuredClone(Houses.examples);
 let index = 0,
   mode = 'house',
+  time = 'day',
   dirty = false,
   photoUrl;
 const current = () => collection[index];
@@ -11,20 +12,34 @@ const first = () => Math.floor(index / 3) * 3;
 const neighbors = () => collection.slice(first(), first() + 3);
 const uri = (art) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(art.svg);
 
+for (const value of Houses.times) {
+  const button = document.createElement('button');
+  button.dataset.time = value;
+  button.textContent = value[0].toUpperCase() + value.slice(1);
+  button.onclick = () => {
+    time = value;
+    render();
+  };
+  byId('times').append(button);
+}
+
 function render() {
   const h = current();
-  const sprite = Houses.house(h);
+  const sprite = Houses.house(h, time);
   const scene =
     mode === 'sprite'
       ? sprite
-      : Houses.street(mode === 'street' ? neighbors() : [h], byId('visitor').checked);
+      : Houses.street(mode === 'street' ? neighbors() : [h], byId('visitor').checked, time);
   byId('visitor').disabled = mode === 'sprite';
   byId('stage').className = mode;
+  byId('stage').dataset.time = time;
   byId('scene').src = uri(scene);
-  byId('scene').alt = mode === 'street' ? 'Comparison street' : 'House ' + h.id;
+  byId('scene').alt = (mode === 'street' ? 'Comparison street' : 'House ' + h.id) + ' · ' + time;
   byId('size').textContent = sprite.width + ' × ' + sprite.height + ' px sprite';
   for (const button of document.querySelectorAll('[data-view]'))
     button.setAttribute('aria-pressed', mode === button.dataset.view);
+  for (const button of byId('times').children)
+    button.setAttribute('aria-pressed', time === button.dataset.time);
   byId('count').textContent = index + 1 + ' / ' + collection.length;
   byId('back').disabled = first() === 0;
   byId('next').disabled = first() + 3 >= collection.length;
@@ -34,7 +49,7 @@ function render() {
       button.setAttribute('aria-pressed', h === item);
       const img = new Image();
       img.alt = '';
-      img.src = uri(item === h ? sprite : Houses.house(item));
+      img.src = uri(item === h ? sprite : Houses.house(item, time));
       button.append(img, item.id);
       button.onclick = () => select(first() + i);
       return button;
@@ -209,11 +224,13 @@ byId('save').onclick = () => {
   download('houses.json', 'data:application/json;charset=utf-8,' + encodeURIComponent(json));
   dirty = false;
 };
-byId('svg').onclick = () => download(current().id + '.svg', uri(Houses.house(current())));
-byId('png').onclick = async () => {
-  const h = current();
-  download(h.id + '.png', await Houses.png(Houses.house(h)));
-};
+async function exportSprite(format) {
+  const name = current().id + (time === 'day' ? '' : '-' + time);
+  const sprite = Houses.house(current(), time);
+  download(name + '.' + format, format === 'svg' ? uri(sprite) : await Houses.png(sprite));
+}
+byId('svg').onclick = () => exportSprite('svg');
+byId('png').onclick = () => exportSprite('png');
 byId('open').onclick = () => byId('recipes').click();
 byId('recipes').onchange = async (e) => {
   const file = e.target.files[0];

@@ -33,3 +33,6 @@ Thumbs.db
 /world/generated/*
 !/world/generated/.gitkeep
 /game/public/generated/
+
+# Local videos for extraction
+/videos/

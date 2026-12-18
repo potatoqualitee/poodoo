@@ -1,0 +1,4 @@
+interface:
+  display_name: "Place a Kaplan Street Study"
+  short_description: "Match street art to Kaplan map features for private review"
+  default_prompt: "Use $kaplan-place to compare this street study with the Kaplan map and show supported and unresolved matches in a private overlay."

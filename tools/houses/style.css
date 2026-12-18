@@ -36,6 +36,14 @@ button.primary, .switch button[aria-pressed=true], button.primary:hover:enabled 
 .switch button { border-radius: 0; border-right-width: 0 }
 .switch button:first-child { border-radius: 6px 0 0 6px }
 .switch button:last-child { border-radius: 0 6px 6px 0; border-right-width: 1px }
+.switch button:focus-visible { z-index: 1 }
+.preview-controls { flex-wrap: wrap }
+#times button { flex: 1; padding-inline: 10px }
+#times button[aria-pressed=true] { background: var(--sky); border-color: var(--sky) }
+[data-time=dawn] { --sky: #605679 }
+[data-time=day] { --sky: var(--pine) }
+[data-time=evening] { --sky: #9c422b }
+[data-time=night] { --sky: #303963 }
 label, output, #size, p, footer { font-size: 14px; color: #565f61 }
 label { font-weight: 600 }
 input { accent-color: var(--pine); margin: 0; width: 17px; height: 17px }
@@ -50,7 +58,10 @@ input[type=range] { width: 100%; margin-top: 5px }
   background: repeating-conic-gradient(#dbdcd1 0% 25%, #f6f3eb 0% 50%) 0 0/24px 24px;
   overflow: hidden;
 }
-#stage.street { aspect-ratio: auto; background: #69a134 }
+#stage.street { aspect-ratio: auto; background: var(--ink) }
+#stage.sprite:is([data-time=evening], [data-time=night]) {
+  background-image: repeating-conic-gradient(#39415d 0% 25%, #414b68 0% 50%);
+}
 #scene, #cards img { display: block; width: 100%; image-rendering: pixelated }
 #stage.sprite #scene { width: 82%; max-height: 100%; object-fit: contain }
 .under { margin-bottom: 24px }
@@ -82,4 +93,7 @@ footer { margin-top: 24px }
   .panel { padding: 14px }
   #size { font-size: 12px }
   h1 { font-size: 30px }
+}
+@media (max-width: 640px), (min-width: 901px) and (max-width: 1120px) {
+  #times { width: 100% }
 }

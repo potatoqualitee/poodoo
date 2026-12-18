@@ -30,11 +30,12 @@
   <p id="error" role="alert" hidden></p>
   <main>
     <section aria-label="Preview">
-      <div class="bar">
-        <div class="row switch" aria-label="View">
+      <div class="bar preview-controls">
+        <div class="row switch" role="group" aria-label="View">
           <button data-view="house">House</button><button data-view="street">Street</button><button data-view="sprite">Sprite</button>
         </div>
         <label><input id="visitor" type="checkbox"> Visitor</label>
+        <div id="times" class="row switch" role="group" aria-label="Time of day"></div>
       </div>
       <div id="stage"><img id="scene" alt="Fictional house preview"></div>
       <div class="bar under">
@@ -79,6 +80,6 @@
       </details>
     </section>
   </main>
-  <footer>Local workshop · Preview scenery and the visitor stay out of sprite exports.</footer>
+  <footer>SVG and PNG use the selected light. Recipes work at any time of day. Scenery and visitors stay in the preview.</footer>
 </body>
 </html>

@@ -120,11 +120,87 @@ const Houses = (() => {
     return batch.houses;
   }
 
+  const treeLeaves = ['#173e3c', '#275b42', '#448239', '#7fa534', '#b4c638'];
+  const plantLeaves = ['#143f3c', '#275e45', '#518334', '#87ae37', '#b6cb45'];
+  const grass = ['#69a134', '#acc435', '#528536', '#3c793d', '#235642'];
+  const glass = ['#485470', '#647791', '#8fa2b2', '#c9d2cd'];
+  // The same light falls on the building, the lot and the visitor. Keep the
+  // daylight fills as material samples, with separate ramps for sky and plants.
+  const lighting = {
+    dawn: {
+      sky: ['#252644', '#716f99', '#ffdfb5'],
+      pigment: 0.65,
+      leaves: ['#172e46', '#204957', '#326962', '#649569', '#b9bb74'],
+      grass: ['#56876a', '#9eb675', '#41736a', '#345563', '#233d50'],
+      glass: ['#343958', '#636588', '#d09091', '#ffd0a0'],
+      ridge: '#ffcb91',
+    },
+    day: null,
+    evening: {
+      sky: ['#291b43', '#845379', '#ffbb82'],
+      pigment: 0.55,
+      leaves: ['#19233c', '#224341', '#446039', '#938137', '#edaa46'],
+      grass: ['#586e41', '#cc9c42', '#43593c', '#344348', '#232d3f'],
+      glass: ['#302747', '#594679', '#b85672', '#ff9862'],
+      ridge: '#ff9959',
+    },
+    night: {
+      sky: ['#101534', '#39477e', '#92aed6'],
+      pigment: 0.28,
+      leaves: ['#0c1933', '#102943', '#163d52', '#205767', '#377478'],
+      grass: ['#214759', '#35717a', '#183a50', '#122e49', '#0d203d'],
+      glass: ['#131f40', '#1d3056', '#344c7c', '#5574a0'],
+      ridge: '#778ed0',
+    },
+  };
+  const times = Object.keys(lighting);
+
+  function palette(time) {
+    const light = lighting[time];
+    if (!light) return (fill) => fill;
+    const colors = new Map([[ink, light.sky[0]]]);
+    function ramp(samples, shades) {
+      samples.forEach((fill, i) => colors.set(fill, shades[i]));
+    }
+    ramp(treeLeaves, light.leaves);
+    ramp(plantLeaves, light.leaves);
+    ramp(grass, light.grass);
+    colors.set('#3c7438', light.grass[3]);
+    ramp(glass, light.glass);
+
+    // Interpolate shadow, midtone and highlight by value, then restore some
+    // material color. Resolve each distinct paint once, even on a tiled roof.
+    const rgb = (hex) => hex.slice(1).match(/../g).map((v) => parseInt(v, 16));
+    const sky = light.sky.map(rgb);
+    return (fill) => {
+      if (!colors.has(fill)) {
+        const [r, g, b] = rgb(fill);
+        const value = (3 * r + 6 * g + b) / 10;
+        const level = Math.max(0, Math.min(2, (value - 40) / 100));
+        const i = level < 1 ? 0 : 1;
+        const channels = [r, g, b].map((c, j) => {
+          const lit = sky[i][j] + (sky[i + 1][j] - sky[i][j]) * (level - i);
+          const v = Math.round(lit + (c - value) * light.pigment);
+          return Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0');
+        });
+        colors.set(fill, '#' + channels.join(''));
+      }
+      return colors.get(fill);
+    };
+  }
+  const palettes = new Map(times.map((time) => [time, palette(time)]));
+
   // Draw only integral, axis-aligned runs. Slopes keep their steps in an SVG editor at any zoom.
-  function drawing() {
+  function drawing(time) {
     const parts = [];
+    const ambient = palettes.get(time);
+    if (!ambient) throw Error('Unknown time of day.');
+    function paint(x, y, w, h, fill, opacity = 1) {
+      const alpha = opacity === 1 ? '' : ` fill-opacity="${opacity}"`;
+      if (w > 0 && h > 0) parts.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"${alpha}/>`);
+    }
     function rect(x, y, w, h, fill) {
-      if (w > 0 && h > 0) parts.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`);
+      paint(x, y, w, h, ambient(fill));
     }
     function group(name, paint, x = 0, y = 0) {
       parts.push(`<g id="${name}" transform="translate(${x} ${y})">`);
@@ -139,7 +215,7 @@ const Houses = (() => {
         sprite.svg.replace('<svg ', `<svg x="${x}" y="${y}" `).replaceAll('id="', 'id="' + prefix + '-'),
       );
     }
-    return { rect, group, place, svg };
+    return { rect, paint, group, place, svg, time, lamps: time === 'evening' || time === 'night' };
   }
 
   // Local variation by coordinate avoids re-rolling the whole facade after a small edit.
@@ -167,6 +243,7 @@ const Houses = (() => {
       left,
       right,
       door,
+      lampSide: raised && end - door === 18 ? -1 : 1,
       raised,
       start,
       end,
@@ -222,8 +299,18 @@ const Houses = (() => {
     }
   }
 
-  function windowBay(d, h, type, i) {
-    const { rect: r, group } = d,
+  // Keep the same room lit after sundown, with a second one earlier
+  // in the evening on wider fronts. Never put a light on a blank wall.
+  function litRooms(h, time) {
+    const rooms = h.bays.map((type, i) => ({ type, i, rank: noise(i, 0, h.seed) }))
+      .filter(({ type }) => type !== 'Wall' && type !== 'Door')
+      .sort((a, b) => a.rank - b.rank);
+    const count = time === 'evening' && rooms.length >= 3 ? 2 : 1;
+    return rooms.slice(0, count).map(({ i }) => i);
+  }
+
+  function windowBay(d, h, type, i, lit) {
+    const { rect: r, paint, group } = d,
       a = accents[h.accent];
     const wide = type === 'Pair',
       width = wide ? 30 : 20,
@@ -232,19 +319,34 @@ const Houses = (() => {
     r(x, 8, width, 28, ink);
     r(x + 2, 10, width - 4, 24, trim);
     r(x + 3, 11, width - 6, 21, '#30354f');
-    r(x + 4, 12, width - 8, 19, '#485470');
-    r(x + 4, 14, width - 8, 6, '#647791');
-    r(x + 4, 18, width - 8, 2, '#8fa2b2');
-    r(x + 4, 20, width - 8, 1, '#c9d2cd');
+    if (lit) {
+      group('light-' + (i + 1), () => {
+        paint(x + 4, 12, width - 8, 19, '#db6940');
+        paint(x + 5, 14, width - 10, 16, '#ffab46');
+        paint(x + 7, 14, width - 14, 14, '#ffcd60');
+        paint(x + 7, 15, width - 14, 5, '#ffefa9');
+      });
+    } else {
+      r(x + 4, 12, width - 8, 19, glass[0]);
+      r(x + 4, 14, width - 8, 6, glass[1]);
+      r(x + 4, 18, width - 8, 2, glass[2]);
+      r(x + 4, 20, width - 8, 1, glass[3]);
+    }
     r(x + 3, 21, width - 6, 2, ink);
     r(x + 3, 22, width - 6, 1, trim);
     if (wide) {
       r(-2, 10, 4, 24, ink);
       r(-1, 10, 2, 24, trim);
-    } else {
+    } else if (!lit) {
       for (const y of [26, 28, 30]) r(x + 4, y, width - 8, 1, '#878597');
     }
     r(x + 1, 33, width - 2, 2, cream);
+    if (lit) {
+      paint(x + 3, 33, width - 6, 1, '#f8ae69');
+      paint(x + 1, 10, width - 2, 24, '#ff962e', 0.18);
+      paint(x - 2, 35, width + 4, 4, '#ff8744', 0.18);
+      paint(x + 1, 39, width - 2, 2, '#ff8744', 0.09);
+    }
     if (type === 'Shutters') {
       for (const u of [x - 6, -x]) {
         r(u, 8, 6, 27, ink);
@@ -275,7 +377,7 @@ const Houses = (() => {
       });
   }
 
-  function entrance({ rect: r }, h, raised) {
+  function entrance({ rect: r, paint, group, lamps }, h, { raised, lampSide }) {
     const a = accents[h.accent];
     r(-11, 6, 22, 43, ink);
     r(-9, 8, 18, 39, cream);
@@ -292,6 +394,24 @@ const Houses = (() => {
     r(-3, 34, 7, 7, a[1]);
     r(4, 29, 3, 3, ink);
     r(4, 29, 2, 2, '#ffc554');
+    if (lamps) {
+      group('entry-light', () => {
+        // Move the lamp and its reflections together if a post blocks the latch side.
+        const lamp = (x, y, w, h, color, opacity) =>
+          paint(lampSide === 1 ? x : -x - w, y, w, h, color, opacity);
+        lamp(4, 11, 14, 19, '#ff7842', 0.18);
+        lamp(7, 13, 11, 13, '#ff7842', 0.28);
+        lamp(11, 16, 7, 7, '#ff962e', 0.44);
+        r(lampSide === 1 ? 12 : -17, 14, 5, 2, ink);
+        r(lampSide === 1 ? 13 : -16, 22, 3, 1, ink);
+        lamp(13, 16, 3, 6, '#ffad45');
+        lamp(13, 17, 3, 4, '#ffefa9');
+        lamp(7, 14, 2, 20, '#e99a5c');
+        lamp(7, 16, 2, 8, '#ffd785');
+        lamp(3, 14, 1, 12, '#dc8457');
+        paint(4, 29, 2, 2, '#ffcd60');
+      });
+    }
     const n = raised ? 4 : 3;
     r(-14, 47, 28, 5 * n + 2, ink);
     for (let i = 0; i < n; i++) {
@@ -299,6 +419,7 @@ const Houses = (() => {
       r(-12, y, 24, 2, i === 0 ? cream : '#e6c6a5');
       r(-12, y + 2, 24, 2, '#9b7f75');
       r(7, y + 2, 5, 2, '#7f6666');
+      if (lamps) paint(lampSide === 1 ? -3 - i : -12 + i, y, 15, 2, ['#ffcc7e', '#e69c65', '#c17c63', '#a16b65'][i]);
     }
   }
 
@@ -393,6 +514,17 @@ const Houses = (() => {
     const ridge = hip ? 40 : 0;
     r(l + ridge + 1, -rise - 2, w - ridge * 2 - 2, 2, c[4]);
     r(l + ridge + 1, -rise, w - ridge * 2 - 2, 1, c[1]);
+    const light = lighting[d.time];
+    if (light) {
+      d.paint(l + ridge + 1, -rise - 2, w - ridge * 2 - 2, 1, light.ridge);
+      if (d.time !== 'night') {
+        for (let i = 2; i < rise - 1; i++) {
+          const inset = hip ? Math.max(0, 40 - i * 2) : 0;
+          const x = d.time === 'dawn' ? l + inset + 1 : end - inset - 3;
+          d.paint(x, i - rise - 4, 2, 1, light.ridge);
+        }
+      }
+    }
     if (h.repair)
       group('repair', () => {
         const u = hip ? end - 53 : h.roof === 'Gable right' ? l + 10 : end - 31;
@@ -421,6 +553,8 @@ const Houses = (() => {
           if (j % 7 === 0) r(j, t - 54, 1, 24, c[1]);
           r(j, t - 34, 1, 9, ink);
           r(j, t - 31, 1, 4, j <= 0 ? cream : trim);
+          if ((d.time === 'dawn' && j < 0) || (d.time === 'evening' && j > 0))
+            d.paint(j, t - 31, 1, 2, light.ridge);
           if (t < 27) {
             r(j, t - 25, 1, 27 - t, body);
             for (let y = -22; y < 2; y += 5) if (y > t - 24) r(j, y, 1, 1, line);
@@ -487,7 +621,7 @@ const Houses = (() => {
       r(x - 6, y - 9, 12, 2, '#f3a955');
       y -= 9;
     }
-    const hue = ['#143f3c', '#275e45', '#518334', '#87ae37', '#b6cb45'];
+    const hue = plantLeaves;
     const lift = seed % 3;
     r(x - 7, y - 12 - lift, 14, 12 + lift, hue[0]);
     r(x - 9, y - 9 - lift, 18, 7 + lift, hue[0]);
@@ -517,9 +651,10 @@ const Houses = (() => {
     }
   }
 
-  function house(h) {
-    const d = drawing(),
+  function house(h, time = 'day') {
+    const d = drawing(time),
       g = geometry(h),
+      lit = d.lamps ? litRooms(h, time) : [],
       { group } = d;
     group(
       'house',
@@ -529,9 +664,9 @@ const Houses = (() => {
         h.bays.forEach((type, i) => {
           if (type === 'Wall' || type === 'Door') return;
           const x = bayCenter(i);
-          group('window-' + (i + 1), () => windowBay(d, h, type, i), x, 0);
+          group('window-' + (i + 1), () => windowBay(d, h, type, i, lit.includes(i)), x, 0);
         });
-        group('entry', () => entrance(d, h, g.raised), g.door, 0);
+        group('entry', () => entrance(d, h, g), g.door, 0);
         group('roof', () => roof(d, h, g));
         if (g.raised) group('porch', () => porch(d, h, g));
         if (h.garden !== 'None')
@@ -570,7 +705,7 @@ const Houses = (() => {
       r(x + i - 2, t, 11, 1, ink);
       r(x + i - 2, t - 4, 10, 1, '#664243');
     }
-    const leaves = ['#173e3c', '#275b42', '#448239', '#7fa534', '#b4c638'];
+    const leaves = treeLeaves;
     // Short, uneven clusters at the edge of larger patches of shade.
     function clump(cx, cy, s, color) {
       r(cx - 2 * s, cy - s, s * 4, s * 2, color);
@@ -616,7 +751,7 @@ const Houses = (() => {
   }
 
   // A 24 by 32 front-facing scale figure, preview only. Feet at (12,32).
-  function visitor({ rect: r }) {
+  function visitor({ rect: r, lamps, paint }) {
     r(4, 29, 18, 3, '#395844');
     for (const x of [6, 13]) {
       r(x, 21, 5, 11, ink);
@@ -642,17 +777,27 @@ const Houses = (() => {
     r(7, 2, 9, 3, '#ec5339');
     r(3, 5, 16, 3, ink);
     r(4, 5, 13, 2, '#ff9651');
+    if (lamps) {
+      // The visitor stands directly under the wall lamp.
+      paint(7, 2, 9, 3, '#c84d48');
+      paint(4, 5, 13, 2, '#ec8351');
+      paint(14, 2, 3, 1, '#ffc274');
+      paint(7, 8, 10, 6, '#ffae6e', 0.62);
+      for (const x of [8, 14]) r(x, 9, 2, 3, ink);
+      paint(7, 16, 10, 7, '#eb6041', 0.58);
+      paint(15, 16, 2, 5, '#ffa356');
+    }
   }
 
-  function street(list, scaleFigure = false) {
-    const d = drawing(),
+  function street(list, scaleFigure = false, time = 'day') {
+    const d = drawing(time),
       { rect: r } = d,
-      houses = list.map(house);
+      houses = list.map((h) => house(h, time));
     const lots = houses.map((g) => (list.length === 1 ? 336 : g.width + 36));
     const width = lots.reduce((a, b) => a + b),
       height = 236,
       curb = 209;
-    r(0, 0, width, height, '#69a134');
+    r(0, 0, width, height, grass[0]);
     for (let x = 6; x < width; x += 27) {
       const y = 9 + (noise(x, 0, 22) % 190);
       for (const [a, b] of [
@@ -660,8 +805,8 @@ const Houses = (() => {
         [0, -4],
         [4, -2],
       ]) {
-        r(x + a, y + b, 2, 3, '#acc435');
-        r(x + a - Math.sign(a), y + b + 3, 2, 1, '#528536');
+        r(x + a, y + b, 2, 3, grass[1]);
+        r(x + a - Math.sign(a), y + b + 3, 2, 1, grass[2]);
       }
     }
     let base = 0;
@@ -678,8 +823,13 @@ const Houses = (() => {
       if (i === 0) tree(d, base + Math.floor((lot - g.width) / 2) + 9, 82, h.seed);
       if (i === list.length - 1) tree(d, base + lot - Math.floor((lot - g.width) / 2) - 18, 90, h.seed + 8);
       if (i > 0) tree(d, base, 60, h.seed);
-      r(corner - 3, y + 1, g.right - g.left + 13, 59, '#3c793d');
-      r(corner + 1, y + 11, g.right - g.left + 5, g.raised ? 55 : 48, '#235642');
+      if (time === 'dawn' || time === 'evening') {
+        const direction = time === 'dawn' ? 1 : -1;
+        for (let j = 0; j < 7; j++)
+          r(corner + direction * j * 3, y + 34 + j * 6, g.right - g.left, 6, grass[3]);
+      }
+      r(corner - 3, y + 1, g.right - g.left + 13, 59, grass[3]);
+      r(corner + 1, y + 11, g.right - g.left + 5, g.raised ? 55 : 48, grass[4]);
       function concrete(u, v, w, len) {
         r(u - 1, v, w + 2, len, '#777073');
         r(u, v, w, len, '#bba9a4');
@@ -693,6 +843,16 @@ const Houses = (() => {
         r(Math.min(drive, door) - 10, walk - 7, Math.abs(door - drive) + 20, 16, '#bba9a4');
         r(door - 10, y + 54, 20, walk - y - 50, '#bba9a4');
         concrete(drive - 23, y + 46, 46, curb - y - 46);
+      }
+      if (d.lamps) {
+        // Only the street owns the pool on the walk. The sprite stays transparent.
+        const foot = y + (g.raised ? 69 : 64);
+        const pool = (x, y, w, h, color, opacity) =>
+          d.paint(door + (g.lampSide === 1 ? x : -x - w), y, w, h, color, opacity);
+        pool(-14, foot - 5, 33, 12, '#ff9043', 0.1);
+        pool(-9, foot, 23, 10, '#ff9043', 0.14);
+        pool(-4, foot, 15, 6, '#ff9043', 0.24);
+        pool(1, foot, 8, 3, '#ffae61', 0.32);
       }
       base += lot;
     }
@@ -729,5 +889,5 @@ const Houses = (() => {
       URL.revokeObjectURL(url);
     }
   }
-  return { examples, options, validate, house, street, png };
+  return { examples, options, times, validate, drawing, house, street, png };
 })();

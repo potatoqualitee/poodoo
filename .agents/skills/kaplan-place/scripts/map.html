@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>Kaplan · Placement review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#242b41;background:#f8f4e8;font:15px/1.45 system-ui}
+main{display:grid;grid-template-columns:19rem 1fr;height:100dvh}aside{padding:1.4rem;overflow:auto}
+h1{font:bold 30px Georgia,serif;margin:0}label{display:block;font-weight:600;margin-top:1rem}
+#sprite{max-width:100%;image-rendering:pixelated;margin-top:.5rem}
+select,button{display:block;width:100%;margin-top:.4rem;padding:.55rem;border:1px solid #aeb9af;
+  border-radius:5px;font:inherit;color:inherit;background:white}
+button{cursor:pointer}button:disabled{opacity:.5}#save{background:#205845;color:white}
+svg{width:100%;height:100%;background:#193938;touch-action:none}polygon{fill:#df9371}
+polyline{stroke:#f7e4b7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+polygon:hover,polygon.active{fill:#ffc546;stroke:#182034;stroke-width:1}
+polyline.highlight,polyline:hover{stroke:#ffbd55}
+text{font:bold 12px monospace;fill:white;paint-order:stroke;stroke:#101534;stroke-width:3}
+#marks{pointer-events:none}#detail{overflow-wrap:anywhere;font-size:13px}small{color:#566265}
+@media(max-width:720px){main{display:flex;flex-direction:column-reverse}svg{height:55dvh}aside{height:45dvh}}
+</style>
+<main>
+  <aside>
+    <h1>Kaplan</h1>
+    <small>Private placement review · North up</small>
+    <p id="count"></p>
+    <label>Candidate<select id="item"></select></label>
+    <img id="sprite" alt="Daylight candidate" hidden>
+    <label>Find a road<select id="street"><option value="">All roads</option></select></label>
+    <label>Map scale<select id="zoom"><option value="1">Whole town</option><option value="4">Neighborhood</option><option value="10">Block</option></select></label>
+    <p>Click a footprint to suggest a building. For a roadside object, select the road and then its exact ground point. Drag to pan.</p>
+    <p id="detail" aria-live="polite"></p>
+    <button id="clear">Clear proposed match</button>
+    <button id="save">Download placements</button>
+    <p><small>Gold markers are proposals. Green markers show previously confirmed matches. Changes stay in this tab until downloaded.</small></p>
+    <small>Map data © OpenStreetMap contributors and Overture Maps Foundation</small>
+  </aside>
+  <svg id="map" aria-label="Kaplan roads and building footprints">
+    <g id="roads"></g><g id="buildings"></g><g id="marks"></g>
+  </svg>
+</main>
+<script>
+const {ids,roads,buildings,bounds,state,previews} = /*DATA*/;
+const el = (id) => document.getElementById(id);
+const svg = el('map'), item = el('item'), zoom = el('zoom'), street = el('street');
+const width = bounds.max_x - bounds.min_x, height = bounds.max_y - bounds.min_y;
+const screen = ([x,y]) => [x - bounds.min_x, bounds.max_y - y];
+function shape(parent, tag, attrs) {
+  const node = document.createElementNS(svg.namespaceURI,tag);
+  for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+  el(parent).append(node);
+  return node;
+}
+const features = new Map();
+for (const road of roads) {
+  const node = shape('roads','polyline',{points:road.points.map(screen).join(' '),'stroke-width':road.width_m});
+  features.set(road.id,node);
+  node.dataset.road = road.id;
+  shapeTitle(node,road.name || 'Unnamed road');
+}
+function shapeTitle(node, value) {
+  const title = document.createElementNS(svg.namespaceURI,'title');
+  title.textContent = value;
+  node.append(title);
+}
+for (const building of buildings) {
+  const node = shape('buildings','polygon',{points:building.footprint.map(screen).join(' ')});
+  node.dataset.building = building.id;
+  features.set(building.id,node);
+}
+for (const id of ids) item.add(new Option(id,id));
+for (const name of [...new Set(roads.map(r=>r.name).filter(Boolean))].sort()) street.add(new Option(name,name));
+let center = [width/2,height/2], roadId, drag;
+function preview() {
+  const image = previews[item.value];
+  el('sprite').hidden = !image;
+  if (image) el('sprite').src = image;
+}
+function refresh() {
+  const scale = Number(zoom.value);
+  const w = width/scale, h = height/scale;
+  const x = Math.max(0,Math.min(width-w,center[0]-w/2));
+  const y = Math.max(0,Math.min(height-h,center[1]-h/2));
+  svg.setAttribute('viewBox',[x,y,w,h].join(' '));
+  el('marks').replaceChildren();
+  for (const [id,match] of Object.entries(state.matches)) {
+    const [u,v] = screen(match.point);
+    const marker = shape('marks','g',{transform:`translate(${u} ${v}) scale(${2.5/scale})`});
+    const dot = shape('marks','circle',{r:5,stroke:'#101534',fill:match.status==='confirmed'?'#9ae6a6':'#ffce56'});
+    const label = shape('marks','text',{x:7,y:3});
+    label.textContent = id;
+    marker.append(dot,label);
+  }
+  const match = state.matches[item.value];
+  for (const r of roads) features.get(r.id).classList.toggle('highlight',r.id===roadId || (street.value && r.name===street.value));
+  document.querySelectorAll('.active').forEach(n=>n.classList.remove('active'));
+  if (match) features.get(match.feature).classList.add('active');
+  el('count').textContent = (ids.length-Object.keys(state.matches).length) + ' of ' + ids.length + ' unplaced';
+  el('detail').textContent = roadId ? 'Select the ground point for this object.' :
+    match ? [match.status,match.feature,match.point.join(', ')+' m'].join(' · ') : 'No match yet';
+  el('clear').disabled = !roadId && (!match || match.status==='confirmed');
+}
+zoom.onchange = refresh;
+street.onchange = () => {
+  const points = roads.filter(r=>street.value && r.name===street.value).flatMap(r=>r.points.map(screen));
+  center = points.length ? [0,1].map(i=>points.reduce((sum,p)=>sum+p[i],0)/points.length) : [width/2,height/2];
+  zoom.value = points.length ? '4' : '1';
+  roadId = null;
+  refresh();
+};
+item.onchange = () => {
+  preview();
+  roadId = null;
+  if (state.matches[item.value]) center = screen(state.matches[item.value].point);
+  refresh();
+};
+svg.onpointerdown = (ev) => {
+  svg.setPointerCapture(ev.pointerId);
+  drag = {x:ev.clientX,y:ev.clientY,target:ev.target,center,moved:false};
+};
+svg.onpointermove = (ev) => {
+  if (!drag) return;
+  const dx = ev.clientX-drag.x, dy = ev.clientY-drag.y;
+  if (!drag.moved && Math.hypot(dx,dy)<4) return;
+  drag.moved = true;
+  const ratio = svg.getScreenCTM().a;
+  center = [drag.center[0]-dx/ratio,drag.center[1]-dy/ratio];
+  refresh();
+};
+svg.onpointercancel = () => {drag=null};
+svg.onpointerup = (ev) => {
+  const start = drag;
+  drag = null;
+  if (!start || start.moved || state.matches[item.value]?.status==='confirmed') return;
+  const {building,road} = start.target.dataset;
+  if (road && !roadId) { roadId=road; refresh(); return; }
+  if (!roadId && !building) return;
+  const loc = new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  const point = roadId ? [bounds.min_x+loc.x,bounds.max_y-loc.y].map(v=>Number(v.toFixed(2)))
+    : buildings.find(b=>b.id===building).center;
+  if (point[0]<bounds.min_x || point[0]>bounds.max_x || point[1]<bounds.min_y || point[1]>bounds.max_y) return;
+  state.matches[item.value] = {feature:roadId || building,point,status:'candidate'};
+  roadId = null;
+  refresh();
+};
+el('clear').onclick = () => {
+  if (!roadId) delete state.matches[item.value];
+  roadId=null;
+  refresh();
+};
+el('save').onclick = () => {
+  const link=document.createElement('a');
+  link.download='placements.json';
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+preview();
+refresh();
+</script>
+</html>

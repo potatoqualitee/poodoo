@@ -14,6 +14,21 @@ npm run houses
 
 Open the printed `index.html`. The first run creates three candidates in a fresh checkout. The next reuses all three. Each comparison row shows up to three houses in recipe order, with links to their SVG, PNG and record.
 
+## Time of day
+
+Choose **Dawn**, **Day**, **Evening** or **Night** above the preview. The setting applies to the whole collection, including the street, visitor and thumbnails. **Day** is the original default. Dawn and evening put low light on opposite roof edges. Evening and night add an entry light and warm windows chosen by the house seed. These are illustrative lighting choices. The preview has no clock.
+
+Switching light leaves the recipe, silhouette, pixel dimensions and threshold in place. SVG and PNG exports use the current light. Day keeps the original filename, and other variants get a suffix such as `h001-night.png`. Scenery, the pool of light on the walk and the visitor stay in the preview.
+
+For batches, use one time per run. Omit the recipe path for the fictional street.
+
+```sh
+npm run houses -- --time evening
+npm run houses -- review/houses.json --time night
+```
+
+The batch records `time` in the manifest and gives each lighting variant a separate revision and gallery. Approval by house ID skips that house at every time. To render from code, use `Houses.house(recipe, time)` or `Houses.street(houses, showVisitor, time)` with a lowercase value from `Houses.times`.
+
 ## From many photos to one collection
 
 1. Keep authorized views in `inbox/buildings/`. Assign each house a stable ID such as `h104`. Give different views of the same house separate IDs such as `p301` and `p302`. Keep the lookup, date, permission and any uncertainties in a private note in `review/`. Never use an address, person's name or original filename as an ID. Check IDs across collections before combining them.

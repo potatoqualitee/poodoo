@@ -1,0 +1,68 @@
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
+
+// Keep the same metre grid as the extract. The viewer flips Y once for display.
+export function overlay(root, study) {
+  const dir = realpathSync(study);
+  const path = relative(join(root, 'review'), dir);
+  if (!path || path.split(sep).includes('..') || isAbsolute(path)) throw Error('Use a study under review/.');
+  const ids = [];
+  for (const key of ['houses', 'objects']) {
+    const file = join(dir, key + '.json');
+    if (!existsSync(file)) continue;
+    for (const item of read(file)[key]) {
+      if (item.kind === 'scene') continue;
+      if (!/^[ho]\d{3,8}$/.test(item.id) || typeof item.id !== 'string' || ids.includes(item.id))
+        throw Error('Invalid candidate ID.');
+      ids.push(item.id);
+    }
+  }
+  if (!ids.length) throw Error('No candidates.');
+  const raw = readFileSync(join(root, 'kaplan-2km.json'));
+  const sha256 = createHash('sha256').update(raw).digest('hex');
+  const map = JSON.parse(raw);
+  const roads = map.roads.map(({ id, name, points, width_m }) => ({ id, name, points, width_m }));
+  const buildings = map.buildings.map(({ id, footprint, center }) => ({ id, footprint, center }));
+  const file = join(dir, 'placements.json');
+  const state = existsSync(file) ? read(file) : { version: 1, sha256, matches: {} };
+  if (state.sha256 !== sha256 || state.version !== 1) throw Error('Review map version.');
+  const features = new Set([...roads, ...buildings].map((item) => item.id));
+  const { min_x, max_x, min_y, max_y } = map.bounds_m;
+  for (const [id, match] of Object.entries(state.matches)) {
+    const [x, y] = match.point;
+    if (!ids.includes(id) || !features.has(match.feature) ||
+        !['candidate', 'confirmed'].includes(match.status) ||
+        !Number.isFinite(x) || !Number.isFinite(y) || x < min_x || x > max_x || y < min_y || y > max_y)
+      throw Error('Review the proposed matches.');
+  }
+  // Only reference anonymous local renders, never the source photos or clip paths.
+  const record = join(dir, 'checkpoint.json');
+  const checkpoint = existsSync(record) ? read(record) : {};
+  const previews = {};
+  for (const id of ids) {
+    const refined = checkpoint.buildings?.find((b) => b.id === id)?.renders?.day?.study;
+    const image = refined ? refined + '.png' : checkpoint.previews?.[id];
+    if (!image || !/^generated-assets\/[a-zA-Z0-9_/-]+\.png$/.test(image) || !image.includes('/' + id + '/')) continue;
+    const path = join(root, image);
+    if (existsSync(path)) previews[id] = relative(dir, path).split(sep).join('/');
+  }
+  const data = { ids, roads, buildings, bounds: map.bounds_m, state, previews };
+  const html = readFileSync(new URL('./map.html', import.meta.url), 'utf8');
+  const out = join(dir, 'placement.html');
+  writeFileSync(out, html.replace('/*DATA*/', () => JSON.stringify(data).replaceAll('<', '\\u003c')));
+  return { candidates: ids.length, placed: Object.keys(state.matches).length };
+}
+
+if (import.meta.main) {
+  try {
+    const root = fileURLToPath(new URL('../../../../', import.meta.url));
+    console.log(overlay(root, resolve(process.argv[2])));
+  } catch {
+    console.error('Check the local review directory, candidate IDs, placement file and map revision.');
+    process.exitCode = 1;
+  }
+}
