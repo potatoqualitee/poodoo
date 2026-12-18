@@ -89,6 +89,21 @@ test('H3 uses the same local mill artwork as both homepage social tags', () => {
   }
 })
 
+test('an H5 retry points to the approved scene and the playable comparison', () => {
+  const prompt = 'Have Terra xhigh try H5 again on its own. Match approved H3.'
+  const hint = context(prompt)
+  for (const file of [
+    'art-direction/h3-lane-v03/scene.png',
+    '.agents/skills/kaplan-art/references/ground.md',
+    '.agents/skills/kaplan-art/scripts/compare-walk.mjs'
+  ]) {
+    assert.ok(hint.includes(file), file)
+    assert.ok(context('Have Terra xhigh finish H5 on its own').includes(file), file)
+    assert.ok(statSync(new URL('../' + file, import.meta.url)).isFile())
+  }
+  assert.ok(!context('Try H3 again').includes('compare-walk.mjs'))
+})
+
 test('local skill guides, helpers, examples and section links resolve', () => {
   for (const path of readdirSync(root, { recursive: true }).filter(path => path.endsWith('.md'))) {
     const source = new URL(path.replaceAll('\\', '/'), root)

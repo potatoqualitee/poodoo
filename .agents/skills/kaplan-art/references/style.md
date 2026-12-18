@@ -14,6 +14,8 @@ For everyday daylight and homes, also inspect `art-direction/approved-examples/k
 
 ## Bring the mill into a walking scene
 
+When applying the approved design to the game, use the [H3 measurements and live comparison](walking.md). H3 sets the walking scale and finish. The card helps judge the treatment of individual materials.
+
 The [wide social card](../../../../game/public/art/poodoo-wide.jpg) sets the finish for the whole environment. At full size, follow a sunlit post down into the hedge, then follow the path back to the doorway. Notice how much is happening where materials meet and how little happens in the middle of the grass. Compare the same materials at play size. Leave the title, sky, horizon and perspective taper on the card.
 
 **Compose a place someone would walk through.** Put the visitor on the ground first. Give them a direction or reason to pause. Let a fence run, a change in the verge or the edge of shade lead toward that point. Try a foreground form cropped by the frame, a clear walking space and a second bank of foliage beyond it. Let neighboring shapes overlap. If every object could slide around independently, connect the scene before detailing it.

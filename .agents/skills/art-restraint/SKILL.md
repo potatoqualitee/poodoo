@@ -31,7 +31,7 @@ For Poodoo Prairie begin artwork with [$kaplan-art](../kaplan-art/SKILL.md). Kee
 
 ## After rendering
 
-View the actual export at normal size. In a game, check it at native resolution and play zoom. Identify the first three things you notice. If a throwaway prop beats the subject, remove or quiet it. If the character and the path are already clear, do not add another prop for balance.
+View the actual export at normal size. In a game, check it at native resolution and play zoom. Identify the first three things you notice. If a throwaway prop beats the subject, remove or quiet it. Preserve the framing and material detail of an approved scene. For [H5](../kaplan-art/references/walking.md), a clear visitor on bare grass still needs the oak's reach, the contrasting verge, the fence and connected pools of shade. Keep the route quiet by concentrating that richness around it.
 
 Choose the edit from the visible problem. If the scene feels busy, hide the sparkles, grain, repeated inner outlines or accessory cluster that contributes least. If it feels bare, spend the detail on a distinctive silhouette, a material edge or a shadow that joins two surfaces. Preserve open ground. Compare at the same size and keep the version that best conveys place, light and action. Preserve approved originals.
 
@@ -41,7 +41,7 @@ Choose the edit from the visible problem. If the scene feels busy, hide the spar
 | Actor looks pasted on | Match pixel pitch, edge contrast, light and foot contact | True frame dimensions and character identity |
 | Yard looks like confetti | Group tufts near borders and clear the route | Path edge and useful plants |
 | Roof or water looks metallic everywhere | Merge scattered shine into a single plane or a few short ripples | Surface direction |
-| Result feels empty or diagrammatic | Connect a foreground edge to the main subject with overlap and cast light. Rebuild a flat shape from its lit face, side and underside. | Quiet walking space and a clear figure |
+| Result feels empty or diagrammatic | Connect a foreground edge to the main subject with overlap and cast light. Rebuild a flat shape from its lit face, side and underside. See [grass, fence bases and broken shade](../kaplan-art/references/ground.md) for H5. | Quiet walking space and a clear figure |
 
 **Example.** A porch, visitor and rice field are requested. Preserve the screen door, hair silhouette and bent grain heads. The same number of plants can stay. Replace individually lit stalks with a repeated clump, trade a glowing sunset sky for a warm kitchen pane in the overhead view, and leave the path immediately behind the shoes plain.
 

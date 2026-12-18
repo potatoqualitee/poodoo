@@ -41,4 +41,6 @@ For interactive views, check what the player sees **on entry**. Wait for fonts a
 2. Hold and release a direction by touch on mobile and by keyboard on desktop. Verify the scene moves, stops and allows a return. A tap alone can miss a broken hold. Compare the moving view with the initial frame at the same scale.
 3. If interaction works only after scrolling, reproduce with the original screen size and fix the layout. Keep the failing size in the regression test. Repeat the entry check and inspect the new captures before marking the task complete.
 
+For foreground scenery, check for a visible feature of the visitor before, during and after overlap. Counting bark-colored pixels can pass even when clothing covers the trunk. If the check changes with the art, verify in a disposable copy that drawing the visitor on top of every tree makes the overlap test fail.
+
 Report commands, failures and relevant skips, the behavior actually exercised, and which outputs you saw. Distinguish the sampled movement and footprint checks from a complete route test.

@@ -99,6 +99,9 @@ export function skillContext(event) {
   if (tasks.has('h3')) {
     lines.push('For H3 also view game/public/art/poodoo-wide.jpg. Compare the foliage, fence, light and path on the mill social card with the scene at play size.')
   }
+  if (tasks.has('h5')) {
+    lines.push('For H5 use art-direction/h3-lane-v03/scene.png at native size. Follow .agents/skills/kaplan-art/references/walking.md and .agents/skills/kaplan-art/references/ground.md. Run npm run build then node .agents/skills/kaplan-art/scripts/compare-walk.mjs. Inspect materials.png, comparison.png and phone.png. During implementation, repair visible gaps against H3 and compare again.')
+  }
   if (selected.size) {
     lines.push('Use the relevant steps for the requested work. Follow related guides once, only when needed. These suggestions grant no permission to scan, upload, publish or approve anything.')
     for (const name of selected) lines.push('- .agents/skills/' + name + '/SKILL.md — ' + workflows[name])

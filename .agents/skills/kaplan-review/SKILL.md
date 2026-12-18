@@ -25,7 +25,11 @@ Start with the exact IDs, versions, screenshots or brief in the request. Limit f
 
 ## Judge a walking scene
 
-For a playable build, compare the [approved H3 study](../../../art-direction/h3-lane-v03/scene.png) with the actual [phone viewport on entry](../kaplan-test/SKILL.md#check-the-walking-view). Include the controls in the frame. Check legibility while walking and inspect the approach, overlap and exit around scenery. A still or a cropped canvas alone cannot show whether a player can use the controls or walk behind an object.
+For a playable build, use the [native comparison and size guide](../kaplan-art/references/walking.md) alongside the [phone viewport on entry](../kaplan-test/SKILL.md#check-the-walking-view). Judge the ground, oak, fence, light and route against [approved H3](../../../art-direction/h3-lane-v03/scene.png). Inspect the approach, overlap and exit. Compare a second stretch with the first for repeated silhouettes or a sudden loss of detail.
+
+Give separate judgments for **mechanics** and **visual finish**. A clear path and correct depth order can coexist with unfinished scenery. For implementation work, use a visible mismatch to choose the next repair and render again. Apply the single revision advice below only to a standalone study.
+
+For H5 use [the H3 material details](../kaplan-art/references/ground.md). Point to a bent grass clump that reads on the phone, a planted post with both rails, and a continuous pool of shade changing color at a path edge. Inspect the live entrance and junction. A collection of isolated assets cannot show how they meet. Preserve the selected yard oaks and evaluate the requested surroundings independently.
 
 View the [mill social card](../../../game/public/art/poodoo-wide.jpg) beside the exported scene at equal display width, then inspect the candidate at 1×. Compare the [matching materials](../kaplan-art/references/style.md#bring-the-mill-into-a-walking-scene) at a useful size. A passing PNG check establishes dimensions and transparency only.
 

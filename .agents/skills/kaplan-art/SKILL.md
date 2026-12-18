@@ -1,11 +1,13 @@
 ---
 name: kaplan-art
-description: Make, revise, prompt or review artwork for Poodoo Prairie. Default to chunky Kaplan pixel art for any subject, including short requests, social and Open Graph images, covers, logos, gameplay scenes, sprites, portraits, buildings, props and UI.
+description: Make, revise, prompt or review Poodoo Prairie artwork, including H5 terrain and scenery, playable scenes matching approved H3, short art requests, social cards, covers, sprites, portraits, buildings, props and UI.
 ---
 
 # Make the requested artwork
 
 Identify the deliverable first. A prompt request ends with usable prompt text. A critique identifies the strongest mismatch and a concrete correction. An art request ends with the actual candidate and a local link. For an edit, carry forward the existing subject, approved choices and requested dimensions. Use related skills for the specific decision at hand and return here for the final comparison.
+
+For **H5 or playable terrain**, start with the [playable comparison](references/walking.md#look-at-the-game-before-drawing) and [H3 grass, fencing and shade](references/ground.md). Keep the selected yard oaks. Finish all requested materials together in the game and check the route at native size. Use the [oak workflow](references/walking.md#replace-a-weak-silhouette) only for new tree art.
 
 ## Before the first render
 

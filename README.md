@@ -12,7 +12,7 @@ Choose **Explore map** to see 2.8 km of Kaplan from west to east, including the 
 
 Use **Town map** to zoom back out or **Back to title** to return to the cover. On a keyboard, press **Enter** on the cover and **Esc** on the map. If the main site is down, [open the backup site](https://poodoo-9ar.pages.dev/).
 
-Choose **Walk Holy Rosary** to explore the mapped grounds. Use the arrow keys, WASD or hold an on-screen direction. The orange marker shows the provisional starting point. The walking view uses a simplified map. Physical access and obstacles have not been surveyed.
+Choose **Walk Holy Rosary** to explore the mapped grounds. Use the arrow keys, WASD or hold an on-screen direction. The orange marker shows the provisional starting point. The walking view uses a simplified map. The shade trees and fences are fictional. Physical access and obstacles have not been surveyed.
 
 **What’s next?** The [first playable visit](TASKS.md) will let you meet someone, read a memory and pick up where you left off. A character creator and a private family journal are planned for later.
 
