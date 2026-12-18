@@ -5,15 +5,51 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
     <title>Poodoo Prairie · Kaplan, Louisiana</title>
-    <link rel="icon" href="data:," />
+    <meta name="description" content="Explore Kaplan, Louisiana, in Poodoo Prairie, a pixel-art game about family memories. Trace the town’s streets and zoom in on Holy Rosary Cemetery." />
+    <link rel="canonical" href="https://poodoo.town/" />
+    <meta name="robots" content="max-image-preview:large" />
+    <meta name="theme-color" content="#101534" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Poodoo Prairie" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://poodoo.town/" />
+    <meta property="og:title" content="Poodoo Prairie · Kaplan, Louisiana" />
+    <meta property="og:description" content="Explore Kaplan, Louisiana, in Poodoo Prairie, a pixel-art game about family memories. Trace the town’s streets and zoom in on Holy Rosary Cemetery." />
+    <meta property="og:image" content="https://poodoo.town/art/poodoo-prairie.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1512" />
+    <meta property="og:image:height" content="790" />
+    <meta property="og:image:alt" content="Poodoo Prairie, Kaplan, Louisiana. Fireflies at sunset beside the Liberty Rice Mill." />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Poodoo Prairie · Kaplan, Louisiana" />
+    <meta name="twitter:description" content="Explore Kaplan, Louisiana, in Poodoo Prairie, a pixel-art game about family memories. Trace the town’s streets and zoom in on Holy Rosary Cemetery." />
+    <meta name="twitter:image" content="https://poodoo.town/art/poodoo-prairie.png" />
+    <meta name="twitter:image:alt" content="Poodoo Prairie, Kaplan, Louisiana. Fireflies at sunset beside the Liberty Rice Mill." />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Poodoo Prairie",
+        "url": "https://poodoo.town/",
+        "inLanguage": "en-US",
+        "image": "https://poodoo.town/art/poodoo-prairie.png",
+        "about": { "@type": "VideoGame", "name": "Poodoo Prairie", "gamePlatform": "Web browser" }
+      }
+    </script>
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
     <main>
       <section id="cover" aria-label="Poodoo Prairie">
-        <img src="/art/poodoo-prairie.png" width="1512" height="790"
-          alt="Poodoo Prairie, Kaplan, Louisiana. Fireflies at sunset beside the Liberty Rice Mill." />
-        <button id="open">Explore map</button>
+        <h1><img src="/art/poodoo-prairie.png" width="1512" height="790" fetchpriority="high"
+          alt="Poodoo Prairie, Kaplan, Louisiana. Fireflies at sunset beside the Liberty Rice Mill." /></h1>
+        <button id="open" hidden>Explore map</button>
+        <noscript>Enable JavaScript to explore the map of Kaplan and Holy Rosary Cemetery.</noscript>
         <p id="error" role="alert" hidden></p>
       </section>
       <section id="atlas" aria-label="Map preview" hidden>

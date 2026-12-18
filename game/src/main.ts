@@ -16,6 +16,7 @@ function selectView(zoom: boolean) {
   rosary.setAttribute('aria-pressed', String(zoom));
 }
 
+open.hidden = false;
 open.onclick = async () => {
   open.disabled = true;
   open.textContent = 'Loading…';
