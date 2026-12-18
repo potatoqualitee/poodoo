@@ -76,6 +76,7 @@ Keep personal references out of public builds and tracked files. Use the private
 | `npm run build` | Generate the map, type-check TypeScript and bundle the app and versioned offline cache list into `game/dist/`. |
 | `npm run test:e2e` | Build and test the production bundle in desktop and phone-sized Chromium using temporary port 4173. |
 | `npm run check` | Run tests, build and browser checks together. |
+| `npm run check:forms` | Check [visitor forms and Turnstile verification](docs/forms.md). |
 | `npm run test:live` | Check the town domain and Pages mirror on desktop and phone-sized Chromium. |
 | `npm run deploy` | Run local checks, validate public file paths and publish one build to both sites. |
 

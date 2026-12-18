@@ -13,9 +13,10 @@
     "inbox": "node scripts/python.mjs -m pipeline.inbox",
     "dev": "npm run map && vite",
     "build": "npm run map && tsc --noEmit && vite build && node scripts/build-sw.mjs",
-    "test": "node scripts/python.mjs -m unittest discover -s tests -v && node --test tests/preview-cleanup.mjs",
+    "check:forms": "node scripts/check-forms.mjs",
+    "test": "node scripts/python.mjs -m unittest discover -s tests -v && node --test tests/preview-cleanup.mjs tests/forms.mjs",
     "test:e2e": "npm run build && playwright test",
-    "check": "npm test && npm run test:e2e",
+    "check": "npm run check:forms && npm test && npm run test:e2e",
     "deploy": "npm run check && node scripts/check-site.mjs && npx --yes wrangler@4.176.0 deploy --name poodoo-town --assets game/dist --domain poodoo.town --compatibility-date 2026-12-18 && npx --yes wrangler@4.176.0 pages deploy game/dist --project-name poodoo --branch main --commit-message \"Poodoo Prairie\" --commit-dirty=true",
     "test:live": "playwright test --config playwright.live.config.ts"
   },
@@ -26,6 +27,7 @@
   "devDependencies": {
     "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",
+    "parse5": "8.1.1",
     "typescript": "7.1.2",
     "vite": "8.4.4"
   }
