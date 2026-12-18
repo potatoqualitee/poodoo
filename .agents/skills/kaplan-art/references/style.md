@@ -12,7 +12,11 @@ For everyday daylight and homes, also inspect `art-direction/approved-examples/k
 - **Join the pieces.** Repeat a nearby shadow color beneath the base. Let a few plants overlap the foundation, carry the path to the steps and match light direction across neighbors. If a detailed subject looks pasted in, group its internal marks and match edge weight before adding more texture to the rest of the world.
 - **Let the eye rest.** Keep open grass and walking surfaces. Group texture at the edges. Give the player, destination or action the strongest useful contrast. Reserve tiny bright sparks for a reason.
 
-## Daylight and sunset
+## Light and weather
+
+The [wide social cover](../../../../game/public/art/poodoo-wide.jpg) is the same Liberty Rice Mill composition. Use it for the wordmark and the daylight houses for residential detail, including on social cards. A previous export or a published sampler does not automatically become a style reference.
+
+Choose light to suit the moment. For a passing shower, try a low shelf of cool color, a distant band of rain and a break of light on a lawn. Leave air between a high cloud bank and the flat horizon. Carry the weather onto one surface, like a broken reflection on the road. Keep skies out of overhead gameplay.
 
 The three-house example shows a pale gable with green awnings, a long low brick ranch with an open carport and pickup, and a raised yellow house with patched siding and a single red chair. Each has a different setback, roof and route to the street. Broad lawns, a few grass marks, grouped tree crowns and cool contact shadows tie them together. Use those relationships on a new block. Avoid repeating that exact trio.
 
@@ -22,6 +26,7 @@ For a daylight study try grass `#69A134`, shaded window `#444861`, tin `#B4B4BE`
 
 | Output | Carry forward | Check |
 | --- | --- | --- |
+| Social cards, banners and covers | One strong silhouette, generous quiet space, connected light and shadow. For branded titles use stout stepped letters, a deep outline and a short warm lower edge. | At thumbnail size, read the exact requested title and identify the subject. Compare a canopy or roof edge with v03 at equal width. Merge fine trim, stippled foliage and ornamental borders that steal the focus. |
 | Walking scene | Elevated square grid, upright fronts, visible roofs and clear ground to the frame edges | Leave the sky and title decoration to illustrations. Stand a visitor at the entrance and beside the darkest hedge. |
 | Characters and portraits | Compact silhouette, connected hair shapes, expressive eyes, two or three clear color areas | Use the project rig. Compare a 24 × 32 walking frame with its separate 128 × 128 bust. Preserve features across views without painting individual strands. |
 | Houses, landmarks and interiors | A characteristic opening, shape or material plus one sign of use | Hide the lettering. Does the place still read? Check the approach, overlap and weathering at play size. |

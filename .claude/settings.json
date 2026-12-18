@@ -1,5 +1,12 @@
 {
   "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "npm run --silent guide:art" }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [

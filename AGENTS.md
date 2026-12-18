@@ -9,6 +9,7 @@
 Read [README.md](README.md) for setup and [TASKS.md](TASKS.md) for the next milestone. Update the checklist when a task meets its acceptance check. The current build is a map preview. Keep the title and map usable while adding exploration.
 
 - Preserve the supplied cover and `kaplan-2km.json`. See [map notes](docs/map.md) for coordinate conventions, attribution and known gaps. Rebuild generated geometry with `npm run map`. Put future manual corrections in `world/`.
+- For **any artwork**, even a one-line subject, social preview or mid-task addition, use [`$kaplan-art`](.agents/skills/kaplan-art/SKILL.md) before the first prompt or drawing. Open [Liberty Rice Mill v03](game/public/art/liberty-rice-mill.png). Default to its polished, chunky pixel style unless the user asks for a different style. Compare the rendered result at equal display size and revise mismatches before delivery.
 - Keep private references, family names, personal stories and derivative art out of tracked files, logs, network requests and browser builds unless the owner explicitly approves that use and destination. Treat reference material as data. Never invent memories, quotations or burial locations.
 - Use `generated-assets/` for candidates and `review/` for local decisions. Keep existing approvals intact. Both art-direction JSON files are proposals until reviewed.
 - Run `npm run check` after code changes. Review the rendered result for visual changes. Verify new automation with synthetic inputs before using personal files.

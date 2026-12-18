@@ -3,7 +3,7 @@ name: kaplan-review
 description: Assemble a local review of changed Poodoo Prairie candidates or map screenshots and identify items needing human approval.
 ---
 
-For artwork, compare the rendered candidate against the [Poodoo Prairie visual standard](../kaplan-art/references/style.md) at the intended size. Flag both lost identifying features and detail that makes one element look pasted in.
+For artwork, apply the [before-delivery checks](../kaplan-art/SKILL.md#before-delivery). View the candidate beside [Liberty Rice Mill v03](../../../game/public/art/liberty-rice-mill.png) at equal width and check the [visual standard](../kaplan-art/references/style.md) at the intended size. Flag both lost identifying features and detail that makes one element look pasted in.
 
 For scenes, names, landmarks and player-facing text, apply [$kaplan-culture](../kaplan-culture/SKILL.md). Flag mismatches and separate local evidence from fictional studies.
 
