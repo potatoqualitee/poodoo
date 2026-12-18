@@ -3,7 +3,8 @@ import { readdirSync } from 'node:fs';
 // Keep accidental additions to Vite's public directory out of the Pages upload.
 const allowed = [
   /^index\.html$/,
-  /^(icon|apple-touch-icon)\.png$/,
+  /^manifest\.webmanifest$/,
+  /^(favicon-16|favicon-32|icon|icon-512|icon-maskable|apple-touch-icon)\.png$/,
   /^(robots\.txt|sitemap\.xml)$/,
   /^art\/poodoo-prairie\.png$/,
   /^art\/poodoo-(wide|square)\.jpg$/,

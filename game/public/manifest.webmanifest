@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Poodoo Prairie",
+  "short_name": "Poodoo Prairie",
+  "description": "Explore a pixel-art map of Kaplan, Louisiana, and the lanes of Holy Rosary Cemetery.",
+  "lang": "en",
+  "categories": ["games"],
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#101534",
+  "background_color": "#101534",
+  "icons": [
+    { "src": "/icon.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
