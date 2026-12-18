@@ -3,6 +3,8 @@ node_modules/
 .tools/
 .cache/
 .venv/
+.wrangler/
+.dev.vars*
 __pycache__/
 *.py[cod]
 dist/

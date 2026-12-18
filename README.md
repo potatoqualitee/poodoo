@@ -1,12 +1,20 @@
 # Poodoo Prairie
 
-![Poodoo Prairie in Kaplan, Louisiana, with the Liberty Rice Mill at sunset](game/public/art/poodoo-prairie.png)
+A pixel-art game in the making about visiting loved ones and keeping family memories in Kaplan, Louisiana.
 
-An original pixel-art game about walking through Kaplan, Louisiana, visiting loved ones and keeping family memories. The first playable area will be Holy Rosary Cemetery. The long-term plan includes a character creator and a private family journal.
+**[Open the map preview](https://poodoo.town/)** · [Run locally](#run-locally) · [Roadmap](TASKS.md)
 
-**Ready today** — Open the supplied cover, explore the two-kilometre town map and zoom in on Holy Rosary. The preview draws real road lines, building footprints and the cemetery outline. Walking, portraits, conversations and character creation are [upcoming tasks](TASKS.md).
+[![Poodoo Prairie — fireflies at sunset beside the Liberty Rice Mill in Kaplan, Louisiana](game/public/art/poodoo-prairie.png)](https://poodoo.town/)
 
-## Run it
+## A first look at Kaplan
+
+Choose **Explore map** to see two kilometres of town. Look for the green outline of the cemetery among the roads and buildings. Select **Holy Rosary Cemetery** for a closer look at the lanes in a view just 400 metres across.
+
+Use **Town map** to zoom back out or **Back to title** to return to the cover. On a keyboard, press **Enter** on the cover and **Esc** on the map. If the main site is down, [open the backup site](https://poodoo-9ar.pages.dev/).
+
+**What’s next?** Today you can switch between the two map views. The [first playable visit](TASKS.md) will let you walk down a lane, meet someone, read a memory and pick up where you left off. A character creator and a private family journal are planned for later.
+
+## Run locally
 
 On the prepared Windows checkout, open a terminal in the repo and run `npm run dev`. Visit [localhost on port 5173](http://127.0.0.1:5173). Select **Explore map** and then **Holy Rosary Cemetery**. Use **Town map** for the full area or **Esc** to return to the cover.
 
@@ -39,16 +47,26 @@ Setup uses the npm lockfile and downloads Chromium. On a minimal Linux host, ins
 | `npm run inbox` | Index local references and report new, changed and removed files. |
 | `npm test` | Test coordinates, validation and incremental indexing using synthetic references. |
 | `npm run build` | Generate the map, type-check TypeScript and bundle the app into `game/dist/`. |
-| `npm run test:e2e` | Run desktop and phone-sized Chromium checks using temporary port 4173. |
+| `npm run test:e2e` | Build and test the production bundle in desktop and phone-sized Chromium using temporary port 4173. |
 | `npm run check` | Run tests, build and browser checks together. |
+| `npm run test:live` | Check the town domain and Pages mirror on desktop and phone-sized Chromium. |
+| `npm run deploy` | Run local checks, validate public file paths and publish one build to both sites. |
 
 Playwright saves the cover, town and cemetery screenshots under `poodoo-prairie-tests` in the system temporary directory. The next run replaces them.
+
+## Publishing
+
+The primary site runs on [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/). Wrangler manages the [custom domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) `poodoo.town` on the `poodoo-town` Worker, including DNS and HTTPS. Leave the root hostname assigned to that Worker. The same build also goes to [Cloudflare Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) project `poodoo` on production branch `main` to keep the original link working.
+
+Git pushes do not publish changes. Run `npm run deploy` only when you intend to publish the current checkout, including any uncommitted changes. Follow it with `npm run test:live`. To test only the primary site, use `npm run test:live -- --project=town-*`. The deployment command uses the signed-in Wrangler profile. On a new machine, run `npx wrangler@4.176.0 login` first.
+
+Only `game/dist/` is uploaded. Review the content as well as the filenames. The [file check](scripts/check-site.mjs) rejects unexpected paths and symlinks. When intentionally adding a new public asset, review its permissions before updating the allowed paths. See [domain checks](docs/domain.md) for DNS and HTTPS troubleshooting.
 
 ## Add references privately
 
 Drop a file in one of the five `inbox/` folders and run `npm run inbox` twice. The second run should report zero changes. The first pass hashes new files. Later scans skip files whose size and modification time both match. The local index in `review/inbox.json` includes filenames, timestamps, sizes and hashes. The scan does not transcribe media, generate art or send files anywhere.
 
-Keep personal material out of `game/public/`, source code and tracked documents. Git ignores the inbox, local index, review material, generated art and approved originals. Treat those folders as private working storage and back them up separately. A routine build never replaces approved artwork. Only the supplied title image and generated map are copied from the public directory into the build.
+Keep personal material out of `game/public/`, source code and tracked documents. Git ignores the inbox, local index, review material, generated art and approved originals. Treat those folders as private working storage and back them up separately. A routine build never replaces approved artwork. The public directory contains the supplied cover, generated map and credits.
 
 ## Project layout
 
