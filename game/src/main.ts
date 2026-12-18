@@ -1,5 +1,6 @@
 import '@fontsource/jersey-10/latin-400.css';
 import './style.css';
+import './pwa';
 
 const cover = document.querySelector<HTMLElement>('#cover')!;
 const atlas = document.querySelector<HTMLElement>('#atlas')!;

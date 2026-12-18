@@ -43,11 +43,20 @@ button[aria-pressed=true], #open {
   font-size: 22px;
   line-height: 24px;
 }
-.feedback a { margin-left: 8px; color: var(--cream); text-underline-offset: 3px; }
-.feedback a:hover { color: white; }
+#install {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  text-decoration: underline;
+}
+.feedback a, #install { margin-left: 8px; color: var(--cream); text-underline-offset: 3px; }
+.feedback a:hover, #install:hover { color: white; }
 @media (max-width: 600px), (max-aspect-ratio: 1/1) {
   .feedback { padding-top: 24px; }
   .feedback a { display: block; margin: 6px 0 0; }
+  #install { margin: 6px 0 0; padding: 10px 16px; }
 }
 #cover img { display: block; width: 100%; height: auto; }
 #open {

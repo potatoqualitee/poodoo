@@ -13,6 +13,7 @@ The first playable milestone is one complete visit. Enter Holy Rosary, walk to a
 - [x] **F5** Add five project skills, a production build and automated desktop and phone-sized preview checks.
 - [x] **F6** Publish the [map preview on Cloudflare Pages](https://poodoo-9ar.pages.dev/), check the public files against the build and test both map views on desktop and phone-sized Chromium.
 - [x] **F7** Deploy [poodoo.town](https://poodoo.town/) with a Workers custom domain, verify the HTTPS certificate and map navigation on desktop and phone-sized Chromium, and keep the Pages mirror working.
+- [x] **F8** Make the preview an installable progressive web app. Verify Chromium installability and reopen both map views offline after visiting only the cover on desktop and phone-sized screens.
 
 ## 1 · Make Holy Rosary walkable
 

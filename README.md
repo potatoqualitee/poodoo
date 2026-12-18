@@ -14,6 +14,12 @@ Use **Town map** to zoom back out or **Back to title** to return to the cover. O
 
 **What’s next?** Today you can switch between the two map views. The [first playable visit](TASKS.md) will let you walk down a lane, meet someone, read a memory and pick up where you left off. A character creator and a private family journal are planned for later.
 
+## Install and explore offline
+
+Open the title screen while online and give the browser time to save the game. Choose **Install app** if it appears, or use your browser’s install menu. On iPhone or iPad, use **Share → Add to Home Screen** in Safari. Open the installed app once while online before taking it offline.
+
+The cover, both map views and credits work offline after the first download. External links still need a connection. After an update downloads, close all open Poodoo Prairie tabs and windows and reopen the app to use the new version.
+
 ## Run locally
 
 The preview uses Phaser, TypeScript and Vite. Python builds the map from a local extract. You can run it without API keys, a model subscription or a map service.
@@ -27,6 +33,8 @@ npm run dev
 ```
 
 Open [the local preview](http://127.0.0.1:5173/). On later visits, just run `npm run dev`.
+
+The service worker runs only in production builds. To try installation and offline play locally, run `npm run build` followed by `npx vite preview --host 127.0.0.1` and open the URL it prints.
 
 <details>
 <summary>Setup notes for Windows, macOS and Linux</summary>
@@ -65,7 +73,7 @@ Keep personal references out of public builds and tracked files. Use the private
 | `npm run map` | Validate the extract and rebuild the preview and source report. |
 | `npm run inbox` | Index local references and report new, changed and removed files. |
 | `npm test` | Test coordinates, validation and incremental indexing using synthetic references. |
-| `npm run build` | Generate the map, type-check TypeScript and bundle the app into `game/dist/`. |
+| `npm run build` | Generate the map, type-check TypeScript and bundle the app and versioned offline cache list into `game/dist/`. |
 | `npm run test:e2e` | Build and test the production bundle in desktop and phone-sized Chromium using temporary port 4173. |
 | `npm run check` | Run tests, build and browser checks together. |
 | `npm run test:live` | Check the town domain and Pages mirror on desktop and phone-sized Chromium. |
