@@ -1,4 +1,5 @@
 import { brickHouse } from './brick-house';
+import { chickenTree } from './chicken-tree';
 import { tree } from './oak-art';
 
 // A standalone playable lot. All offsets are native pixels in the scene,
@@ -11,11 +12,14 @@ const oaks = [
 const front = 150;
 const bushes = [75, 133, 202];
 const road = 292;
+const backFence = -80;
+const backyardTree = { x: 69, y: 51 };
 
 function yardOpen(x: number, y: number) {
-  if (x < -65 || x > 449 || y < 112 || y > road - 2) return false;
-  if (x > 43 && x < 340 && y < front + 2) return false;
-  if (y < front + 9 && bushes.some(cx => Math.abs(cx - x) < 19)) return false;
+  if (x < -65 || x > 449 || y < backFence + 5 || y > road - 2) return false;
+  if (x > 43 && x < 340 && y > 63 && y < front + 2) return false;
+  if (y >= front && y < front + 9 && bushes.some(cx => Math.abs(cx - x) < 19)) return false;
+  if (Math.abs(x - backyardTree.x) < 11 && Math.abs(y - backyardTree.y) < 6) return false;
   return oaks.every(t => Math.abs(x - t.x) > 13 * t.scale || Math.abs(y - t.y) > 7);
 }
 
@@ -164,9 +168,51 @@ function roadside(ctx: Context) {
   }
 }
 
+function backyard(ctx: Context) {
+  // Open lawn up to a low chain-link fence.
+  ctx.fillStyle = '#527e3c';
+  ctx.fillRect(-90, backFence, 564, 4);
+  ctx.fillStyle = '#5c774d';
+  for (let x = -90; x < 474; x += 8) {
+    for (let i = 0; i < 10; i++) {
+      const step = Math.abs(i % 4 - 2) * 2;
+      ctx.fillRect(x+step, backFence-20+i*2, 2, 2);
+      ctx.fillRect(x+8-step, backFence-20+i*2, 2, 2);
+    }
+  }
+  ctx.fillStyle = '#484355';
+  ctx.fillRect(-90, backFence-22, 564, 3);
+  ctx.fillStyle = '#d1c5af';
+  ctx.fillRect(-90, backFence-22, 564, 1);
+  for (let x = -73; x < 474; x += 72) {
+    ctx.fillStyle = '#474254';
+    ctx.fillRect(x, backFence-24, 4, 25);
+    ctx.fillStyle = '#b6a99f';
+    ctx.fillRect(x+1, backFence-24, 2, 24);
+    if (x % 5 !== 0) grass(ctx, x-6, backFence+2);
+  }
+  for (const [x,y] of [[-25,-45],[32,-113],[102,-68],[149,-25],[173,-108],
+    [228,-49],[252,-54],[306,-11],[367,-116],[393,-27],[437,-67]]) grass(ctx, x, y);
+  const { x, y } = backyardTree;
+  ctx.fillStyle = '#467a3f';
+  ctx.fillRect(x-9,y-2,28,6);
+  ctx.fillRect(x+14,y+1,22,5);
+  ctx.fillRect(x+33,y+4,18,3);
+  ctx.fillRect(x+24,y+6,10,3);
+  ctx.fillRect(x+28,y-2,6,6);
+  ctx.fillRect(x+31,y-4,9,3);
+  ctx.fillRect(x+46,y+1,7,3);
+  ctx.fillRect(x+51,y-1,9,2);
+  ctx.fillRect(x+39,y+6,5,4);
+  ctx.fillRect(x+42,y+9,12,2);
+  ctx.fillStyle = '#285a40';
+  ctx.fillRect(x-7,y,16,4);
+}
+
 function yard(ctx: Context, house: HTMLCanvasElement) {
   ctx.fillStyle = '#6b9e36';
-  ctx.fillRect(-90, -20, 564, 480);
+  ctx.fillRect(-90, -160, 564, 620);
+  backyard(ctx);
   roadside(ctx);
   // Shallow grassy swale running toward the smaller tree.
   for (let i = 0; i < 13; i++) {
@@ -181,13 +227,6 @@ function yard(ctx: Context, house: HTMLCanvasElement) {
   ctx.scale(-1.25, 1);
   shade(ctx, 0, 0);
   ctx.restore();
-  for (const [x,y] of [[-54,79],[11,61],[211,34],[357,97],[448,54]]) {
-    shade(ctx, x, y);
-    tree(ctx, x, y, x % 2);
-  }
-  bank(ctx, -17, 69, [19,22,18,18,22,17,14,12,16,19,17,11]);
-  bank(ctx, 183, 41, [10,14,13,16,21,19,14,15,12]);
-  bank(ctx, 365, 94, [11,14,17,14,16,23,26,21,24,17,12,15]);
   ctx.fillStyle = '#48783b';
   ctx.fillRect(50, 142, 223, 13);
   ctx.fillRect(331, 84, 18, 70);
@@ -201,7 +240,7 @@ function yard(ctx: Context, house: HTMLCanvasElement) {
   ctx.drawImage(house, 44, 68);
   for (const [x,y] of [
     [-43,134],[22,92],[38,164],[64,156],[107,190],[126,156],[224,163],[246,154],
-    [17,71],[58,65],[105,51],[157,41],[241,37],[294,52],[364,101],[348,99],
+    [17,71],[134,46],[157,23],[241,37],[294,52],[364,101],[348,99],
     [353,120],[339,214],[405,176],[453,231],[-27,205],[12,248],[49,257],
     [98,231],[136,274],[216,253],[253,190],[262,276],[332,248],[372,275],
     [-12,373],[67,369],[129,381],[238,371],[315,376],[360,372],[421,380],
@@ -213,11 +252,12 @@ function yard(ctx: Context, house: HTMLCanvasElement) {
 export function createHeights() {
   let x = 192, y = 218;
   let house: HTMLCanvasElement | undefined;
+  let bareTree: HTMLCanvasElement | undefined;
   return (ctx: Context, dx: number, dy: number, visitor: (x: number, y: number) => void) => {
     if (yardOpen(x + dx, y)) x += dx;
     if (yardOpen(x, y + dy)) y += dy;
     const left = Math.max(-84, Math.min(84, Math.round(x) - 192));
-    const top = Math.max(-16, Math.min(56, Math.round(y) - 218));
+    const top = Math.max(-150, Math.min(56, Math.round(y) - 218));
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     ctx.translate(-left, -top);
@@ -234,8 +274,23 @@ export function createHeights() {
       tree(ctx, 0, 0, t.variant);
       ctx.restore();
     }
+    const root = backyardTree;
+    bareTree ??= chickenTree();
+    ctx.drawImage(bareTree, root.x-58, root.y-114);
+    grass(ctx, root.x-13, root.y+4);
+    grass(ctx, root.x+4, root.y+2);
     for (const t of oaks) if (t.y <= y) oak(t);
     visitor(Math.round(x), Math.round(y));
+    if (y < root.y && Math.abs(x-root.x) < 68) {
+      // Only soften branches where they actually cross the visitor.
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(Math.round(x)-12, Math.round(y)-32, 24, 34);
+      ctx.clip();
+      ctx.globalAlpha = .45;
+      ctx.drawImage(bareTree, root.x-58, root.y-114);
+      ctx.restore();
+    }
     for (const t of oaks) if (t.y > y) oak(t);
     ctx.restore();
   };

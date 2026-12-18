@@ -1,5 +1,34 @@
 import { expect, test } from '@playwright/test';
 
+test('reach the backyard by either side and stop at the fence', async ({ page }, info) => {
+  const now = Date.now();
+  await page.clock.install({ time: now });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Explore map' }).click();
+  await page.getByRole('button', { name: 'Coastal Heights' }).click();
+  const canvas = page.locator('#walk-canvas');
+  await page.clock.pauseAt(now + 60000);
+  const frame = () => canvas.evaluate(el => (el as HTMLCanvasElement).toDataURL());
+  const walk = async (key: string, ms: number) => {
+    await page.keyboard.down(key);
+    await page.clock.runFor(ms);
+    await page.keyboard.up(key);
+  };
+  // Take the west side on desktop and the east side on mobile.
+  const west = info.project.name === 'desktop';
+  await walk(west ? 'ArrowLeft' : 'ArrowRight', 3400);
+  await walk('ArrowUp', 4050);
+  const side = await frame();
+  await walk(west ? 'ArrowRight' : 'ArrowLeft', 2400);
+  const behind = await frame();
+  expect(behind === side).toBe(false);
+  await walk('ArrowUp', 2400);
+  const fence = await frame();
+  expect(fence === behind).toBe(false);
+  await walk('ArrowUp', 300);
+  expect(await frame() === fence).toBe(true);
+});
+
 test('walk from the yard to the front step, then switch walks and return', async ({ page }, info) => {
   const now = Date.now();
   await page.clock.install({ time: now });

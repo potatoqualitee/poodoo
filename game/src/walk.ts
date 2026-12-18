@@ -2,6 +2,8 @@ import grid from '../../world/generated/holy-rosary-tiles.json';
 import visitor from '../../art-direction/h3-lane-v03/visitor-24x32.png';
 import { canStand } from './collision';
 import { createHeights } from './heights';
+import { tree } from './oak-art';
+import { clearOfFence, clearOfTrees, fence, fences, ground, trees, treeShadows, treeUndergrowth } from './scenery';
 
 // Coordinates are in grid cells; a small foot box prevents crossing blocked corners.
 export function createWalk(canvas: HTMLCanvasElement) {
@@ -30,21 +32,20 @@ export function createWalk(canvas: HTMLCanvasElement) {
     if (image.complete && image.naturalWidth) ctx.drawImage(image, px - 12, py - 32);
   }
   function rosary(dx: number, dy: number) {
-    if (canStand(grid, x + dx, y)) x += dx;
-    if (canStand(grid, x, y + dy)) y += dy;
+    if (canStand(grid, x + dx, y) && clearOfTrees(x + dx, y) && clearOfFence(x + dx, y)) x += dx;
+    if (canStand(grid, x, y + dy) && clearOfTrees(x, y + dy) && clearOfFence(x, y + dy)) y += dy;
     const left = x * cell - canvas.width / 2, top = y * cell - canvas.height / 2;
-    ctx.fillStyle = '#244846'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    for (let row = Math.max(0, Math.floor(top / cell)); row < Math.min(grid.height, Math.ceil((top + canvas.height) / cell)); row++) {
-      for (let col = Math.max(0, Math.floor(left / cell)); col < Math.min(grid.width, Math.ceil((left + canvas.width) / cell)); col++) {
-        if (!grid.terrain[row][col]) continue;
-        ctx.fillStyle = grid.obstacles[row][col] ? '#dd8f70' : grid.paths[row][col] ? '#f7e4b7' : '#789e50';
-        ctx.fillRect(Math.round(col * cell - left), Math.round(row * cell - top), cell + 1, cell + 1);
-      }
-    }
+    ground(ctx, left, top, canvas.width, canvas.height);
+    const visibleTrees = trees.filter(t => t.x > left - 200 && t.x < left + canvas.width + 200 && t.y > top - 50 && t.y < top + canvas.height + 170);
+    treeUndergrowth(ctx, visibleTrees, left, top);
+    treeShadows(ctx, visibleTrees, left, top);
     ctx.fillStyle = '#d57840';
     ctx.fillRect(Math.round((grid.spawn[0] + .5) * cell - left - 3), Math.round((grid.spawn[1] + .5) * cell - top - 3), 6, 6);
     ctx.imageSmoothingEnabled = false;
-    drawVisitor(canvas.width / 2, canvas.height / 2);
+    const objects = visibleTrees.map(t => ({ depth: t.y, draw: () => tree(ctx, Math.round(t.x - left), Math.round(t.y - top), Math.round(t.x / cell + t.y / cell)) }));
+    for (const f of fences) objects.push({ depth: f.y, draw: () => fence(ctx, f, left, top) });
+    objects.push({ depth: y * cell, draw: () => drawVisitor(canvas.width / 2, canvas.height / 2) });
+    objects.sort((a, b) => a.depth - b.depth).forEach(object => object.draw());
   }
   const key: Record<string, string> = { ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down', ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right' };
   document.addEventListener('keydown', e => {

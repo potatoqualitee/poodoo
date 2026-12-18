@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { canStand } from '../game/src/collision';
 import grid from '../world/generated/holy-rosary-tiles.json' with { type: 'json' };
+import { clearOfFence, clearOfTrees, fences, trees } from '../game/src/scenery';
 
 test('collision checks the full footprint against boundaries and obstacles', () => {
   expect(canStand(grid, grid.spawn[0] + .5, grid.spawn[1] + .5)).toBe(true);
@@ -11,6 +12,58 @@ test('collision checks the full footprint against boundaries and obstacles', () 
   const example = { width: 3, height: 2, terrain: [[1, 1, 1], [1, 1, 1]], obstacles: [[0, 0, 1], [0, 0, 0]] };
   expect(canStand(example, 1.79, .5)).toBe(false);
   expect(canStand(example, 1.5, .5)).toBe(true);
+});
+
+test('fictional trunks block feet while leaving mapped lanes clear', () => {
+  expect(trees.length).toBeGreaterThan(0);
+  for (const tree of trees) {
+    expect(clearOfTrees(tree.x / 16, tree.y / 16)).toBe(false);
+    const col = Math.floor(tree.x / 16), row = Math.floor(tree.y / 16);
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      expect(grid.paths[row + dy][col + dx]).toBe(0);
+    }
+  }
+  expect(clearOfTrees(grid.spawn[0] + .5, grid.spawn[1] + .5)).toBe(true);
+});
+
+test('fictional fence blocks its ground footprint but leaves an open end', () => {
+  const sx = grid.spawn[0] + .5, sy = grid.spawn[1] + .5;
+  expect(clearOfFence(sx, sy)).toBe(true);
+  for (const f of fences) {
+    expect(clearOfFence((f.x + 40) / 16, f.y / 16)).toBe(false);
+    expect(clearOfFence((f.x + f.bays.at(-1)! + 20) / 16, f.y / 16)).toBe(true);
+    for (let px = f.x; px <= f.x + f.bays.at(-1)!; px += 4) {
+      expect(grid.paths[Math.floor(f.y / 16)][Math.floor(px / 16)]).toBe(0);
+    }
+  }
+});
+
+test('walk around a fictional tree', async ({ page }, testInfo) => {
+  await openWalk(page);
+  const hold = async (key: string, ms: number) => {
+    await page.keyboard.down(key);
+    await page.waitForTimeout(ms);
+    await page.keyboard.up(key);
+    await page.waitForTimeout(100);
+  };
+  await hold('ArrowUp', 1333);
+  await hold('ArrowRight', 2333);
+  await page.screenshot({ path: testInfo.outputPath('walking-behind-tree.png') });
+  const canvas = page.locator('#walk-canvas');
+  const behind = await canvas.screenshot();
+  const centerColors = () => canvas.evaluate(el => {
+    const data = (el as HTMLCanvasElement).getContext('2d')!.getImageData(152, 140, 16, 20).data;
+    return Array.from({ length: data.length / 4 }, (_, i) => `${data[i * 4]},${data[i * 4 + 1]},${data[i * 4 + 2]}`);
+  });
+  // The trunk is painted over the visitor in the middle of the canvas.
+  const hidden = await centerColors();
+  expect(hidden.filter(color => { const [r, g, b] = color.split(',').map(Number); return r > 80 && r > g * 1.25 && g > b; }).length).toBeGreaterThan(10);
+  expect(hidden.filter(color => color === '232,180,111')).toHaveLength(0);
+  await hold('ArrowRight', 700);
+  await hold('ArrowDown', 1500);
+  expect((await canvas.screenshot()).equals(behind)).toBe(false);
+  expect((await centerColors()).filter(color => color === '232,180,111').length).toBeGreaterThan(0);
+  await page.screenshot({ path: testInfo.outputPath('walking-past-tree.png') });
 });
 
 async function openWalk(page: Page) {
