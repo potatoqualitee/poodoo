@@ -6,7 +6,7 @@ const worker = readFileSync('game/sw.js', 'utf8');
 const files = [
   'index.html',
   'manifest.webmanifest',
-  'art/poodoo-prairie.png',
+  'art/liberty-rice-mill.png',
   'generated/kaplan.json',
   'generated/credits.txt',
   'apple-touch-icon.png',

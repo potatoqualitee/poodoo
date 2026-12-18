@@ -30,7 +30,7 @@ test('Facebook can fetch shared links without JavaScript', async ({ browser, bas
   expect(schema.thumbnailUrl).toBe(square);
   await expect(page.locator('meta[property="og:image"]').nth(1)).toHaveAttribute('content', square);
   await expect(page.locator('meta[property="og:image:alt"]').nth(1)).toHaveAttribute('content', /Poodoo Prairie/);
-  for (const [index, name, width, height] of [[0, 'wide', 1512, 790], [1, 'square', 600, 600]] as const) {
+  for (const [index, name, width, height] of [[0, 'wide', 1734, 907], [1, 'square', 600, 600]] as const) {
     for (const [key, value] of Object.entries({ width, height, type: 'image/jpeg' })) {
       await expect(page.locator(`meta[property="og:image:${key}"]`).nth(index)).toHaveAttribute('content', String(value));
     }
@@ -39,8 +39,8 @@ test('Facebook can fetch shared links without JavaScript', async ({ browser, bas
     expect(response.headers()['content-type']).toContain('image/jpeg');
     expect((await response.body()).length).toBeLessThan(500_000);
   }
-  await expect(cover).toHaveJSProperty('naturalWidth', 1512);
-  await expect(cover).toHaveJSProperty('naturalHeight', 790);
+  await expect(cover).toHaveJSProperty('naturalWidth', 1734);
+  await expect(cover).toHaveJSProperty('naturalHeight', 907);
   await expect(page.locator('#open')).toBeHidden();
   await page.close();
 });

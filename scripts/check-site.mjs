@@ -8,6 +8,7 @@ const allowed = [
   /^(favicon-16|favicon-32|icon|icon-512|icon-maskable|apple-touch-icon)\.png$/,
   /^(robots\.txt|sitemap\.xml)$/,
   /^art\/poodoo-prairie\.png$/,
+  /^art\/liberty-rice-mill\.png$/,
   /^art\/poodoo-(wide|square)\.jpg$/,
   /^generated\/(credits\.txt|kaplan\.json)$/,
   /^assets\/(index|atlas)-[\w-]+\.(js|css)$/,

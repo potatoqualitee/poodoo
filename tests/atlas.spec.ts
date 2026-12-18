@@ -9,7 +9,10 @@ test('cover to Kaplan, Holy Rosary and back', async ({ page }, testInfo) => {
   await page.goto('/');
   await expect(page).toHaveURL('/');
   await expect(page).toHaveTitle('Poodoo Prairie · Kaplan, Louisiana');
-  await expect(page.locator('#cover img')).toHaveJSProperty('naturalWidth', 1512);
+  const cover = page.locator('#cover img');
+  await expect(cover).toHaveAttribute('src', '/art/liberty-rice-mill.png');
+  await expect(cover).toHaveJSProperty('naturalWidth', 1734);
+  await expect(cover).toHaveJSProperty('naturalHeight', 907);
   await page.evaluate(() => document.fonts.ready);
   const capture = async (name: string) => {
     const banner = page.getByRole('banner');

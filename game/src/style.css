@@ -57,7 +57,7 @@ button[aria-pressed=true], #open {
     inset 0 0 0 3px #f4a54b, 0 4px 0 var(--ink);
 }
 
-#cover { width: min(100%, calc((100svh - var(--banner-height) - 52px) * 1.9139)); text-align: center; }
+#cover { width: min(100%, calc((100svh - var(--banner-height) - 52px) * 1734 / 907)); text-align: center; }
 .title-art { position: relative; }
 .feedback {
   margin: 0;
@@ -85,7 +85,7 @@ button[aria-pressed=true], #open {
 #open {
   position: absolute;
   top: 71%;
-  left: 24.7%;
+  left: 23.5%;
   transform: translateX(-50%);
   font-size: clamp(24px, min(3vw, 5.7svh), 56px);
   border-width: .1em;

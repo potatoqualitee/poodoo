@@ -30,7 +30,8 @@ test('a visit to the cover enables a fresh offline launch and both maps', async 
   const app = await context.newPage();
   const response = await app.goto('/');
   expect(response?.fromServiceWorker()).toBe(true);
-  await expect(app.locator('#cover img')).toHaveJSProperty('naturalWidth', 1512);
+  await expect(app.locator('#cover img')).toHaveAttribute('src', '/art/liberty-rice-mill.png');
+  await expect(app.locator('#cover img')).toHaveJSProperty('naturalWidth', 1734);
   await app.getByRole('button', { name: 'Explore map' }).click();
   await expect(app.locator('canvas')).toBeVisible();
   await expect(app.getByText('2 km across')).toBeVisible();

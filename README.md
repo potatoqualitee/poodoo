@@ -4,7 +4,7 @@ A pixel-art game in the making about visiting loved ones and keeping family memo
 
 **[Open the map preview](https://poodoo.town/)** · [Run locally](#run-locally) · [Roadmap](TASKS.md)
 
-[![Poodoo Prairie — fireflies at sunset beside the Liberty Rice Mill in Kaplan, Louisiana](game/public/art/poodoo-prairie.png)](https://poodoo.town/)
+[![Poodoo Prairie — fireflies at sunset beside the Liberty Rice Mill in Kaplan, Louisiana](game/public/art/liberty-rice-mill.png)](https://poodoo.town/)
 
 ## A first look at Kaplan
 
@@ -87,7 +87,7 @@ Keep personal references out of public builds and tracked files. Use the private
 
 | Path | Purpose |
 | --- | --- |
-| [game/](game/) | Phaser, TypeScript, Vite and the original cover PNG |
+| [game/](game/) | Phaser, TypeScript, Vite, the Liberty Rice Mill title and the preserved original cover |
 | [kaplan-2km.json](kaplan-2km.json) | Unmodified local map extract, described in [map notes](docs/map.md) |
 | [pipeline/](pipeline/) | Python map conversion and local reference indexing |
 | [world/](world/) | Generated map report and future hand-authored corrections |
@@ -138,4 +138,4 @@ Only `game/dist/` is uploaded. Review the content as well as the filenames. The 
 
 ## Credits
 
-Cover artwork supplied for Poodoo Prairie. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [Overture Maps Foundation](https://docs.overturemaps.org/attribution/). See [source notes and release checks](docs/map.md). The interface uses Jersey 10 from Fontsource under the SIL Open Font License.
+The [Liberty Rice Mill title](game/public/art/liberty-rice-mill.png) adapts the [original cover](game/public/art/poodoo-prairie.png) supplied for Poodoo Prairie. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [Overture Maps Foundation](https://docs.overturemaps.org/attribution/). See [source notes and release checks](docs/map.md). The interface uses Jersey 10 from Fontsource under the SIL Open Font License.
