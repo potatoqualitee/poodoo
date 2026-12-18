@@ -36,4 +36,6 @@ For a daylight study try grass `#69A134`, shaded window `#444861`, tin `#B4B4BE`
 
 ## Review at delivery size
 
+Treat a request for a social card as a link preview only. Use the user's selected file unchanged for Open Graph and Twitter metadata. Leave the visible page alone unless the user also asks for a page change. For the Housing Sampler, verify the live preview and gallery with `npm run test:live -- tests/sampler.spec.ts --project=town-*`. Update the image checksum only when the owner selects a replacement.
+
 Compare a silhouette, an internal detail and a quiet patch against the appropriate example. Check native pixels and normal display zoom. When a piece feels too plain, restore the most distinctive lost feature. When it feels too busy, merge small tones into larger shapes. Stop when recognition and clarity survive together. Record the example used, one concrete mismatch if any, and what was actually inspected.
