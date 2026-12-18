@@ -1,0 +1,4 @@
+interface:
+  display_name: "Kaplan Houses and Neighborhoods"
+  short_description: "Draw and review the mix of homes on a Kaplan block"
+  default_prompt: "Use $kaplan-houses to check this residential scene for local house shapes, yards and variety across the block."

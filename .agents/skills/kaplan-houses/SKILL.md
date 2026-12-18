@@ -1,0 +1,25 @@
+---
+name: kaplan-houses
+description: Design, prompt or review Kaplan, Louisiana houses, yards, carports and residential blocks for Poodoo Prairie. Use for single exteriors, background homes, neighborhood batches and revisions for local character or upkeep.
+---
+
+# Houses on a Kaplan street
+
+For artwork, use the [Poodoo Prairie visual standard](../kaplan-art/references/style.md) and its daylight three-house example. Match the openness of the lawns, variety of roof spans and restrained wear.
+
+Start at the street. Where does somebody pull in with groceries, and which door do they use? Follow the drive past the windows, into the shade and up the steps. That route can tell two houses apart before a single decoration goes on.
+
+Use the [local examples and block study](references/streets.md) to choose forms and check the whole street. Apply [$kaplan-culture](../kaplan-culture/SKILL.md) throughout. Default to an imagined present-day in-town study when the location is open. Keep it off the real map.
+
+## What to enforce
+
+- **Keep the mix.** Give everyday houses space alongside poodoo ones and particularly nice ones. Include compact sided houses and low, wide brick homes in the town's repertoire. A deep Acadian porch is one option. Revise a generic block of matching show homes, identical Acadian cottages or uniformly dilapidated houses. A single house need only fit its own site.
+- **Choose form and condition separately.** A small house can be immaculate. A handsome big place can have a tacky add-on. For a fictional poodoo detail, try one conspicuously mismatched repair or Christmas lights still clipped to the eaves in July. Leave room for genuinely rough places too. Never rank real homes, assign income or judge the people who live there.
+- **Catch a California subdivision look early.** Look for a combination of red barrel tiles, cream stucco arches, walled gravel courts, banks of garage doors and identical setbacks. Rework the roof, parking and lot first. A ranch, garage or stucco accent alone is no reason to reject a house. Keep documented exceptions. The game's no-cactus rule still applies.
+- **Protect real places.** Use authorized references for the particular site and year. A footprint cannot tell you the use, front, materials or state of repair. Never assign a fictional design or condition to a real address. Keep identifying details and private references out of prompts, logs, tracked files and public builds.
+
+## Check the brief and the result
+
+1. Name the shape, the route in and one cue for upkeep. For a batch, compare neighbors with color and props mentally removed. If they still repeat, change two substantial features such as roof span and parking position. Preserve repetitions documented on a real street.
+2. Inspect every visible house, including backgrounds and variants. Trace the drive to the road and the approach to a usable door. Allow grass where people cross a lawn. Check that posts, hedges and ditches make sense along the route. At play size compare door heights with the same visitor and simplify texture before losing an awning or an open bay.
+3. Flag mismatches for revision with a concrete fix. Separate what the sources support, what was invented and what needs evidence. Say when only a brief was checked. Use [$kaplan-art](../kaplan-art/SKILL.md) for candidates and [$kaplan-review](../kaplan-review/SKILL.md) for local comparisons. Leave approval to the owner.

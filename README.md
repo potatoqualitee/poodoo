@@ -98,6 +98,8 @@ Keep personal references out of public builds and tracked files. Use the private
 | [.devcontainer/](.devcontainer/) | Reproducible Linux development environment |
 | [.agents/skills/](.agents/skills/) | Project workflows for Codex |
 
+Use the [Poodoo Prairie visual standard](.agents/skills/kaplan-art/references/style.md) for new art. The Liberty Rice Mill title sets the level of detail for the game. Keep the elevated camera and a clear walking surface in playable scenes.
+
 Use `$kaplan-import` to index references, `$kaplan-map` to rebuild geography and `$kaplan-test` to verify changes. `$kaplan-art` and `$kaplan-review` guide local candidate preparation and comparison. Automatic artwork generation, approval controls and scheduled processing are still on the [roadmap](TASKS.md).
 
 </details>

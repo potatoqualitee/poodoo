@@ -7,6 +7,8 @@ description: Create or check Poodoo Prairie scenes, art, maps and dialogue for K
 
 Treat the cemetery as a place people return to. Begin with a particular act of care. Someone makes room for another visitor, pauses at a familiar name, straightens a flower arrangement or prays a decade of the rosary. Give the visitor time and a clear way back.
 
+For artwork use the [Poodoo Prairie visual standard](../kaplan-art/references/style.md). Keep marker silhouettes recognizable, surfaces quiet and walking space clear.
+
 ## Choose the evidence for the scene
 
 - Identify the site, year, occasion and whether this is an anonymous study or a reconstruction. If unspecified, use present-day Holy Rosary as the subject of an **off-map study** and say so.

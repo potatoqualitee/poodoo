@@ -3,7 +3,11 @@ name: kaplan-review
 description: Assemble a local review of changed Poodoo Prairie candidates or map screenshots and identify items needing human approval.
 ---
 
+For artwork, compare the rendered candidate against the [Poodoo Prairie visual standard](../kaplan-art/references/style.md) at the intended size. Flag both lost identifying features and detail that makes one element look pasted in.
+
 For scenes, names, landmarks and player-facing text, apply [$kaplan-culture](../kaplan-culture/SKILL.md). Flag mismatches and separate local evidence from fictional studies.
+
+For residential scenes, use [$kaplan-houses](../kaplan-houses/SKILL.md) to check each house and the block together. Return repetitive or out-of-place designs for revision with a specific change.
 
 Compare requested candidates in `generated-assets/` with corresponding approved versions read-only. For map changes use the latest Playwright captures from the temporary directory. If no comparable version exists, mark it as a new candidate.
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Art Restraint"
+  short_description: "Spot excess detail and simplify art at viewing size"
+  default_prompt: "Use $art-restraint to compare this scene with my reference and simplify the parts that compete with the character."

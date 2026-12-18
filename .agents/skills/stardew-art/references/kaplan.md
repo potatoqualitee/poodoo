@@ -2,7 +2,9 @@
 
 Apply [$kaplan-culture](../../kaplan-culture/SKILL.md) before choosing subjects and again at review. Its Kaplan rules govern local scenery, seasons, food, language, churches and memorials throughout the drawing guides.
 
-Use the repository's `$kaplan-art` workflow. Read the current `art-direction/character-rules.json` and `art-direction/palette.json` in the project root and check the cover named there for mood. Inspect available approved examples locally. Prefer updated project decisions over the draft snapshot here. The cover is a title illustration. A walkable street needs a higher camera, uninterrupted ground and quieter contrast behind a visitor.
+For a home or neighborhood use [$kaplan-houses](../../kaplan-houses/SKILL.md) to choose the building and lot before applying the drawing examples. Check the street again with the finished houses side by side.
+
+Use the repository's `$kaplan-art` workflow and [Liberty Rice Mill v03 visual standard](../../kaplan-art/references/style.md). Use the three-house example for daylight and the overhead gameplay camera for walking. Read the current `art-direction/character-rules.json` and `art-direction/palette.json` in the project root. Prefer updated project decisions over the draft snapshot here.
 
 ## Scale and assembly
 
