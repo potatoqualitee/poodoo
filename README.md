@@ -64,6 +64,10 @@ Run `npm run check` after code changes. For visual changes, review the cover, to
 
 Keep personal references out of public builds and tracked files. Use the private inbox workflow below.
 
+### Make a house
+
+Open [House factory](tools/houses/index.html) from disk to edit a fictional house, compare local photos and export a grouped SVG or transparent PNG. Run `npm run houses` for a sample street. The [developer guide](tools/houses/README.md) covers private batches, the recipe format and adding new parts. The editor runs offline and stays outside the game.
+
 <details>
 <summary>Commands for development, testing and publishing</summary>
 
@@ -72,6 +76,7 @@ Keep personal references out of public builds and tracked files. Use the private
 | `npm run dev` | Regenerate map data and start Vite on loopback port 5173. |
 | `npm run map` | Validate the extract and rebuild the preview and source report. |
 | `npm run inbox` | Index local references and report new, changed and removed files. |
+| `npm run houses -- review/houses.json` | Render a private collection and print the local comparison page path. Omit the file for three fictional examples. |
 | `npm test` | Test coordinates, validation, incremental indexing and PR preview cleanup with synthetic data. |
 | `npm run build` | Generate the map, type-check TypeScript and bundle the app and versioned offline cache list into `game/dist/`. |
 | `npm run test:e2e` | Build and test the production bundle in desktop and phone-sized Chromium using temporary port 4173. |

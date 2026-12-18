@@ -49,6 +49,7 @@ These tasks can run alongside the first visit once the relevant input formats ar
 - [ ] **P1** Extend F4 with stable reference IDs and an interrupted-job queue. Test duplicate files, renames, failed reads, same-size edits, restart and retry without regenerating unchanged candidates.
 - [ ] **P2** Produce local thumbnails and video contact sheets with FFmpeg. Associate notes with timestamps. Keep original media unchanged and highlight uncertain dates, locations or names.
 - [ ] **P3** Generate deterministic scenery and sprite candidates from a reference, a versioned palette and a seed. Keep provenance and output hashes. Skip approved assets.
+  - [x] [House factory v1](tools/houses/README.md) renders hand-authored house recipes. Check the three examples, repeat the batch, revise one house and skip an approved ID. Other scenery and the walking rig remain open.
 - [ ] **P4** Add a local comparison gallery with approve, reject and regenerate actions. Keep an audit trail and immutable prior versions. Rejecting a candidate leaves the current game unchanged.
 - [ ] **P5** Combine intake, generation, a disposable development build, checks and review into one resumable command. Test a new reference and a second no-change run. Report counts, failures and items needing a decision.
 - [ ] **P6** Add optional scheduling only after a successful manual batch. Set retry and spending limits before enabling any paid work. Keep publishing and approval manual.

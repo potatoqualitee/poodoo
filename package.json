@@ -11,6 +11,7 @@
     "browser:install": "playwright install --only-shell chromium",
     "map": "node scripts/python.mjs -m pipeline.map && node scripts/credits.mjs",
     "inbox": "node scripts/python.mjs -m pipeline.inbox",
+    "houses": "node tools/houses/batch.mjs",
     "dev": "npm run map && vite",
     "build": "npm run map && tsc --noEmit && vite build && node scripts/build-sw.mjs",
     "test": "node scripts/python.mjs -m unittest discover -s tests -v && node --test tests/preview-cleanup.mjs",

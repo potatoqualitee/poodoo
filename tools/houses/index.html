@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src blob: data:; base-uri 'none'; form-action 'none'">
+  <title>House factory · Poodoo Prairie</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="houses.js"></script>
+  <script defer src="studio.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 24 24" width="56" aria-hidden="true" shape-rendering="crispEdges">
+        <path fill="#212b40" d="M1 22v-2h2v-8H1V9h3V7h2V5h2V3h8v2h3v2h2v2h2v3h-2v8h2v2Z"/>
+        <path fill="#cf5839" d="M3 10V9h3V7h2V5h7v2h3v2h3v1Z"/>
+        <path fill="#ffe1a3" d="M5 20v-8h14v8Z"/>
+        <path fill="#224845" d="M7 17v-3h3v3Zm6 3v-6h4v6Z"/>
+        <path fill="#628541" d="M1 20v-3h3v-2h2v2h2v3Zm17 0v-3h2v-1h2v2h1v2Z"/>
+      </svg>
+      <div><small>Poodoo Prairie</small><h1>House factory</h1></div>
+    </div>
+    <div class="row">
+      <input id="recipes" type="file" accept=".json" hidden>
+      <button id="open">Open recipes</button>
+      <button id="save" class="primary">Save recipes <span aria-hidden="true">↓</span></button>
+    </div>
+  </header>
+  <p id="error" role="alert" hidden></p>
+  <main>
+    <section aria-label="Preview">
+      <div class="bar">
+        <div class="row switch" aria-label="View">
+          <button data-view="house">House</button><button data-view="street">Street</button><button data-view="sprite">Sprite</button>
+        </div>
+        <label><input id="visitor" type="checkbox"> Visitor</label>
+      </div>
+      <div id="stage"><img id="scene" alt="Fictional house preview"></div>
+      <div class="bar under">
+        <span id="size"></span>
+        <div class="row"><button id="svg">↓ SVG</button><button id="png">↓ PNG</button></div>
+      </div>
+      <div class="bar">
+        <h2>Collection <output id="count"></output></h2>
+        <div class="row">
+          <button id="back" aria-label="Previous three houses">←</button>
+          <button id="next" aria-label="Next three houses">→</button>
+        </div>
+      </div>
+      <div id="cards"></div>
+    </section>
+    <section class="panel" aria-label="Recipe">
+      <div class="bar">
+        <h2 id="id"></h2>
+        <div class="row"><button id="copy">+ Duplicate</button><button id="remove">Remove</button></div>
+      </div>
+      <div id="materials" class="grid"></div>
+      <label id="pickup"><input type="checkbox" id="truck"> Pickup</label>
+      <div class="bar">
+        <h3>Front, left to right</h3>
+        <div class="row"><button id="less" aria-label="Remove a bay">−</button><button id="more" aria-label="Add a bay">+</button></div>
+      </div>
+      <div id="bays" class="grid"></div>
+      <div class="grid adjustments">
+        <label><input type="checkbox" id="repair"> Roof patch</label>
+        <label>Setback <input id="setback" type="range" min="0" max="36"></label>
+      </div>
+      <details>
+        <summary>Photo references</summary>
+        <p>Choose views of this house for comparison. Photos stay in this tab and disappear when you close it. Only the recipe is saved.</p>
+        <input id="photos" type="file" accept="image/png,image/jpeg,image/webp,image/avif" multiple hidden>
+        <button id="choose">Choose photos</button>
+        <div id="reference" hidden>
+          <img id="photo" alt="Selected local reference">
+          <div class="bar"><button id="previousPhoto" aria-label="Previous photo">←</button><span id="photoCount"></span><button id="nextPhoto" aria-label="Next photo">→</button></div>
+          <button id="clear">Clear photos</button>
+        </div>
+      </details>
+    </section>
+  </main>
+  <footer>Local workshop · Preview scenery and the visitor stay out of sprite exports.</footer>
+</body>
+</html>
