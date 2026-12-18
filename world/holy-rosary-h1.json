@@ -1,0 +1,193 @@
+{
+  "junctions": [
+    {
+      "coordinates": [
+        36.18,
+        831.84
+      ],
+      "lane_ids": [
+        "a0b4481b-78c2-4c42-8fee-8e063e81b2c1",
+        "d7188e3d-bb34-4b95-afe3-84f222e53eab"
+      ],
+      "road_ids": []
+    },
+    {
+      "coordinates": [
+        106.7,
+        903.78
+      ],
+      "lane_ids": [
+        "bc66c5bc-52b1-499e-ac06-444ea3626937",
+        "d7188e3d-bb34-4b95-afe3-84f222e53eab"
+      ],
+      "road_ids": []
+    },
+    {
+      "coordinates": [
+        106.99,
+        831.51
+      ],
+      "lane_ids": [
+        "a0b4481b-78c2-4c42-8fee-8e063e81b2c1",
+        "bc66c5bc-52b1-499e-ac06-444ea3626937"
+      ],
+      "road_ids": []
+    },
+    {
+      "coordinates": [
+        109.5,
+        760.67
+      ],
+      "lane_ids": [
+        "a0b4481b-78c2-4c42-8fee-8e063e81b2c1",
+        "bc66c5bc-52b1-499e-ac06-444ea3626937"
+      ],
+      "road_ids": []
+    },
+    {
+      "coordinates": [
+        191.02,
+        903.67
+      ],
+      "lane_ids": [
+        "d7188e3d-bb34-4b95-afe3-84f222e53eab"
+      ],
+      "road_ids": [
+        "b8964a9e-e37e-409f-a358-7cdf73cd545a"
+      ]
+    },
+    {
+      "coordinates": [
+        191.12,
+        833.5
+      ],
+      "lane_ids": [
+        "a0b4481b-78c2-4c42-8fee-8e063e81b2c1"
+      ],
+      "road_ids": [
+        "0ca36d63-9c17-4c3e-b083-b5bae53b2fdd"
+      ]
+    },
+    {
+      "coordinates": [
+        192.18,
+        759.23
+      ],
+      "lane_ids": [
+        "a0b4481b-78c2-4c42-8fee-8e063e81b2c1"
+      ],
+      "road_ids": [
+        "0ca36d63-9c17-4c3e-b083-b5bae53b2fdd"
+      ]
+    },
+    {
+      "coordinates": [
+        254.41,
+        900.35
+      ],
+      "lane_ids": [
+        "a0b4481b-78c2-4c42-8fee-8e063e81b2c1"
+      ],
+      "road_ids": [
+        "1eba2322-1f21-415c-aab8-19d98b11426c"
+      ]
+    }
+  ],
+  "road_names": {
+    "0ca36d63-9c17-4c3e-b083-b5bae53b2fdd": "American Legion Road",
+    "1eba2322-1f21-415c-aab8-19d98b11426c": "Louis Street",
+    "b8964a9e-e37e-409f-a358-7cdf73cd545a": "American Legion Road"
+  },
+  "boundary_crossings": [
+    {
+      "road_id": "0ca36d63-9c17-4c3e-b083-b5bae53b2fdd",
+      "coordinates": [
+        192.45,
+        748.46
+      ]
+    },
+    {
+      "road_id": "1eba2322-1f21-415c-aab8-19d98b11426c",
+      "coordinates": [
+        355.67,
+        859.76
+      ]
+    },
+    {
+      "road_id": "b8964a9e-e37e-409f-a358-7cdf73cd545a",
+      "coordinates": [
+        191.12,
+        944.9
+      ]
+    }
+  ],
+  "boundary_review_ids": [],
+  "clear_junctions": [
+    [
+      36.18,
+      831.84
+    ],
+    [
+      106.7,
+      903.78
+    ],
+    [
+      106.99,
+      831.51
+    ],
+    [
+      109.5,
+      760.67
+    ],
+    [
+      191.02,
+      903.67
+    ],
+    [
+      191.12,
+      833.5
+    ],
+    [
+      192.18,
+      759.23
+    ],
+    [
+      254.41,
+      900.35
+    ]
+  ],
+  "site_id": "9583e8e6-7d69-34a8-ae56-25f078145e97",
+  "coordinate_convention": "Local metres: origin 30.003188 N, 92.286015 W; x east, y north.",
+  "sources": {
+    "map": "kaplan-2km.json, Overture release 2026-12-16.0; placement and preview derive from this same source",
+    "survey": "1997 Holy Rosary survey: https://www.lagenweb.org/vermilion/cemeteries/holros.txt; historical sections west and east of Irving, not a lane or gate survey"
+  },
+  "lanes": [
+    {
+      "id": "a0b4481b-78c2-4c42-8fee-8e063e81b2c1",
+      "evidence": "Long winding service segment; contacts the other two lanes, American Legion Road twice and Louis Street once in the extract."
+    },
+    {
+      "id": "bc66c5bc-52b1-499e-ac06-444ea3626937",
+      "evidence": "North-south interior service segment; connects the other two lanes and has two junctions with the first."
+    },
+    {
+      "id": "d7188e3d-bb34-4b95-afe3-84f222e53eab",
+      "evidence": "Western and northern service segment; connects both other lanes and American Legion Road."
+    }
+  ],
+  "entrance": {
+    "status": "unknown",
+    "spawn": [
+      191.02,
+      903.67
+    ],
+    "spawn_status": "provisional",
+    "reason": "Clear interior junction on a service lane and mapped American Legion Road; useful for a test route, not evidence of a gate or public access."
+  },
+  "uncertainties": [
+    "The survey describes historical sections around Irving, not the current lane geometry. Map labels include American Legion Road and Louis Street; continuity and historical renaming remain unverified.",
+    "Gate, access, surface, current conditions and collision clearance require independent verification. Boundary intersections are geometric, not gates.",
+    "Estimated widths and exact shared vertices do not establish walkability. No graves or burial locations are inferred."
+  ]
+}

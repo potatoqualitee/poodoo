@@ -55,11 +55,17 @@ export function skillContext(event) {
   const mapWork = matches(/\b(?:fix|debug|rebuild|regenerate|generate|update|build|repair) (?:the )?(?:town |kaplan |cemetery )?map\b/)
   const mapSource = matches(/\b(?:overture|kaplan-2km|kaplan-west|west(?:ern)? extension|pipeline[\\/]map\.py|npm run map)\b/)
   const preview = matches(/\b(?:town map|map (?:preview|renderer|geometry|boundary|data|projection|scale))\b/)
-  if (mapWork || mapSource || (preview && !selected.has('kaplan-place') && !selected.has('kaplan-review'))) {
+  const h1Task = (matches(/\bh1\b/) && matches(/\btasks\.md\b/)) ||
+    matches(/\b(?:task|milestone|tackle|implement|work on|do|start|finish|retry) h1\b(?! (?:heading|tag|font|style|element))/)
+  const cemetery = h1Task || matches(/\b(?:holy rosary|cossinade|cemeter(?:y|ies))\b/)
+  const laneMap = (cemetery || matches(/\bmap\b/)) && matches(/\b(?:lanes?|junctions?|service roads?)\b/)
+  const siteAccess = cemetery && matches(/\b(?:spawn|entrances?|gates?|overlay)\b/)
+  if (h1Task || laneMap || siteAccess || mapWork || mapSource ||
+      (preview && !selected.has('kaplan-place') && !selected.has('kaplan-review'))) {
     selected.add('kaplan-map')
   }
 
-  if (matches(/\b(?:holy rosary|cossinade|cemeter(?:y|ies)|graves?|headstones?|tombs?|burials?|funerals?|la toussaint)\b/)) selected.add('kaplan-cemetery')
+  if (cemetery || matches(/\b(?:graves?|headstones?|tombs?|burials?|funerals?|la toussaint)\b/)) selected.add('kaplan-cemetery')
   if (matches(/\b(?:cajun|dialogue|local (?:accuracy|customs|culture)|gumbo|rice dressing|dirty rice|rice and gravy|pirogues?|crawfish|crayfish|kaplan slang)\b/)) selected.add('kaplan-culture')
   if (walk || matches(/\bstardew(?: valley)?\b/)) selected.add('stardew-art')
   if (matches(/\b(?:too busy|too detailed|overdecorated|overworked|simplify|less detail)\b/) &&

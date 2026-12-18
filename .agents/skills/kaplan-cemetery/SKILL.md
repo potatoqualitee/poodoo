@@ -1,6 +1,6 @@
 ---
 name: kaplan-cemetery
-description: Plan or check Holy Rosary and other Kaplan cemetery visits, site evidence, markers, inscriptions and Catholic observances including wakes, funerals and La Toussaint.
+description: Check Holy Rosary and other Kaplan cemetery entrances, lane evidence, provisional spawns and H1 overlays. Plan visits, markers, inscriptions and Catholic observances including wakes, funerals and La Toussaint.
 ---
 
 # Remembering people in Kaplan
@@ -8,6 +8,13 @@ description: Plan or check Holy Rosary and other Kaplan cemetery visits, site ev
 Treat the cemetery as a place people return to. Begin with a particular act of care. Someone makes room for another visitor, pauses at a familiar name, straightens a flower arrangement or prays a decade of the rosary. Give the visitor time and a clear way back.
 
 For artwork start with [$kaplan-art](../kaplan-art/SKILL.md). Keep marker silhouettes recognizable, surfaces quiet and walking space clear. For a geography or text question, answer the question directly without creating a scene.
+
+## Check an entrance or spawn
+
+1. Identify the site using [Grounds and inscriptions](references/grounds.md#identify-the-cemetery-first) and the [map notes](../../../docs/map.md#holy-rosary). Run the [$kaplan-map junction check](../kaplan-map/SKILL.md#trace-lane-connections) with `--site` to find lane junctions, road contacts, boundary crossings and possible spawn points.
+2. Compare each lane's shape, position and connections with the available references. For Holy Rosary, check the streets in the map notes and the historical survey's east/west description in the grounds guide. [Trace the approaches and boundary crossings](../kaplan-map/SKILL.md#follow-an-approach-to-a-site) to check where the labels agree or differ. Record sources, dates, findings and limits. Use any other authorized views that show the site. Leave private material alone without permission.
+3. Finish the overlay in one file under `world/`. Keep the junctions, road names and calculated crossings, then add lane evidence, source IDs, coordinate convention, entrance status and uncertainties. A shared vertex alone establishes neither a gate nor public access. When the gate is unknown, pick a suitable point from `clear_junctions`, mark the spawn provisional and explain the choice. If none qualify, check another point on a lane before using it.
+4. Apply [H1](../../../TASKS.md) to the evidence available. A comparison can establish the layout supported by the map and leave present-day conditions unresolved. The extract, placement export and preview count as one source. A historical description supports only what it describes. H1 allows a provisional spawn and does not require independent imagery or a confirmed gate. Update the checklist once all three lanes have been compared, the overlay verified and the uncertainties recorded. If something remains unchecked, identify the missing comparison.
 
 ## Choose the evidence for the scene
 
