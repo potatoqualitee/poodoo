@@ -34,7 +34,21 @@ button[aria-pressed=true], #open {
     inset 0 0 0 3px #f4a54b, 0 4px 0 var(--ink);
 }
 
-#cover { position: relative; width: min(100%, 191.39svh); text-align: center; }
+#cover { width: min(100%, calc((100svh - 52px) * 1.9139)); text-align: center; }
+.title-art { position: relative; }
+.feedback {
+  margin: 0;
+  padding: 14px 8px;
+  color: var(--gold);
+  font-size: 22px;
+  line-height: 24px;
+}
+.feedback a { margin-left: 8px; color: var(--cream); text-underline-offset: 3px; }
+.feedback a:hover { color: white; }
+@media (max-width: 600px), (max-aspect-ratio: 1/1) {
+  .feedback { padding-top: 24px; }
+  .feedback a { display: block; margin: 6px 0 0; }
+}
 #cover img { display: block; width: 100%; height: auto; }
 #open {
   position: absolute;
