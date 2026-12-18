@@ -4,6 +4,7 @@
   --ink: #171532;
   --gold: #ffcd60;
   --cream: #ffefa9;
+  --banner-height: clamp(36px, 6svh, 54px);
   background: var(--night);
   color: var(--cream);
   font: 24px/1 'Jersey 10', monospace;
@@ -12,7 +13,29 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body, figure, h1 { margin: 0; }
-main { min-height: 100svh; display: grid; place-items: center; }
+.construction {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: .55em;
+  min-height: var(--banner-height);
+  background: var(--gold);
+  color: var(--ink);
+  border-top: 3px solid var(--cream);
+  border-bottom: 4px solid #d57840;
+  font-size: clamp(22px, min(7vw, 4svh), 36px);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.construction::before, .construction::after {
+  content: '';
+  flex: 1;
+  align-self: stretch;
+  background: repeating-linear-gradient(-60deg, var(--ink) 0 14px, transparent 14px 28px);
+}
+main { min-height: calc(100svh - var(--banner-height)); display: grid; place-items: center; }
 button {
   font: inherit;
   font-size: 1.15rem;
@@ -34,12 +57,11 @@ button[aria-pressed=true], #open {
     inset 0 0 0 3px #f4a54b, 0 4px 0 var(--ink);
 }
 
-#cover { width: min(100%, calc((100svh - 52px) * 1.9139)); text-align: center; }
+#cover { width: min(100%, calc((100svh - var(--banner-height) - 52px) * 1.9139)); text-align: center; }
 .title-art { position: relative; }
 .feedback {
   margin: 0;
   padding: 14px 8px;
-  color: var(--gold);
   font-size: 22px;
   line-height: 24px;
 }
@@ -51,11 +73,12 @@ button[aria-pressed=true], #open {
   font: inherit;
   text-decoration: underline;
 }
-.feedback a, #install { margin-left: 8px; color: var(--cream); text-underline-offset: 3px; }
+.feedback a, #install { text-underline-offset: 3px; }
+#install { margin-left: 8px; }
 .feedback a:hover, #install:hover { color: white; }
 @media (max-width: 600px), (max-aspect-ratio: 1/1) {
   .feedback { padding-top: 24px; }
-  .feedback a { display: block; margin: 6px 0 0; }
+  .feedback a { display: block; }
   #install { margin: 6px 0 0; padding: 10px 16px; }
 }
 #cover img { display: block; width: 100%; height: auto; }
@@ -74,7 +97,7 @@ button[aria-pressed=true], #open {
 #atlas {
   display: grid;
   align-items: center;
-  grid-template-columns: max-content min(56vw, 84svh);
+  grid-template-columns: max-content min(56vw, 84svh, calc(100svh - var(--banner-height) - 110px));
   gap: 5vw;
   padding: 24px;
 }

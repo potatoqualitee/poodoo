@@ -12,6 +12,9 @@ test('cover to Kaplan, Holy Rosary and back', async ({ page }, testInfo) => {
   await expect(page.locator('#cover img')).toHaveJSProperty('naturalWidth', 1512);
   await page.evaluate(() => document.fonts.ready);
   const capture = async (name: string) => {
+    const banner = page.getByRole('banner');
+    await expect(banner).toHaveText(/under construction/i);
+    await expect(banner).toBeInViewport({ ratio: 1 });
     await expect(page.locator('vite-error-overlay')).toHaveCount(0);
     expect(await page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: testInfo.outputPath(name + '.png') });
