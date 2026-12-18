@@ -21,8 +21,9 @@ These are the owner's choices for this game. Apply them even when a style exampl
 ## Use the relevant local notes
 
 - [Prairie, town and water](references/places.md) for neighborhoods, buildings, fields, pirogues, wildlife, plants and season changes.
+- Use [$kaplan-houses](../kaplan-houses/SKILL.md) for all residential scenes, including background homes. Check the mix of house shapes, yards and upkeep before and after rendering. Avoid defaulting to either a row of Acadian showpieces or a California subdivision.
 - [Kitchen and speech](references/kitchen-and-speech.md) for meals, menu text, local vocabulary, Cajun French and characters.
-- [Families, churches and Holy Rosary](references/remembrance.md) for headstones, names, visits and site evidence.
+- [Families, churches and Holy Rosary](references/remembrance.md) for names and visits. Use [`$kaplan-cemetery`](../kaplan-cemetery/SKILL.md) for local marker types, crosses, Mary, Vincent Funeral Home and Catholic funeral customs.
 - [Scene checks and sources](references/checks.md) for examples, conflicting references, batch review and research scope.
 
 ## Apply before and after generation

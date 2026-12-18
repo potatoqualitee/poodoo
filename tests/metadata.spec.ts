@@ -17,24 +17,26 @@ test('Facebook can fetch shared links without JavaScript', async ({ browser, bas
   const cover = page.locator('#cover img');
   const description = await page.locator('meta[name="description"]').getAttribute('content');
   expect(description).toBeTruthy();
+  const wide = home + 'art/poodoo-wide.jpg';
   for (const [attribute, prefix] of [['property', 'og'], ['name', 'twitter']]) {
     const meta = (key: string) => page.locator(`meta[${attribute}="${prefix}:${key}"]`);
     await expect(meta('title')).toHaveAttribute('content', await page.title());
     await expect(meta('description')).toHaveAttribute('content', description!);
-    await expect(meta('image').first()).toHaveAttribute('content', home + 'art/poodoo-wide.jpg');
-    await expect(meta('image:alt').first()).toHaveAttribute('content', (await cover.getAttribute('alt'))!);
+    // Messages can tile multiple Open Graph images side by side.
+    await expect(meta('image')).toHaveCount(1);
+    await expect(meta('image')).toHaveAttribute('content', wide);
+    await expect(meta('image:alt')).toHaveAttribute('content', (await cover.getAttribute('alt'))!);
   }
   const square = home + 'art/poodoo-square.jpg';
-  await expect(page.locator('link[rel="image_src"]')).toHaveAttribute('href', square);
+  await expect(page.locator('link[rel="image_src"]')).toHaveAttribute('href', wide);
   const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').innerText());
+  expect(schema.image).toBe(wide);
   expect(schema.thumbnailUrl).toBe(square);
-  await expect(page.locator('meta[property="og:image"]').nth(1)).toHaveAttribute('content', square);
-  await expect(page.locator('meta[property="og:image:alt"]').nth(1)).toHaveAttribute('content', /Poodoo Prairie/);
-  for (const [index, name, width, height] of [[0, 'wide', 1734, 907], [1, 'square', 600, 600]] as const) {
-    for (const [key, value] of Object.entries({ width, height, type: 'image/jpeg' })) {
-      await expect(page.locator(`meta[property="og:image:${key}"]`).nth(index)).toHaveAttribute('content', String(value));
-    }
-    const response = await page.request.get('/art/poodoo-' + name + '.jpg');
+  for (const [key, value] of Object.entries({ width: 1734, height: 907, type: 'image/jpeg' })) {
+    await expect(page.locator(`meta[property="og:image:${key}"]`)).toHaveAttribute('content', String(value));
+  }
+  for (const url of [wide, square]) {
+    const response = await page.request.get(new URL(url).pathname);
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type']).toContain('image/jpeg');
     expect((await response.body()).length).toBeLessThan(500_000);
