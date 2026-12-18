@@ -23,6 +23,16 @@ Start with the exact IDs, versions, screenshots or brief in the request. Limit f
 3. Distinguish **revise** for a visible problem, **needs evidence** for an unresolved claim and **ready for owner review** for a checked candidate with no outstanding issue. If a batch is partly checked, give counts and identify the remaining IDs. Preserve pending items, prior approvals and originals. Never approve likenesses, text, memories or publication for the owner.
 4. For requested fixes, revise the source recipe or artwork in a separate version, regenerate only the affected outputs and repeat the same comparison. For review alone, leave candidates untouched.
 
+## Judge a walking scene
+
+View the [mill social card](../../../game/public/art/poodoo-wide.jpg) beside the exported scene at equal display width, then inspect the candidate at 1×. Compare the [matching materials](../kaplan-art/references/style.md#bring-the-mill-into-a-walking-scene) at a useful size. A passing PNG check establishes dimensions and transparency only.
+
+- **Playability.** Can you find the visitor, planted feet and route immediately in sun and shade?
+- **Place.** Without a caption, what makes this a particular place? Look for a distinctive silhouette and a convincing overlap where objects meet the ground.
+- **Light.** Do the lit planes of the tree, fence and visitor agree? Trace a shadow from its source across the receiving surface. Compare the warmest accent and deepest cool shade against the card.
+
+For a study, revise only for a visible weakness you can name at 1×. Make one focused revision, compare it with the original and keep the stronger version. If the difference needs a zoom or explanation, stop. Report any remaining gap candidly and leave the style decision with the owner. For a review-only request, recommend the edit without changing the art.
+
 ## Example private note
 
 | Candidate and baseline | Observed | Action | Decision |

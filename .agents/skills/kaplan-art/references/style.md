@@ -12,9 +12,23 @@ For everyday daylight and homes, also inspect `art-direction/approved-examples/k
 - **Join the pieces.** Repeat a nearby shadow color beneath the base. Let a few plants overlap the foundation, carry the path to the steps and match light direction across neighbors. If a detailed subject looks pasted in, group its internal marks and match edge weight before adding more texture to the rest of the world.
 - **Let the eye rest.** Keep open grass and walking surfaces. Group texture at the edges. Give the player, destination or action the strongest useful contrast. Reserve tiny bright sparks for a reason.
 
-## Light and weather
+## Bring the mill into a walking scene
 
-The [wide social cover](../../../../game/public/art/poodoo-wide.jpg) is the same Liberty Rice Mill composition. Use it for the wordmark and the daylight houses for residential detail, including on social cards. A previous export or a published sampler does not automatically become a style reference.
+The [wide social card](../../../../game/public/art/poodoo-wide.jpg) sets the finish for the whole environment. At full size, follow a sunlit post down into the hedge, then follow the path back to the doorway. Notice how much is happening where materials meet and how little happens in the middle of the grass. Compare the same materials at play size. Leave the title, sky, horizon and perspective taper on the card.
+
+**Compose a place someone would walk through.** Put the visitor on the ground first. Give them a direction or reason to pause. Let a fence run, a change in the verge or the edge of shade lead toward that point. Try a foreground form cropped by the frame, a clear walking space and a second bank of foliage beyond it. Let neighboring shapes overlap. If every object could slide around independently, connect the scene before detailing it.
+
+| Look at the card | Translate it to the square grid |
+| --- | --- |
+| Upper left branch and the growth against the mill | Build a recognizable local tree from its roots out through a fork and unequal limbs. Group the crown into overlapping masses with deep blue-green pockets, green body and broken yellow-green sunlit caps. Leave openings that reveal a branch. Make the largest branch change the contour. |
+| Pale posts and dark rails along the bottom | Show a top, a warm face and a cooler return on substantial posts. Run slender dark rails behind them. Let grass hide a base, a top catch light and a cast shadow continue from post to ground. Give the run a reason to end or continue it off-frame. |
+| Warm path through open green | Keep a clear corridor of consistent width through a bend or junction. Work the shoulders in uneven stretches with exposed earth, a few grass tongues and short warm marks. Break up ruler-straight borders. Let most of the walking surface rest. |
+| Tower legs, lit siding and violet roof shade | Choose one sun direction. Use warm peach or gold on turned edges, cool violet or teal in shade, dark plum at contacts. Carry the cast shape of one substantial object across a second surface. Change the receiving material's color in shade. |
+| Small egrets against the field | At this scale a pose and one accent identify a subject. Shape the visitor's hair, sleeves, gesture and planted shoes deliberately. Light the head and shoulders from the same side as the tree. Check foot contact on both light and shaded ground. |
+
+Use the [landscape construction notes](../../stardew-art/references/world.md#plant-forms) and [color examples](../../stardew-art/references/painting.md#mix-color-by-job) when a material needs work. For daylight preserve the separation between warm sun and cool shade. A brighter edge on a few leaf groups can matter more than hundreds of individual leaves.
+
+## Light and weather
 
 Choose light to suit the moment. For a passing shower, try a low shelf of cool color, a distant band of rain and a break of light on a lawn. Leave air between a high cloud bank and the flat horizon. Carry the weather onto one surface, like a broken reflection on the road. Keep skies out of overhead gameplay.
 

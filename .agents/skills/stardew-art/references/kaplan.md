@@ -14,7 +14,7 @@ Use the repository's `$kaplan-art` workflow and [Liberty Rice Mill v03 visual st
 | Directions | south, west, east, north | Four frames per direction. If packed in that order as rows with no gutters, one sheet per layer is 96 × 128. Confirm loader and padding before export. |
 | Back to front | body, shoes, bottoms, top, face, hair, glasses, hat | Fit every layer to the same untrimmed cell. Use direction-specific masks where hair, arms or a brim overlap. |
 | Portrait | 128 × 128 | Draw a separate bust. Start with a 64-square composition study if useful. Refine the chosen large shapes on one consistent grid. Keep any full illustration separate. |
-| Walking ground | undecided until H2 | A 16 px test patch is convenient for studies. Never infer metres per tile, a collision box or a real entrance from an art reference. |
+| Walking ground | [H2 uses two metres per tile](../../../../docs/map.md#holy-rosary-walking-grid) | The grid records lane centrelines. Choose the visible lane width and pixel scale against the visitor. A centreline alone cannot establish clearance or an entrance. |
 
 Start by centering a 14–16 px wide core. Spend the spare columns on a sleeve swing, wide stance, different builds or a carried object. A 24 px cell need not fill a 24 px passage. Check actual foot clearance when a collision model exists.
 
@@ -29,7 +29,7 @@ These are roles to try, not a closed palette. Preserve local complexion, hair an
 | grass `#789E50`, rust `#B27750` | Anchor vegetation and earth or weathered metal. Check their boundary in grayscale before relying on hue. |
 | sunset `#F08456`, firefly `#FFCD60`, rice `#FFEFA9` | Step from orange light to gold to a tiny pale core. Reserve the brightest pair for selected lights and trim. |
 
-For a first H3 study use an anonymous visitor beside a lane with grass, tree and fencing. Show a clear walking strip at 1×. Test the same visitor against foliage and a sunlit patch. Carry the cover's evening warmth into a small rim or window light. Let the road and feet stay readable. H3 and the draft JSON files still need owner review.
+Use the [approved H3 lane study](../../../../art-direction/h3-lane-v03/README.md) and [mill social card and walking scene guide](../../kaplan-art/references/style.md#bring-the-mill-into-a-walking-scene). Test the same anonymous visitor against foliage and a sunlit patch. Keep the feet and the walking strip readable at 1× while carrying warm light and cool shadows through the whole scene. The two art-direction JSON files remain drafts.
 
 For a fictional street study try a shallow porch, raised sill, screened opening, drainage edge or metal awning as design options. Identify imagined details. For an actual property use only authorized evidence. Record an obscured feature as unknown and keep any study of it separate. Never infer burial locations, a family connection or a historical claim.
 

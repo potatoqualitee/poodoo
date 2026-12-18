@@ -121,7 +121,7 @@ The [PNG checker](.agents/skills/kaplan-art/SKILL.md#before-delivery) also accep
 | [kaplan-2km.json](kaplan-2km.json) | Unmodified local map extract, described in [map notes](docs/map.md) |
 | [pipeline/](pipeline/) | Python map conversion and local reference indexing |
 | [world/](world/) | Generated map report and future hand-authored corrections |
-| [art-direction/](art-direction/) | Draft palette, character proportions and local approved examples |
+| [art-direction/](art-direction/) | [Approved walking scene and visitor](art-direction/h3-lane-v03/README.md), draft palette and character rules |
 | [inbox/](inbox/) | `locations/`, `buildings/`, `people/`, `videos/` and `memories/` |
 | [generated-assets/](generated-assets/), [review/](review/), [approved-assets/](approved-assets/) | Separate candidate, review and approved material |
 | [tests/](tests/) | Python and Playwright checks |

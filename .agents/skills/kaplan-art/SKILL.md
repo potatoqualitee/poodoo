@@ -28,9 +28,11 @@ For image generation, use the public v03 artwork as a visual style reference whe
 
 ## Finish a reference scene
 
-For an assigned scene, follow the [project completion steps](../../../AGENTS.md#finish-an-assigned-task). Once the brief and references are clear, draw a complete first candidate. If the chosen method cannot hold the requested dimensions, switch to a native pixel grid. Continue through export, visual comparison and revision before handing it back.
+For walking scenes, open the [current mill social card](../../../game/public/art/poodoo-wide.jpg) at full size **before drawing**. Study its lower fence, foliage and path as closely as the building. Use [the scene guide](references/style.md#bring-the-mill-into-a-walking-scene) to carry that finish into the gameplay camera. Keep the chosen time of day and the visitor's scale.
 
-For [H3](../../../TASKS.md), inspect the anonymous visitor in the scene at 1× and verify its 24 × 32 frame. Check each requested element there. Explain how perspective, light direction and contrast keep the walking route clear. Show the checked candidate for the owner's decision. Leave agreement pending until the owner actually accepts a direction.
+Follow the [project completion steps](../../../AGENTS.md#finish-an-assigned-task). Make a complete candidate, export it and look at the result. If drawing in code, use authored pixel clusters for the important silhouettes and material changes. A rectangle for a path and a polygon for a crown are useful for blocking out scale. Finish those shapes before presenting the scene.
+
+For walking scenes, use the [approved H3 lane study](../../../art-direction/h3-lane-v03/README.md) for perspective, lighting and contrast. Place the actual anonymous 24 × 32 frame at 1×. Inspect the scene and frame separately. Compare the scene with the social card at equal width and use the [scene review](../kaplan-review/SKILL.md#judge-a-walking-scene) to decide whether to revise. Preserve v03 when proposing variants.
 
 ## Fit the subject
 

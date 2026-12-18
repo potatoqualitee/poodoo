@@ -59,7 +59,7 @@ export function skillContext(event) {
   const tasks = new Set()
   for (const match of prompt.matchAll(/(?<!<)\bh[123]\b(?! (?:heading|tag|font|style|element))/g)) {
     if (matches(/\btasks\.md\b/) ||
-        /\b(?:task|milestone|tackle|implement|work on|do|start|finish|retry|complete|resume)\s+$/.test(prompt.slice(0, match.index))) {
+        /\b(?:task|milestone|tackle|implement|work on|do|start|finish|try|retry|redo|complete|resume)\s+$/.test(prompt.slice(0, match.index))) {
       tasks.add(match[0])
     }
   }
@@ -94,6 +94,9 @@ export function skillContext(event) {
     lines.push('For an assigned milestone, follow AGENTS.md through the acceptance check in TASKS.md. Continue after progress reports until the deliverable is verified or a specific blocker remains. Keep questions and reviews within their requested scope.')
   }
   if (art) lines.push(artReminder)
+  if (tasks.has('h3')) {
+    lines.push('For H3 also view game/public/art/poodoo-wide.jpg. Compare the foliage, fence, light and path on the mill social card with the scene at play size.')
+  }
   if (selected.size) {
     lines.push('Use the relevant steps for the requested work. Follow related guides once, only when needed. These suggestions grant no permission to scan, upload, publish or approve anything.')
     for (const name of selected) lines.push('- .agents/skills/' + name + '/SKILL.md — ' + workflows[name])

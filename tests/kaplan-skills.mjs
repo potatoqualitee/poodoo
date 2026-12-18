@@ -20,6 +20,7 @@ test('ordinary requests cover every project skill and suggest each match once', 
     ['Check the Holy Rosary walking grid', ['kaplan-map', 'kaplan-cemetery', 'kaplan-test']],
     ['Run npm run tiles', ['kaplan-map', 'kaplan-test']],
     ['Have Terra tackle H3 on its own', ['kaplan-art', 'kaplan-cemetery', 'kaplan-review']],
+    ['Have Terra xhigh try H3 again on its own', ['kaplan-art', 'kaplan-cemetery', 'kaplan-review']],
     ['Finish H3 in TASKS.md', ['kaplan-art', 'kaplan-cemetery', 'kaplan-review']],
     ['Record the cemetery entrance and lane junctions', ['kaplan-map', 'kaplan-cemetery']],
     ['Check the Holy Rosary spawn against the service roads', ['kaplan-map', 'kaplan-cemetery']],
@@ -72,6 +73,17 @@ test('every project skill can be requested by name', () => {
   }
 })
 
+test('H3 uses the same local mill artwork as both homepage social tags', () => {
+  const homepage = readFileSync(new URL('../game/index.html', import.meta.url), 'utf8')
+  const recommendation = context('Try H3 again')
+  for (const key of ['og:image', 'twitter:image']) {
+    const tag = homepage.split('\n').find(line => line.includes('"' + key + '"'))
+    const path = new URL(tag.match(/content="([^"]+)"/)[1]).pathname
+    assert.ok(recommendation.includes('game/public' + path))
+    assert.ok(statSync(new URL('../game/public' + path, import.meta.url)).isFile())
+  }
+})
+
 test('local skill guides, helpers, examples and section links resolve', () => {
   for (const path of readdirSync(root, { recursive: true }).filter(path => path.endsWith('.md'))) {
     const source = new URL(path.replaceAll('\\', '/'), root)
@@ -95,7 +107,7 @@ test('unrelated work, invalid events and arbitrary skill names stay silent', () 
     'make a plan', 'make a PR', 'review the pull request', 'update the social links',
     'refactor array.map()', 'fix the home page', 'import a module', 'test a regex',
     'restyle the <h1> heading', 'fix the H1 font', 'implement H1 heading styles', 'add a bowling lane',
-    'work on h2 tags', 'implement H3 styles', 'check the <h3> in TASKS.md', 'change the H2 font',
+    'work on h2 tags', 'implement H3 styles', 'check the <h3> in TASKS.md', 'change the H2 font', 'try h3 headings',
     'edit the hook docs', 'use $kaplan-unknown', 'npm run check:forms',
     'make a folder', 'make a function', 'check the status of my pull request',
     'resume the build', 'review the map function in JavaScript', '', null, {}, 42
