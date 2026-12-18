@@ -30,7 +30,7 @@ test('Housing Sampler uses the single-house card only for sharing', async ({ pag
   await expect(page.locator('body [src*="/social"], body [href*="/social"]')).toHaveCount(0);
   expect(previewRequests).toEqual([]);
 
-  const card = sample + '/social-v07.png';
+  const card = sample + '/social-v09.png';
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', card);
   await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', card);
   const image = await request.get(card);
@@ -38,6 +38,6 @@ test('Housing Sampler uses the single-house card only for sharing', async ({ pag
   expect(image.headers()['content-type']).toContain('image/png');
   // Match the exact red brick house, pickup and rain image selected by the owner.
   expect(createHash('sha256').update(await image.body()).digest('hex')).toBe(
-    '2313be767d1679c93c1d99160a1b318ad07f7464f12a596f17f6cbe05d820c24',
+    '5898033a69d00efa929fbad3f7bd2c472540ed1b3728e024031184a1b5e7447e',
   );
 });
