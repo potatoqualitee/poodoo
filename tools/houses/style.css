@@ -1,0 +1,85 @@
+:root {
+  color-scheme: light;
+  --ink: #232e40;
+  --pine: #205845;
+  --line: #d7d4c6;
+  --paper: #fffcf4;
+  color: var(--ink);
+  background: #f5f2e7;
+  font: 15px/1.35 "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box }
+body { margin: auto; max-width: 1232px; padding: 28px 4vw }
+h1, h2, h3 { margin: 0 }
+h1, h2 { font: bold 34px/1.05 Georgia, serif; letter-spacing: -1px }
+h2 { font-size: 24px }
+h3 { font-size: 15px }
+small { color: #a6462c; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; font-size: 11px }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 366px; gap: 30px; align-items: start }
+header, .bar, .row, .brand, label { display: flex; align-items: center; gap: 8px }
+.bar, header { justify-content: space-between }
+header { border-bottom: 2px solid var(--ink); margin-bottom: 24px; padding-bottom: 20px; flex-wrap: wrap; gap: 16px }
+button, select {
+  font: 600 14px/1.25 "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  padding: 8px 13px;
+  min-height: 36px;
+  border: 1px solid #c6c6b8;
+  border-radius: 6px;
+  background: var(--paper);
+  cursor: pointer;
+}
+button:hover:enabled, select:hover { border-color: var(--pine); background: #e6ecdc }
+button:disabled { opacity: .42; cursor: default }
+button.primary, .switch button[aria-pressed=true], button.primary:hover:enabled { color: white; background: var(--pine); border-color: var(--pine) }
+.switch { gap: 0 }
+.switch button { border-radius: 0; border-right-width: 0 }
+.switch button:first-child { border-radius: 6px 0 0 6px }
+.switch button:last-child { border-radius: 0 6px 6px 0; border-right-width: 1px }
+label, output, #size, p, footer { font-size: 14px; color: #565f61 }
+label { font-weight: 600 }
+input { accent-color: var(--pine); margin: 0; width: 17px; height: 17px }
+input[type=range] { width: 100%; margin-top: 5px }
+#stage {
+  border-radius: 10px;
+  border: 2px solid var(--ink);
+  margin: 14px 0 10px;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 336 / 236;
+  background: repeating-conic-gradient(#dbdcd1 0% 25%, #f6f3eb 0% 50%) 0 0/24px 24px;
+  overflow: hidden;
+}
+#stage.street { aspect-ratio: auto; background: #69a134 }
+#scene, #cards img { display: block; width: 100%; image-rendering: pixelated }
+#stage.sprite #scene { width: 82%; max-height: 100%; object-fit: contain }
+.under { margin-bottom: 24px }
+#cards { margin-top: 10px; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px }
+#cards button { display: grid; justify-items: center; padding: 5px; gap: 3px; border: 2px solid var(--line); min-width: 0 }
+#cards button[aria-pressed=true] { border-color: var(--pine); color: var(--pine); background: #e2edda }
+#cards img { height: 78px; object-fit: contain }
+#id, #cards button, #size, output { font-family: Consolas, monospace }
+.panel { background: var(--paper); padding: 20px; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 3px 0 #e7e2d5 }
+.panel button { background: transparent; padding: 6px 10px; min-width: 34px }
+.grid { display: grid; gap: 12px; margin: 16px 0; grid-template-columns: 1fr 1fr }
+.grid label:has(select), .grid label:has(input[type=range]) { display: grid; gap: 5px; min-width: 0 }
+.grid select { width: 100%; min-width: 0; padding: 8px; background: white }
+#materials, .adjustments { padding-bottom: 20px; border-bottom: 1px solid var(--line) }
+#bays { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; margin-top: 10px }
+#bays select { padding: 6px 2px }
+summary { font-weight: 600; cursor: pointer }
+#photo { display: block; margin: 12px auto; max-width: 100%; max-height: 360px }
+#reference .bar { margin-bottom: 10px }
+footer { margin-top: 24px }
+#error { color: #923222; font-weight: 600 }
+@media (min-width: 1232px) { body { padding-inline: 46px } }
+@media (max-width: 900px) {
+  body { max-width: 720px; padding: 18px 14px }
+  main { grid-template-columns: minmax(0,1fr); gap: 18px }
+  #cards img { height: 52px }
+  .under { margin-bottom: 14px }
+  button { padding: 7px 10px }
+  .panel { padding: 14px }
+  #size { font-size: 12px }
+  h1 { font-size: 30px }
+}
