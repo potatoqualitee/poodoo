@@ -13,8 +13,22 @@ test('shared links work without JavaScript', async ({ browser, baseURL }) => {
     const meta = (key: string) => page.locator(`meta[${attribute}="${prefix}:${key}"]`);
     await expect(meta('title')).toHaveAttribute('content', await page.title());
     await expect(meta('description')).toHaveAttribute('content', description!);
-    await expect(meta('image')).toHaveAttribute('content', new URL((await cover.getAttribute('src'))!, home).href);
-    await expect(meta('image:alt')).toHaveAttribute('content', (await cover.getAttribute('alt'))!);
+    await expect(meta('image').first()).toHaveAttribute('content', home + 'art/poodoo-wide.jpg');
+    await expect(meta('image:alt').first()).toHaveAttribute('content', (await cover.getAttribute('alt'))!);
+  }
+  const square = home + 'art/poodoo-square.jpg';
+  await expect(page.locator('link[rel="image_src"]')).toHaveAttribute('href', square);
+  const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').innerText());
+  expect(schema.thumbnailUrl).toBe(square);
+  await expect(page.locator('meta[property="og:image"]').nth(1)).toHaveAttribute('content', square);
+  await expect(page.locator('meta[property="og:image:alt"]').nth(1)).toHaveAttribute('content', /Poodoo Prairie/);
+  for (const [index, name, width, height] of [[0, 'wide', 1512, 790], [1, 'square', 600, 600]] as const) {
+    for (const [key, value] of Object.entries({ width, height, type: 'image/jpeg' })) {
+      await expect(page.locator(`meta[property="og:image:${key}"]`).nth(index)).toHaveAttribute('content', String(value));
+    }
+    const response = await page.request.get('/art/poodoo-' + name + '.jpg');
+    expect(response.headers()['content-type']).toContain('image/jpeg');
+    expect((await response.body()).length).toBeLessThan(500_000);
   }
   await expect(cover).toHaveJSProperty('naturalWidth', 1512);
   await expect(cover).toHaveJSProperty('naturalHeight', 790);

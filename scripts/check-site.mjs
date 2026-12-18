@@ -6,6 +6,7 @@ const allowed = [
   /^(icon|apple-touch-icon)\.png$/,
   /^(robots\.txt|sitemap\.xml)$/,
   /^art\/poodoo-prairie\.png$/,
+  /^art\/poodoo-(wide|square)\.jpg$/,
   /^generated\/(credits\.txt|kaplan\.json)$/,
   /^assets\/(index|atlas)-[\w-]+\.(js|css)$/,
   /^assets\/jersey-10-latin-400-normal-[\w-]+\.woff2?$/,
