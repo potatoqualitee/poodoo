@@ -16,19 +16,9 @@ Use **Town map** to zoom back out or **Back to title** to return to the cover. O
 
 ## Run locally
 
-On the prepared Windows checkout, open a terminal in the repo and run `npm run dev`. Visit [localhost on port 5173](http://127.0.0.1:5173). Select **Explore map** and then **Holy Rosary Cemetery**. Use **Town map** for the full area or **Esc** to return to the cover.
+The preview uses Phaser, TypeScript and Vite. Python builds the map from a local extract. You can run it without API keys, a model subscription or a map service.
 
-### VS Code dev container
-
-1. Start Docker Desktop with Linux containers. Open this folder in VS Code with the **Dev Containers** extension.
-2. Run **Dev Containers: Reopen in Container**. On the first build it installs Node 24, Python, FFmpeg, npm packages and headless Chromium, then builds the map.
-3. Run `npm run dev` in the container terminal. Open forwarded port 5173 from the Ports panel.
-
-Linux dependencies live in a Docker volume, separate from Windows `node_modules`. Rebuild the container after changing the Dockerfile. If the lockfile changes, rerun `npm run setup` inside the container.
-
-### New checkout without Docker
-
-Install Node.js 24 with npm and Python 3.11 or newer. The Python scripts use the standard library. On Windows the launcher tries the project-local Python 3.13 install under `.tools/`, then `py -3` and `python`. On macOS and Linux it uses `python3`.
+With **Node.js 24**, **npm** and **Python 3.11+** installed, run these commands from the repository root on a fresh checkout.
 
 ```sh
 npm run setup
@@ -36,9 +26,38 @@ npm run check
 npm run dev
 ```
 
-Setup uses the npm lockfile and downloads Chromium. On a minimal Linux host, install Chromium's system libraries with `npx playwright install-deps chromium` after installing the Node packages. The preview runs locally without API keys, a model subscription or a map service.
+Open [the local preview](http://127.0.0.1:5173/). On later visits, just run `npm run dev`.
 
-## Everyday commands
+<details>
+<summary>Setup notes for Windows, macOS and Linux</summary>
+
+Setup uses the npm lockfile and downloads Chromium. On a minimal Linux host, install Chromium's system libraries with `npx playwright install-deps chromium` after installing the Node packages.
+
+The Python scripts use the standard library. On Windows the launcher tries the project-local Python 3.13 install under `.tools/`, then `py -3` and `python`. On macOS and Linux it uses `python3`.
+
+</details>
+
+<details>
+<summary>Use a VS Code dev container</summary>
+
+1. Start Docker Desktop with Linux containers. Open this folder in VS Code with the **Dev Containers** extension.
+2. Run **Dev Containers: Reopen in Container**. On the first build it installs Node 24, Python, FFmpeg, npm packages and headless Chromium, then builds the map.
+3. Run `npm run dev` in the container terminal. Open forwarded port 5173 from the Ports panel.
+
+Linux dependencies live in a Docker volume, separate from Windows `node_modules`. Rebuild the container after changing the Dockerfile. If the lockfile changes, rerun `npm run setup` inside the container.
+
+</details>
+
+## Working on the game
+
+Start with [the map renderer](game/src/atlas.ts), [the map generator](pipeline/map.py) or [the browser test](tests/atlas.spec.ts). The [map notes](docs/map.md) explain the coordinates and known gaps. Keep the original extract and cover unchanged. Put manual map corrections in [world/](world/).
+
+Run `npm run check` after code changes. For visual changes, review the cover, town and cemetery screenshots in `poodoo-prairie-tests` in your system temporary directory. The next run replaces them.
+
+Keep personal references out of public builds and tracked files. Use the private inbox workflow below.
+
+<details>
+<summary>Commands for development, testing and publishing</summary>
 
 | Command | Result |
 | --- | --- |
@@ -52,23 +71,10 @@ Setup uses the npm lockfile and downloads Chromium. On a minimal Linux host, ins
 | `npm run test:live` | Check the town domain and Pages mirror on desktop and phone-sized Chromium. |
 | `npm run deploy` | Run local checks, validate public file paths and publish one build to both sites. |
 
-Playwright saves the cover, town and cemetery screenshots under `poodoo-prairie-tests` in the system temporary directory. The next run replaces them.
+</details>
 
-## Publishing
-
-The primary site runs on [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/). Wrangler manages the [custom domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) `poodoo.town` on the `poodoo-town` Worker, including DNS and HTTPS. Leave the root hostname assigned to that Worker. The same build also goes to [Cloudflare Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) project `poodoo` on production branch `main` to keep the original link working.
-
-Git pushes do not publish changes. Run `npm run deploy` only when you intend to publish the current checkout, including any uncommitted changes. Follow it with `npm run test:live`. To test only the primary site, use `npm run test:live -- --project=town-*`. The deployment command uses the signed-in Wrangler profile. On a new machine, run `npx wrangler@4.176.0 login` first.
-
-Only `game/dist/` is uploaded. Review the content as well as the filenames. The [file check](scripts/check-site.mjs) rejects unexpected paths and symlinks. When intentionally adding a new public asset, review its permissions before updating the allowed paths. See [domain checks](docs/domain.md) for DNS and HTTPS troubleshooting.
-
-## Add references privately
-
-Drop a file in one of the five `inbox/` folders and run `npm run inbox` twice. The second run should report zero changes. The first pass hashes new files. Later scans skip files whose size and modification time both match. The local index in `review/inbox.json` includes filenames, timestamps, sizes and hashes. The scan does not transcribe media, generate art or send files anywhere.
-
-Keep personal material out of `game/public/`, source code and tracked documents. Git ignores the inbox, local index, review material, generated art and approved originals. Treat those folders as private working storage and back them up separately. A routine build never replaces approved artwork. The public directory contains the supplied cover, generated map and credits.
-
-## Project layout
+<details>
+<summary>Project layout and Codex workflows</summary>
 
 | Path | Purpose |
 | --- | --- |
@@ -83,9 +89,29 @@ Keep personal material out of `game/public/`, source code and tracked documents.
 | [.devcontainer/](.devcontainer/) | Reproducible Linux development environment |
 | [.agents/skills/](.agents/skills/) | Project workflows for Codex |
 
-## Working with Codex
-
 Use `$kaplan-import` to index references, `$kaplan-map` to rebuild geography and `$kaplan-test` to verify changes. `$kaplan-art` and `$kaplan-review` guide local candidate preparation and comparison. Automatic artwork generation, approval controls and scheduled processing are still on the [roadmap](TASKS.md).
+
+</details>
+
+<details>
+<summary>Add references privately</summary>
+
+Drop a file in one of the five `inbox/` folders and run `npm run inbox` twice. The second run should report zero changes. The first pass hashes new files. Later scans skip files whose size and modification time both match. The local index in `review/inbox.json` includes filenames, timestamps, sizes and hashes. The scan does not transcribe media, generate art or send files anywhere.
+
+Keep personal material out of `game/public/`, source code and tracked documents. Git ignores the inbox, local index, review material, generated art and approved originals. Treat those folders as private working storage and back them up separately. A routine build never replaces approved artwork. The public directory contains the supplied cover, generated map and credits.
+
+</details>
+
+<details>
+<summary>Publish to Cloudflare and verify both sites</summary>
+
+The primary site runs on [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/). Wrangler manages the [custom domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) `poodoo.town` on the `poodoo-town` Worker, including DNS and HTTPS. Leave the root hostname assigned to that Worker. The same build also goes to [Cloudflare Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) project `poodoo` on production branch `main` to keep the original link working.
+
+Git pushes do not publish changes. Run `npm run deploy` only when you intend to publish the current checkout, including any uncommitted changes. Follow it with `npm run test:live`. To test only the primary site, use `npm run test:live -- --project=town-*`. The deployment command uses the signed-in Wrangler profile. On a new machine, run `npx wrangler@4.176.0 login` first.
+
+Only `game/dist/` is uploaded. Review the content as well as the filenames. The [file check](scripts/check-site.mjs) rejects unexpected paths and symlinks. When intentionally adding a new public asset, review its permissions before updating the allowed paths. See [domain checks](docs/domain.md) for DNS and HTTPS troubleshooting.
+
+</details>
 
 ## Credits
 
