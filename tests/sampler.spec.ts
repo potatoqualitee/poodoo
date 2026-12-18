@@ -30,14 +30,17 @@ test('Housing Sampler uses the single-house card only for sharing', async ({ pag
   await expect(page.locator('body [src*="/social"], body [href*="/social"]')).toHaveCount(0);
   expect(previewRequests).toEqual([]);
 
-  const card = sample + '/social-v11.png';
+  const card = sample + '/social-v15.png';
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', card);
   await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', card);
+  const alt = 'Poodoo Prairie Housing Sampler. A red brick house under rain clouds with a maroon Buick in the carport.';
+  await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', alt);
+  await expect(page.locator('meta[name="twitter:image:alt"]')).toHaveAttribute('content', alt);
   const image = await request.get(card);
   expect(image.status()).toBe(200);
   expect(image.headers()['content-type']).toContain('image/png');
-  // Match the exact red brick house, pickup and rain image selected by the owner.
+  // Match the exact sharing card selected by the owner.
   expect(createHash('sha256').update(await image.body()).digest('hex')).toBe(
-    '69e5c122e2c4215647fd11da650b71d119e140106d0c242448dc6e867caaac98',
+    'ae7c18caf69e1dbe908dae07bfbac2719aab9c293d628d8ee35f19c20852f77a',
   );
 });
