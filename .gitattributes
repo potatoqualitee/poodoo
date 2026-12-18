@@ -3,3 +3,4 @@
 *.sh text eol=lf
 *.png binary
 kaplan-2km.json -text
+world/kaplan-west.json text eol=lf

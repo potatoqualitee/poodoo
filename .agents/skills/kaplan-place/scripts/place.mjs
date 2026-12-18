@@ -23,12 +23,23 @@ export function overlay(root, study) {
   }
   if (!ids.length) throw Error('No candidates.');
   const raw = readFileSync(join(root, 'kaplan-2km.json'));
-  const sha256 = createHash('sha256').update(raw).digest('hex');
-  const map = JSON.parse(raw);
+  const hash = createHash('sha256').update(raw);
+  const extension = join(root, 'world/kaplan-west.json');
+  let map = JSON.parse(raw);
+  const original = hash.copy().digest('hex');
+  if (existsSync(extension)) {
+    hash.update(readFileSync(extension));
+    const generated = join(root, 'world/generated');
+    if (read(join(generated, 'summary.json')).combined_sha256 !== hash.copy().digest('hex'))
+      throw Error('Run npm run map to update the placement map.');
+    map = read(join(generated, 'placement.json'));
+  }
+  const sha256 = hash.digest('hex');
   const roads = map.roads.map(({ id, name, points, width_m }) => ({ id, name, points, width_m }));
   const buildings = map.buildings.map(({ id, footprint, center }) => ({ id, footprint, center }));
   const file = join(dir, 'placements.json');
   const state = existsSync(file) ? read(file) : { version: 1, sha256, matches: {} };
+  if (state.sha256 === original) state.sha256 = sha256; // The original IDs and metre grid are unchanged.
   if (state.sha256 !== sha256 || state.version !== 1) throw Error('Review map version.');
   const features = new Set([...roads, ...buildings].map((item) => item.id));
   const { min_x, max_x, min_y, max_y } = map.bounds_m;

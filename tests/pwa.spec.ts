@@ -34,7 +34,7 @@ test('a visit to the cover enables a fresh offline launch and both maps', async 
   await expect(app.locator('#cover img')).toHaveJSProperty('naturalWidth', 1734);
   await app.getByRole('button', { name: 'Explore map' }).click();
   await expect(app.locator('canvas')).toBeVisible();
-  await expect(app.getByText('2 km across')).toBeVisible();
+  await expect(app.getByText('2.8 km across')).toBeVisible();
   await app.getByRole('button', { name: 'Holy Rosary Cemetery' }).click();
   await expect(app.getByText('400 m across')).toBeVisible();
   expect(await app.evaluate(async () => (await fetch('/generated/credits.txt')).text())).toContain('OpenStreetMap');

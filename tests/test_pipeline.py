@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from pipeline.inbox import scan
-from pipeline.map import SOURCE, build_map
+from pipeline.map import SOURCE, build_map, load_town
 
 
 class MapTests(unittest.TestCase):
@@ -30,6 +30,22 @@ class MapTests(unittest.TestCase):
         self.data["roads"].pop()
         with self.assertRaisesRegex(ValueError, "roads"):
             build_map(self.data)
+
+    def test_west_extension_keeps_the_original_grid_and_joins_roads(self):
+        data, _ = load_town()
+        view = build_map(data)
+        self.assertEqual((view["width"], view["height"]), (2800, 2000))
+        self.assertEqual((len(view["roads"]), len(view["buildings"])), (739, 2267))
+        self.assertEqual(view["cemetery"], [[round(x + 800, 2), y]
+                                          for x, y in build_map(self.data)["cemetery"]])
+        roads = {road["id"]: road["points"] for road in data["roads"]}
+        crossings = [r for r in self.data["roads"] if any(x == -1000 for x, y in r["points"])]
+        self.assertEqual(len(crossings), 12)
+        for road in crossings:
+            path = roads[road["id"]]
+            self.assertLess(min(x for x, y in path), -1000)
+            self.assertIn([-1000, next(y for x, y in road["points"] if x == -1000)], path)
+        self.assertEqual(data["buildings"][:2000], self.data["buildings"])
 
     def test_missing_boundary_cannot_fall_back_to_place_pin(self):
         for area in self.data["land_use"]:

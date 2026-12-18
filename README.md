@@ -8,7 +8,7 @@ A pixel-art game in the making about visiting loved ones and keeping family memo
 
 ## A first look at Kaplan
 
-Choose **Explore map** to see two kilometres of town. Look for the green outline of the cemetery among the roads and buildings. Select **Holy Rosary Cemetery** for a closer look at the lanes in a view just 400 metres across.
+Choose **Explore map** to see 2.8 km of Kaplan from west to east, including the [western extension](world/kaplan-west.json). Select **Holy Rosary Cemetery** for a closer look at the lanes in a view just 400 metres across.
 
 Use **Town map** to zoom back out or **Back to title** to return to the cover. On a keyboard, press **Enter** on the cover and **Esc** on the map. If the main site is down, [open the backup site](https://poodoo-9ar.pages.dev/).
 

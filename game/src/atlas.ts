@@ -62,8 +62,11 @@ export function createAtlas(map: TownMap) {
           const camera = this.cameras.main;
           camera.setBounds(0, 0, map.width, map.height);
           resolve((zoom) => {
-            const span = zoom ? 400 : Math.max(map.width, map.height);
-            camera.setZoom(size / span);
+            const span = zoom ? 400 : map.width;
+            const height = zoom ? size : Math.round(size * map.height / map.width);
+            this.scale.resize(size, height);
+            target.style.aspectRatio = size + ' / ' + height;
+            camera.setZoom(Math.min(size / span, height / (zoom ? 400 : map.height)));
             camera.centerOn(zoom ? midX : map.width / 2, zoom ? midY : map.height / 2);
             target.setAttribute('aria-label', zoom ? 'Holy Rosary Cemetery and nearby roads' : 'North-up map of Kaplan');
             scale.textContent = zoom ? '400 m across' : (span / 1000) + ' km across';

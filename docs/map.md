@@ -1,25 +1,28 @@
 # Kaplan map notes
 
-The source is [kaplan-2km.json](../kaplan-2km.json), supplied with the project. Its metadata identifies Overture release `2026-12-16.0`. It is a custom JSON export in local metres. Feeding its coordinates to a longitude/latitude GeoJSON reader would misplace every feature.
+The map combines the original [kaplan-2km.json](../kaplan-2km.json) with an [800 m western strip](../world/kaplan-west.json). Both use Overture release `2026-12-16.0`. The table counts the combined layers. The rectangular extent describes coverage, not municipal limits.
 
 | Source layer | Records | Browser preview |
 | --- | ---: | --- |
-| Roads | 656 | Centre lines with recorded or estimated widths |
-| Buildings | 2,000 | Footprints, clipped at the map edge |
+| Roads | 739 | Centre lines with recorded or estimated widths |
+| Buildings | 2,267 | Footprints, clipped at the map edge |
 | Land use | 14 | Holy Rosary Cemetery boundary only |
 | Places | 223 | Excluded |
 | Water | 0 | No features in this extract |
 
-The counts describe the file. The round building count is worth checking for an export limit before treating coverage as complete. An empty water layer does not establish that the area has no drainage channels.
+The original has 656 roads and exactly 2,000 buildings. Coverage may be incomplete. The west strip adds roads and buildings only. An empty water layer does not establish that the area has no drainage channels.
+
+The extension uses [Overture GeoParquet](https://docs.overturemaps.org/getting-data/) road segments and buildings. Project to local metres using 96,482.85 m per degree longitude and 110,852.73 m per degree latitude relative to the origin. Clip roads at the outer edge. Match by source ID and keep the original points for all 12 roads crossing the old edge. Seven shared buildings already have complete footprints. Width estimates in metres follow the original classes (primary 11, tertiary 8, residential 7, service 4, unknown 6).
 
 ## Coordinates and reproducibility
 
-The origin is 30.003188° N, 92.286015° W. X increases east, Y increases north. Both axes run from −1,000 to +1,000 metres. The preview places the northwest corner at (0, 0) and uses `screenX = x - min_x` and `screenY = max_y - y` before camera scaling. It keeps distances in metres with no walking compression.
+The origin is 30.003188° N, 92.286015° W. X increases east from −1,800 to +1,000 metres. Y increases north from −1,000 to +1,000 metres. The preview places the northwest corner at (0, 0) and uses `screenX = x - min_x` and `screenY = max_y - y` before camera scaling. It keeps distances in metres with no walking compression.
 
 `npm run map` runs [pipeline/map.py](../pipeline/map.py). It validates the units, axes, layer counts, bounds, geometry and cemetery selection. It writes the following local outputs only when their contents change.
 
 - `game/public/generated/kaplan.json` contains the geometry used by Phaser. No photos, named place records or family stories enter this file.
-- `world/generated/summary.json` records the release, input SHA-256, bounds, counts and source cemetery polygon for comparison.
+- `world/generated/summary.json` records the release, original and combined SHA-256, bounds, counts and source cemetery polygon.
+- `world/generated/placement.json` retains road names and stable feature IDs for local placement. The combined hash covers the original bytes followed by the extension bytes.
 
 The supplied source SHA-256 is `30d2157944207720e7d63e47b5fc7d490710c7cb1b8d2becd4781f9bfed3dded`. Keep corrections separate from this file and version them by source feature ID. Review the pinned test expectations when intentionally replacing an extract.
 

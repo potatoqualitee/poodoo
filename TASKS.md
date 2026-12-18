@@ -9,6 +9,7 @@ The first playable milestone is one complete visit. Enter Holy Rosary, walk to a
 - [x] **F1** Set up Phaser, TypeScript, Vite, Python, Chromium and the VS Code dev container. Pin npm packages and separate Windows and Linux installs.
 - [x] **F2** Save the supplied cover unchanged. Introduce draft art and sprite rules, with separate spaces for references, candidates and approved assets.
 - [x] **F3** Validate the supplied local-metre extract, render a north-up town map and focus the camera on the actual Holy Rosary polygon.
+  - [x] Extend the map 800 m west. Preserve the original extract, join all 12 roads across the boundary and check both camera views online and offline.
 - [x] **F4** Index private references incrementally. Verify a repeat scan, a modification and a removal without touching approved files.
 - [x] **F5** Add five project skills, a production build and automated desktop and phone-sized preview checks.
 - [x] **F6** Publish the [map preview on Cloudflare Pages](https://poodoo-9ar.pages.dev/), check the public files against the build and test both map views on desktop and phone-sized Chromium.
