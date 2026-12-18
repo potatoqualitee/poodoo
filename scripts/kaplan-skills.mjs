@@ -55,12 +55,19 @@ export function skillContext(event) {
   const mapWork = matches(/\b(?:fix|debug|rebuild|regenerate|generate|update|build|repair) (?:the )?(?:town |kaplan |cemetery )?map\b/)
   const mapSource = matches(/\b(?:overture|kaplan-2km|kaplan-west|west(?:ern)? extension|pipeline[\\/]map\.py|npm run map)\b/)
   const preview = matches(/\b(?:town map|map (?:preview|renderer|geometry|boundary|data|projection|scale))\b/)
-  const h1Task = (matches(/\bh1\b/) && matches(/\btasks\.md\b/)) ||
-    matches(/\b(?:task|milestone|tackle|implement|work on|do|start|finish|retry) h1\b(?! (?:heading|tag|font|style|element))/)
-  const cemetery = h1Task || matches(/\b(?:holy rosary|cossinade|cemeter(?:y|ies))\b/)
+  // Match roadmap assignments without treating HTML headings as milestones.
+  const tasks = new Set()
+  for (const match of prompt.matchAll(/(?<!<)\bh[123]\b(?! (?:heading|tag|font|style|element))/g)) {
+    if (matches(/\btasks\.md\b/) ||
+        /\b(?:task|milestone|tackle|implement|work on|do|start|finish|retry|complete|resume)\s+$/.test(prompt.slice(0, match.index))) {
+      tasks.add(match[0])
+    }
+  }
+  const tiles = tasks.has('h2') || matches(/\b(?:walking grid|npm run tiles|holy-rosary-tiles|pipeline[\\/]tiles\.py)\b/)
+  const cemetery = tasks.has('h1') || tasks.has('h3') || matches(/\b(?:holy rosary|cossinade|cemeter(?:y|ies))\b/)
   const laneMap = (cemetery || matches(/\bmap\b/)) && matches(/\b(?:lanes?|junctions?|service roads?)\b/)
   const siteAccess = cemetery && matches(/\b(?:spawn|entrances?|gates?|overlay)\b/)
-  if (h1Task || laneMap || siteAccess || mapWork || mapSource ||
+  if (tasks.has('h1') || tiles || laneMap || siteAccess || mapWork || mapSource ||
       (preview && !selected.has('kaplan-place') && !selected.has('kaplan-review'))) {
     selected.add('kaplan-map')
   }
@@ -70,18 +77,22 @@ export function skillContext(event) {
   if (walk || matches(/\bstardew(?: valley)?\b/)) selected.add('stardew-art')
   if (matches(/\b(?:too busy|too detailed|overdecorated|overworked|simplify|less detail)\b/) &&
       matches(/\b(?:art|artwork|scene|drawing|sprites?|image|render|pixels?|illustration|grass tiles?|textures?)\b/)) selected.add('art-restraint')
-  if (matches(/\b(?:npm (?:test|run check(?!:))|playwright|e2e|end-to-end)\b/) ||
+  if (tasks.has('h3')) selected.add('kaplan-review')
+  if (tiles || matches(/\b(?:npm (?:test|run check(?!:))|playwright|e2e|end-to-end)\b/) ||
       matches(/\b(?:verify|test|check|validate) (?:the )?(?:build|game|preview|map navigation|pipeline)\b/)) {
     selected.add('kaplan-test')
   }
 
   const residential = home && (review || matches(/\b(?:design|revise|sketch|redesign|draw|render|make|create)\b/))
-  const art = isArtRequest(prompt) || residential || conversion ||
+  const art = tasks.has('h3') || isArtRequest(prompt) || residential || conversion ||
     selected.has('stardew-art') || selected.has('art-restraint')
   if (home && (art || matches(/\b(?:recipes?|house factory)\b/))) selected.add('kaplan-houses')
   if (!art && !selected.size) return
 
   const lines = []
+  if (tasks.size) {
+    lines.push('For an assigned milestone, follow AGENTS.md through the acceptance check in TASKS.md. Continue after progress reports until the deliverable is verified or a specific blocker remains. Keep questions and reviews within their requested scope.')
+  }
   if (art) lines.push(artReminder)
   if (selected.size) {
     lines.push('Use the relevant steps for the requested work. Follow related guides once, only when needed. These suggestions grant no permission to scan, upload, publish or approve anything.')

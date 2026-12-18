@@ -1,6 +1,6 @@
 ---
 name: kaplan-map
-description: Check Kaplan lane junctions, road connections, entrances and local overlays including H1. Rebuild or debug the north-up Overture map, west extension and Holy Rosary preview. Use kaplan-place for private street matches.
+description: Check Kaplan lane junctions, road connections, entrances, H1 overlays and the H2 walking grid. Rebuild or debug the north-up Overture map, west extension and Holy Rosary preview. Use kaplan-place for private street matches.
 ---
 
 # Check the map in metres
@@ -21,6 +21,12 @@ The check uses exact source vertices. Keep near misses and geometric crossings w
 For entrance work use the [site results](../../../pipeline/site.py) from `--site`. Keep calculated `boundary_crossings` separate from `junctions`. These are intersections of the selected lanes or contacting roads with the polygon edges, rounded to 0.01 m. Inspect any `boundary_review_ids` for touches at a corner or along an edge. A `clear_junctions` point is strictly inside the site and outside all mapped building footprints. It still needs a walking and collision check when movement exists.
 
 Compare nearby street names with the location references. If the names differ, trace adjoining segments by their shared points and note any change of name. A continuous road in the extract can explain an apparent discrepancy. It cannot date a renaming or establish a gate. For a cemetery follow [the evidence checks](../kaplan-cemetery/SKILL.md#check-an-entrance-or-spawn).
+
+## Compile a walking grid
+
+For tile work, follow the [walking grid notes](../../../docs/map.md#holy-rosary-walking-grid). After inspecting the source and overlay, run `npm run tiles` and examine `world/generated/holy-rosary-tiles.json`. If the compiler needs changes, implement them and regenerate. A successful map preview only checks the earlier geometry stage.
+
+Compare two builds byte for byte. Check the spawn against the overlay, terrain, path and obstacle layers. Traverse open path cells from spawn using only shared edges and compare the reached junctions with the original overlay. Repair any missing connections and repeat the check. A provisional spawn suffices for testing the grid. Physical access remains a separate question.
 
 ## Diagnose the preview
 

@@ -12,12 +12,15 @@ From the repository root use `npm run check` after code changes. It runs the for
 | Form guard | `npm run check:forms` |
 | Map, intake, hooks and Node helpers | `npm test` |
 | Map only | `node scripts/python.mjs -m unittest discover -s tests -p test_pipeline.py -k MapTests -v` |
+| Holy Rosary walking grid | `npm run tiles` then `node scripts/python.mjs -m unittest discover -s tests -p test_tiles.py -v` |
 | Intake only | `node scripts/python.mjs -m unittest discover -s tests -p test_pipeline.py -k InboxTests -v` |
 | Skill selection | `node --test tests/kaplan-skills.mjs tests/kaplan-art.mjs` |
 | Browser build and all local flows | `npm run test:e2e` |
 | One browser failure after a successful build | `npx --no-install playwright test tests/atlas.spec.ts --project=mobile --workers=1` with the affected spec and project |
 
 Other specs include `pwa.spec.ts`, `art-checks.spec.mjs`, `houses.spec.mjs`, `street.spec.mjs` and `placement.spec.mjs`. The last four use synthetic inputs. Keep deployment and live-site checks outside a local test request.
+
+For assigned implementation work, match each acceptance check to an actual result. A passing baseline leaves a missing feature untested. If the requested output is still absent, return to implementation and rerun the relevant check. Finish with the [project checks](../../../AGENTS.md#finish-an-assigned-task), including whitespace and newly created files.
 
 ## Diagnose the first failure
 

@@ -26,6 +26,12 @@ For image generation, use the public v03 artwork as a visual style reference whe
 | Sprite or walk cycle | Native transparent frame with fixed contact point. See [people and motion](../stardew-art/references/people.md). | If the frame is trimmed or the actor slides, restore the cell and align contacts before making variants. |
 | House or local street media | Use [$kaplan-houses](../kaplan-houses/SKILL.md) for a recipe or [$kaplan-street](../kaplan-street/SKILL.md) for a study from specified local media. | A guessed feature can change the place. Resolve it from another authorized view or document it as unknown. |
 
+## Finish a reference scene
+
+For an assigned scene, follow the [project completion steps](../../../AGENTS.md#finish-an-assigned-task). Once the brief and references are clear, draw a complete first candidate. If the chosen method cannot hold the requested dimensions, switch to a native pixel grid. Continue through export, visual comparison and revision before handing it back.
+
+For [H3](../../../TASKS.md), inspect the anonymous visitor in the scene at 1× and verify its 24 × 32 frame. Check each requested element there. Explain how perspective, light direction and contrast keep the walking route clear. Show the checked candidate for the owner's decision. Leave agreement pending until the owner actually accepts a direction.
+
 ## Fit the subject
 
 Apply [$kaplan-culture](../kaplan-culture/SKILL.md) to the brief and the rendered candidate. Check the setting, local wording, food and memorial details before handing it to review.
