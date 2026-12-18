@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { removePreview } from '../scripts/remove-preview.mjs';
 
-test('cleanup selects only the exact preview branch across all pages', async () => {
+test('cleanup selects only the exact preview branch across all result pages', async () => {
   const deployment = (id, branch, environment = 'preview') => ({
     id, environment, deployment_trigger: { metadata: { branch } },
   });
