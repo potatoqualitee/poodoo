@@ -9,7 +9,7 @@
   "scripts": {
     "setup": "npm ci && npm run browser:install && npm run map",
     "browser:install": "playwright install --only-shell chromium",
-    "map": "node scripts/python.mjs -m pipeline.map",
+    "map": "node scripts/python.mjs -m pipeline.map && node scripts/credits.mjs",
     "inbox": "node scripts/python.mjs -m pipeline.inbox",
     "dev": "npm run map && vite",
     "build": "npm run map && tsc --noEmit && vite build",
