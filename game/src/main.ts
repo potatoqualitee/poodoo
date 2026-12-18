@@ -11,9 +11,10 @@ const rosary = document.querySelector<HTMLButtonElement>('#rosary')!;
 const back = document.querySelector<HTMLButtonElement>('#back')!;
 const error = document.querySelector<HTMLElement>('#error')!;
 const walkButton = document.querySelector<HTMLButtonElement>('#walk')!;
+const heights = document.querySelector<HTMLButtonElement>('#heights')!;
 const walking = document.querySelector<HTMLElement>('#walking')!;
 const map = document.querySelector<HTMLElement>('#map')!;
-let walk: ((show: boolean) => void) | undefined;
+let walk: ReturnType<typeof createWalk> | undefined;
 let showView: ((zoom: boolean) => void) | undefined;
 
 function selectView(zoom: boolean) {
@@ -21,6 +22,7 @@ function selectView(zoom: boolean) {
   walking.hidden = true;
   map.hidden = false;
   walkButton.setAttribute('aria-pressed', 'false');
+  heights.setAttribute('aria-pressed', 'false');
   showView?.(zoom);
   town.setAttribute('aria-pressed', String(!zoom));
   rosary.setAttribute('aria-pressed', String(zoom));
@@ -56,12 +58,13 @@ open.onclick = async () => {
 
 town.onclick = () => selectView(false);
 rosary.onclick = () => selectView(true);
-walkButton.onclick = () => {
+walkButton.onclick = () => enterWalk('rosary');
+heights.onclick = () => enterWalk('heights');
+function enterWalk(scene: 'rosary' | 'heights') {
   if (!walk) {
     const canvas = document.createElement('canvas');
-    canvas.id = 'walk-canvas'; canvas.width = canvas.height = 320;
+    canvas.id = 'walk-canvas';
     canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', 'Walking view of Holy Rosary Cemetery');
     walking.append(canvas);
     walk = createWalk(canvas);
   }
@@ -69,10 +72,14 @@ walkButton.onclick = () => {
   walking.hidden = false;
   town.setAttribute('aria-pressed', 'false');
   rosary.setAttribute('aria-pressed', 'false');
-  walkButton.setAttribute('aria-pressed', 'true');
-  document.querySelector<HTMLElement>('#scale')!.textContent = 'Walking view';
-  walk(true);
-};
+  const home = scene === 'heights';
+  walkButton.setAttribute('aria-pressed', String(!home));
+  heights.setAttribute('aria-pressed', String(home));
+  document.querySelector<HTMLElement>('#scale')!.textContent = home ? 'Coastal Heights' : 'Walking view';
+  document.querySelector<HTMLElement>('#walk-hint')!.textContent = home
+    ? 'Walk up to the house or down the drive.' : 'Orange marks the provisional start.';
+  walk(scene);
+}
 back.onclick = () => {
   walk?.(false);
   atlas.hidden = true;

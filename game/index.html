@@ -70,6 +70,7 @@
             <button id="town" aria-pressed="true">Town map</button>
             <button id="rosary" aria-pressed="false">Holy Rosary Cemetery</button>
             <button id="walk">Walk Holy Rosary</button>
+            <button id="heights">Coastal Heights</button>
           </nav>
           <ul aria-label="Map key">
             <li>Roads</li>
@@ -90,7 +91,7 @@
           </figcaption>
         </figure>
         <div id="walk-controls">
-          <p>Use arrow keys, WASD or hold a button.<br>Orange marks the provisional start.</p>
+          <p>Use arrow keys, WASD or hold a button.<br><span id="walk-hint">Orange marks the provisional start.</span></p>
           <div class="directions" role="group" aria-label="Walking controls">
             <button data-direction="up" aria-label="Walk north">↑</button>
             <button data-direction="left" aria-label="Walk west">←</button>

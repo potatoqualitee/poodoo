@@ -181,6 +181,7 @@ a { color: inherit; }
     padding: 10px 0;
     .menu { display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px; }
     nav { display: contents; }
+    #back { grid-column: 1 / -1; }
     .menu button { font-size: clamp(18px, min(5vw, 3.2svh), 22px); padding: 5px 2px; min-height: 44px; }
     h1 { grid-column: 1 / -1; font-size: 36px; }
     ul { display: none; }
@@ -199,7 +200,7 @@ a { color: inherit; }
 @media (orientation: portrait) {
   #atlas:has(#walking:not([hidden])) {
     /* Reserve the menu, instructions, pad and gaps. Credits can follow below. */
-    --walk-ui: 344px;
+    --walk-ui: 396px;
     grid-template-columns: min(92vw, 65svh);
     figure { display: contents; }
     #walking { justify-self: center; width: clamp(180px, 100svh - var(--banner-height) - var(--walk-ui), 100%); }
@@ -209,7 +210,13 @@ a { color: inherit; }
 
 @media (max-height: 700px) {
   #atlas:has(#walking:not([hidden])) {
-    --walk-ui: 300px;
+    --walk-ui: 352px;
     h1 { display: none; }
+  }
+}
+@media (orientation: landscape) and (max-height: 450px) {
+  #atlas:has(#walking:not([hidden])) {
+    .menu button { min-height: 36px; padding: 3px 1px; }
+    #walk-controls p { display: none; }
   }
 }
