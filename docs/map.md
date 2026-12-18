@@ -39,3 +39,11 @@ The extract shows three unnamed service-road segments within the grounds, near A
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [Overture Maps Foundation](https://docs.overturemaps.org/attribution/). Overture lists its [transportation](https://docs.overturemaps.org/guides/transportation/), [buildings](https://docs.overturemaps.org/guides/buildings/) and [base](https://docs.overturemaps.org/guides/base/) themes under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). The [places theme](https://docs.overturemaps.org/guides/places/) has separate source terms.
 
 This local export omits the per-feature upstream source lists. The public preview provides [credits for the mapped themes](https://poodoo-9ar.pages.dev/generated/credits.txt) and a [download of the transformed database](https://poodoo-9ar.pages.dev/generated/kaplan.json). Check the [release](https://docs.overturemaps.org/blog/2026/12/16/release-notes/) and update notices when changing sources or layers. Keep personal references and private overlays separate.
+
+## Holy Rosary walking grid
+
+Run `npm run tiles` to compile the source map and [H1 overlay](../world/holy-rosary-h1.json) into `world/generated/holy-rosary-tiles.json`. Each tile spans two metres. The northwest grid point is in local metres, with columns increasing east and rows increasing south.
+
+Read each layer as `[row][column]`. A value of 1 marks cemetery ground in `terrain`, a mapped lane centreline in `paths` or a mapped building footprint in `obstacles`. The spawn and junction coordinates use `[column, row]`. The compiler fills gaps at diagonal steps so the visitor can reach each junction using four directions.
+
+The spawn is provisional. The grid describes mapped geometry. Physical clearance, access and grave locations remain unverified. Player collision is a later task.

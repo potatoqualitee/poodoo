@@ -2,7 +2,7 @@
 
 The first playable milestone is one complete visit. Enter Holy Rosary, walk to a person, open a portrait, read a memory and return to the same spot. Use anonymous test content until the family approves real material.
 
-**Start next with H2.** Use the [Holy Rosary overlay](world/holy-rosary-h1.json) for the mapped junctions and provisional spawn. The browser preview shows the lanes and buildings. It has no player or collision model yet.
+**Start next with H3.** Use the [Holy Rosary overlay](world/holy-rosary-h1.json) for the mapped junctions and provisional spawn. The browser preview shows the lanes and buildings. It has no player or collision model yet.
 
 ## 0 · Foundation
 
@@ -21,7 +21,7 @@ The first playable milestone is one complete visit. Enter Holy Rosary, walk to a
 | Done | Task | Depends on | Acceptance check |
 | --- | --- | --- | --- |
 | [x] | **H1** Record an entrance, lane junctions and uncertainties in a local overlay. | F3 | Compare the three service roads against available references. Mark a provisional spawn if the gate is unknown. Never infer a grave from a building or point of interest. |
-| [ ] | **H2** Choose the walking scale and compile the cemetery into tiles. | F3 | One command emits terrain, paths, obstacles and spawn coordinates. Identical inputs produce identical output. All lane junctions connect after rounding. |
+| [x] | **H2** Choose the walking scale and compile the cemetery into tiles. | F3 | One command emits terrain, paths, obstacles and spawn coordinates. Identical inputs produce identical output. All lane junctions connect after rounding. |
 | [ ] | **H3** Draw a small reference scene and agree on the art direction. | F2 | Review one stretch of lane, grass, a tree, fencing and an anonymous 24 × 32 visitor at native size. Establish perspective, lighting and contrast. |
 | [ ] | **H4** Implement movement, camera follow and collision. | H1, H2 | Walk by keyboard and touch, stay inside the area, avoid obstacles and return to the entrance without getting stuck. |
 | [ ] | **H5** Apply the approved terrain and scenery. | H3, H4 | The visitor passes behind trees, feet stay on the ground and paths remain readable at phone size. |

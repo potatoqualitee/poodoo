@@ -99,6 +99,7 @@ The [PNG checker](.agents/skills/kaplan-art/SKILL.md#before-delivery) also accep
 | --- | --- |
 | `npm run dev` | Regenerate map data and start Vite on loopback port 5173. |
 | `npm run map` | Validate the extract and rebuild the preview and source report. |
+| `npm run tiles` | Compile the [Holy Rosary walking grid](docs/map.md#holy-rosary-walking-grid) locally from the pinned map and H1 overlay. |
 | `npm run inbox` | Index local references and report new, changed and removed files. |
 | `npm run houses -- review/houses.json` | Render a private collection and print the local comparison page path. Omit the file for three fictional examples. |
 | `npm test` | Test coordinates, validation, incremental indexing and PR preview cleanup with synthetic data. |

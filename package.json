@@ -10,6 +10,7 @@
     "setup": "npm ci && npm run browser:install && npm run map",
     "browser:install": "playwright install --only-shell chromium",
     "map": "node scripts/python.mjs -m pipeline.map && node scripts/credits.mjs",
+    "tiles": "node scripts/python.mjs -m pipeline.tiles",
     "inbox": "node scripts/python.mjs -m pipeline.inbox",
     "houses": "node tools/houses/batch.mjs",
     "dev": "npm run map && vite",
