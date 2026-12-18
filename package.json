@@ -13,7 +13,7 @@
     "inbox": "node scripts/python.mjs -m pipeline.inbox",
     "dev": "npm run map && vite",
     "build": "npm run map && tsc --noEmit && vite build && node scripts/build-sw.mjs",
-    "test": "node scripts/python.mjs -m unittest discover -s tests -v",
+    "test": "node scripts/python.mjs -m unittest discover -s tests -v && node --test tests/preview.test.mjs",
     "test:e2e": "npm run build && playwright test",
     "check": "npm test && npm run test:e2e",
     "deploy": "npm run check && node scripts/check-site.mjs && npx --yes wrangler@4.176.0 deploy --name poodoo-town --assets game/dist --domain poodoo.town --compatibility-date 2026-12-18 && npx --yes wrangler@4.176.0 pages deploy game/dist --project-name poodoo --branch main --commit-message \"Poodoo Prairie\" --commit-dirty=true",
