@@ -1,0 +1,9 @@
+{
+  "status": "draft",
+  "frame": { "width": 24, "height": 32, "anchor": "bottom-center" },
+  "directions": ["south", "west", "east", "north"],
+  "framesPerDirection": 4,
+  "layersBackToFront": ["body", "shoes", "bottoms", "top", "face", "hair", "glasses", "hat"],
+  "dialoguePortrait": { "width": 128, "height": 128 },
+  "illustration": "separate-original"
+}

@@ -1,0 +1,15 @@
+{
+  "status": "draft",
+  "reference": "game/public/art/poodoo-prairie.png",
+  "colors": {
+    "night": "#101534",
+    "blueHour": "#153BA0",
+    "cloudShadow": "#54529B",
+    "sunset": "#F08456",
+    "firefly": "#FFCD60",
+    "rice": "#FFEFA9",
+    "cypress": "#244846",
+    "grass": "#789E50",
+    "rust": "#B27750"
+  }
+}

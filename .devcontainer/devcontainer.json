@@ -1,0 +1,22 @@
+{
+  "name": "Poodoo Prairie",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "node",
+  "mounts": [
+    "source=poodoo-node-${devcontainerId},target=${containerWorkspaceFolder}/node_modules,type=volume"
+  ],
+  "postCreateCommand": "sudo chown node:node node_modules && npm run setup",
+  "waitFor": "postCreateCommand",
+  "forwardPorts": [5173],
+  "portsAttributes": {
+    "5173": { "label": "Poodoo Prairie", "onAutoForward": "notify" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "ms-playwright.playwright"],
+      "settings": {
+        "python.defaultInterpreterPath": "/usr/bin/python3"
+      }
+    }
+  }
+}

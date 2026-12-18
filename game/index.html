@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Poodoo Prairie · Kaplan, Louisiana</title>
+    <link rel="icon" href="data:," />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <main>
+      <section id="cover" aria-label="Poodoo Prairie">
+        <img src="/art/poodoo-prairie.png" width="1512" height="790"
+          alt="Poodoo Prairie, Kaplan, Louisiana. Fireflies at sunset beside the Liberty Rice Mill." />
+        <button id="open">Explore map</button>
+        <p id="error" role="alert" hidden></p>
+      </section>
+      <section id="atlas" aria-label="Map preview" hidden>
+        <div class="menu">
+          <h1>Kaplan, Louisiana</h1>
+          <nav aria-label="Map views">
+            <button id="town" aria-pressed="true">Town map</button>
+            <button id="rosary" aria-pressed="false">Holy Rosary Cemetery</button>
+          </nav>
+          <ul aria-label="Map key">
+            <li>Roads</li>
+            <li>Buildings</li>
+            <li>Cemetery</li>
+          </ul>
+          <button id="back">Back to title</button>
+        </div>
+        <figure>
+          <div id="map" role="img" aria-label="North-up map of Kaplan"></div>
+          <figcaption>
+            <span id="scale" aria-live="polite"></span>
+            <span><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>,
+            <a href="https://docs.overturemaps.org/attribution/">Overture Maps Foundation</a></span>
+          </figcaption>
+        </figure>
+      </section>
+    </main>
+  </body>
+</html>

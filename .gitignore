@@ -1,0 +1,33 @@
+# Toolchains, compiled files and test results
+node_modules/
+.tools/
+.cache/
+.venv/
+__pycache__/
+*.py[cod]
+dist/
+playwright-report/
+test-results/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+
+# Local references and derivatives. Only track the empty folder layout.
+/inbox/**
+!/inbox/*/
+!/inbox/*/.gitkeep
+/review/*
+!/review/.gitkeep
+/generated-assets/*
+!/generated-assets/.gitkeep
+/approved-assets/*
+!/approved-assets/.gitkeep
+/art-direction/approved-examples/*
+!/art-direction/approved-examples/.gitkeep
+/world/generated/*
+!/world/generated/.gitkeep
+/game/public/generated/

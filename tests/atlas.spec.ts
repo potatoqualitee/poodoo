@@ -1,0 +1,44 @@
+import { expect, test } from '@playwright/test';
+
+test('cover to Kaplan, Holy Rosary and back', async ({ page }, testInfo) => {
+  const issues: string[] = [];
+  page.on('pageerror', (error) => issues.push(error.message));
+  page.on('console', (message) => {
+    if (['warning', 'error'].includes(message.type())) issues.push(message.text());
+  });
+  await page.goto('/');
+  await expect(page).toHaveURL('/');
+  await expect(page).toHaveTitle('Poodoo Prairie · Kaplan, Louisiana');
+  await expect(page.locator('#cover img')).toHaveJSProperty('naturalWidth', 1512);
+  await page.evaluate(() => document.fonts.ready);
+  const capture = async (name: string) => {
+    await expect(page.locator('vite-error-overlay')).toHaveCount(0);
+    expect(await page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: testInfo.outputPath(name + '.png') });
+  };
+  await capture('cover');
+  await page.getByRole('button', { name: 'Explore map' }).click();
+  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.getByText('2 km across')).toBeVisible();
+  // Sample an area inside the boundary, away from roads, on each side of the zoom.
+  const isGreen = (x: number, y: number) => page.locator('canvas').evaluate((canvas, [x, y]) => {
+    const [r, g, b] = (canvas as HTMLCanvasElement).getContext('2d')!.getImageData(x, y, 1, 1).data;
+    return g > 120 && g > r && g > b;
+  }, [x, y]);
+  await expect.poll(() => isGreen(640, 72)).toBe(true);
+  await capture('town');
+  await page.getByRole('button', { name: 'Holy Rosary Cemetery' }).click();
+  await expect(page.getByText('400 m across')).toBeVisible();
+  await expect.poll(() => isGreen(240, 360)).toBe(true);
+  await capture('cemetery');
+  await page.getByRole('button', { name: 'Town map' }).click();
+  await expect.poll(() => isGreen(640, 72)).toBe(true);
+  await page.getByRole('button', { name: 'Back to title' }).click();
+  await expect(page.getByRole('button', { name: 'Explore map' })).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('canvas')).toHaveCount(1);
+  await expect(page.locator('canvas')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Explore map' })).toBeFocused();
+  expect(issues).toEqual([]);
+});
