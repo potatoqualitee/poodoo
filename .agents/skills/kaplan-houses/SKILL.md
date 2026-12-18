@@ -1,15 +1,31 @@
 ---
 name: kaplan-houses
-description: Design, prompt or review Kaplan, Louisiana houses, yards, carports and residential blocks for Poodoo Prairie. Use for single exteriors, background homes, neighborhood batches and revisions for local character or upkeep.
+description: Design and review Kaplan homes, yards, carports and residential blocks. Choose a House factory recipe or layered facade and check approach, local character and variation.
 ---
 
 # Houses on a Kaplan street
 
-For artwork, use the [Poodoo Prairie visual standard](../kaplan-art/references/style.md) and its daylight three-house example. Match the openness of the lawns, variety of roof spans and restrained wear.
+For artwork start with [$kaplan-art](../kaplan-art/SKILL.md) and its daylight three-house example. Match the openness of the lawns, variety of roof spans and restrained wear.
 
 Start at the street. Where does somebody pull in with groceries, and which door do they use? Follow the drive past the windows, into the shade and up the steps. That route can tell two houses apart before a single decoration goes on.
 
 Use the [local examples and block study](references/streets.md) to choose forms and check the whole street. Apply [$kaplan-culture](../kaplan-culture/SKILL.md) throughout. Default to an imagined present-day in-town study when the location is open. Keep it off the real map.
+
+## Choose the deliverable
+
+- **Brief or critique** — Describe the roof span, openings from left to right, route from the street and a cue for upkeep. For a brief-only review stop before rendering.
+- **Editable house** — Start with the [complete v1 recipe and options](../../../tools/houses/README.md#version-1-recipe). Keep the ID and seed through revisions. In v1 a pair of awnings and a door on the right becomes `["Awning","Awning","Door"]`. A porch adds steps, rails and height. Check those additions against the view.
+- **Local photo or video** — Use [$kaplan-street](../kaplan-street/SKILL.md) to preserve views, anonymous IDs and the cursor. If a tree hides the entry, compare another authorized angle. Leave it unresolved if still hidden. A guessed door or a `Wall` bay would both assert unseen geometry.
+- **Custom front** — For a separate carport roof, uneven bays or an offset return, use [named layers](../kaplan-street/references/objects.md). Follow [house refinements](../kaplan-street/references/house-refinements.md) to recover manual edits. Keep the prior recipe and cross-reference the replacement privately.
+
+For a standalone v1 collection, use the actual private recipe path from the repository root.
+
+```sh
+npm run --silent houses -- "review/houses.json" --check
+npm run --silent houses -- "review/houses.json" --time day
+```
+
+The first command validates without rendering. For studio studies use the street helper's `--check` and `--render` to include linked views and all lights. Fix the indicated field on failure. A v1 front needs two to six bays and exactly one door. A truck requires parking. Keep evidence gaps in the notes. When an ID is skipped as approved, preserve it. For reproducibility run an unchanged batch twice and check for zero new revisions on the second run.
 
 ## What to enforce
 

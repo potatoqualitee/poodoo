@@ -3,7 +3,7 @@
     "UserPromptSubmit": [
       {
         "hooks": [
-          { "type": "command", "command": "npm run --silent guide:art" }
+          { "type": "command", "command": "npm run --silent guide:skills" }
         ]
       }
     ],

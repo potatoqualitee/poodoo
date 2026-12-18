@@ -1,14 +1,33 @@
 ---
 name: kaplan-review
-description: Assemble a local review of changed Poodoo Prairie candidates or map screenshots and identify items needing human approval.
+description: Compare requested Poodoo Prairie candidates, street galleries or map captures against an appropriate baseline. Record private findings, specific repairs and unresolved decisions.
 ---
 
-For artwork, apply the [before-delivery checks](../kaplan-art/SKILL.md#before-delivery). View the candidate beside [Liberty Rice Mill v03](../../../game/public/art/liberty-rice-mill.png) at equal width and check the [visual standard](../kaplan-art/references/style.md) at the intended size. Flag both lost identifying features and detail that makes one element look pasted in.
+# Compare the actual result
 
-For scenes, names, landmarks and player-facing text, apply [$kaplan-culture](../kaplan-culture/SKILL.md). Flag mismatches and separate local evidence from fictional studies.
+Start with the exact IDs, versions, screenshots or brief in the request. Limit file access to those inputs and their relevant baselines. If the user asks for an opinion or a read-only check, answer directly. For a requested review record or batch handoff, write a new comparison under `review/` or update the matching private study notes without erasing prior decisions.
 
-For residential scenes, use [$kaplan-houses](../kaplan-houses/SKILL.md) to check each house and the block together. Return repetitive or out-of-place designs for revision with a specific change.
+## Select the comparison
 
-Compare requested candidates in `generated-assets/` with corresponding approved versions read-only. For map changes use the latest Playwright captures from the temporary directory. If no comparable version exists, mark it as a new candidate.
+| Input | Baseline and evidence | Common mistake |
+| --- | --- | --- |
+| Candidate in `generated-assets/` | Same anonymous ID, variant and light in `approved-assets/` read-only. Check the revision's manifest and source links. Label a new candidate if there is no approved counterpart. | Calling another pending version approved or treating a missing file as a rejection. |
+| House or street gallery | Compare the corresponding reference, recipe and actual render at native size. Use [recognition checks](../kaplan-street/references/recognition.md#final-visual-test) for street work. | Calling a gallery row a real neighbor or interpreting an illustrative light as source evidence. |
+| Map change | Use the [latest successful atlas captures](../kaplan-test/SKILL.md#inspect-visual-changes) for both viewports. Compare the same zoom and viewport with an earlier capture when available. | A stale capture or mismatched viewport cannot demonstrate a regression. |
+| Prompt, notes or recipe alone | Evaluate only the supplied evidence. Identify the specific missing output needed for a visual judgment. | Claiming a rendered inspection or changing the recipe during critique. |
 
-Write a short local comparison in `review/` using relative links to candidates, with source, visible change, uncertainties and any decision needed. Keep private details out of tracked docs. Leave pending items pending. Do not publish, replace approved assets or approve likenesses, quotations or memories on someone's behalf.
+## Inspect and decide
+
+1. For artwork follow [$kaplan-art](../kaplan-art/SKILL.md#before-delivery). View [Liberty Rice Mill v03](../../../game/public/art/liberty-rice-mill.png) beside the candidate at equal width, then inspect the candidate at delivery size. Name the key shape that survives, the largest mismatch and its location. For PNGs check bounds and alpha with the [local checker](../kaplan-art/scripts/check-png.mjs). If it passes, still inspect the visible result.
+2. Check local scenes, landmarks and wording with [$kaplan-culture](../kaplan-culture/SKILL.md). For residential work apply [$kaplan-houses](../kaplan-houses/SKILL.md) to each facade and the block. Hide lettering to test recognition. Toggle signs where present. Across lighting variants, compare silhouette and anchor, then look for blocked entries or missing overlaps.
+3. Distinguish **revise** for a visible problem, **needs evidence** for an unresolved claim and **ready for owner review** for a checked candidate with no outstanding issue. If a batch is partly checked, give counts and identify the remaining IDs. Preserve pending items, prior approvals and originals. Never approve likenesses, text, memories or publication for the owner.
+4. For requested fixes, revise the source recipe or artwork in a separate version, regenerate only the affected outputs and repeat the same comparison. For review alone, leave candidates untouched.
+
+## Example private note
+
+| Candidate and baseline | Observed | Action | Decision |
+| --- | --- | --- | --- |
+| h104 v2, day against v1 | New hedge closes the gap between drive and step at 1×. Door position matches. | Shorten the hedge at the step and recheck all four lights. | Revise |
+| o301, new candidate | The sign is unreadable in the source. The canopy still identifies the shop with signs off. | Keep the blade unlettered pending a clearer view. | Needs evidence |
+
+Use relative local links to the candidate, source ID and baseline in the actual note. Keep identifying material out of reports, Git, network requests and browser builds. Link the private comparison, summarize what was inspected and call out any owner decision.

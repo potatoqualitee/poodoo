@@ -1,19 +1,28 @@
 ---
 name: kaplan-cemetery
-description: Create or check Poodoo Prairie scenes, art, maps and dialogue for Kaplan, Louisiana cemeteries and Catholic funerals. Use for Holy Rosary, Cossinade, tombs, headstones, inscriptions, Christian crosses, Mary, Vincent Funeral Home, wakes, burial, grave visits and La Toussaint.
+description: Plan or check Holy Rosary and other Kaplan cemetery visits, site evidence, markers, inscriptions and Catholic observances including wakes, funerals and La Toussaint.
 ---
 
 # Remembering people in Kaplan
 
 Treat the cemetery as a place people return to. Begin with a particular act of care. Someone makes room for another visitor, pauses at a familiar name, straightens a flower arrangement or prays a decade of the rosary. Give the visitor time and a clear way back.
 
-For artwork use the [Poodoo Prairie visual standard](../kaplan-art/references/style.md). Keep marker silhouettes recognizable, surfaces quiet and walking space clear.
+For artwork start with [$kaplan-art](../kaplan-art/SKILL.md). Keep marker silhouettes recognizable, surfaces quiet and walking space clear. For a geography or text question, answer the question directly without creating a scene.
 
 ## Choose the evidence for the scene
 
 - Identify the site, year, occasion and whether this is an anonymous study or a reconstruction. If unspecified, use present-day Holy Rosary as the subject of an **off-map study** and say so.
 - For geography, marker forms and lettering, read [Grounds and inscriptions](references/grounds.md). For Mary, devotional objects, Vincent Funeral Home, the funeral rites or November observances, read [Catholic life and funerals](references/funerals.md). Use both for a Catholic cemetery scene.
 - Separate a documented local detail, a period-specific observation, a design choice and an unresolved fact. A historical survey can support a type of marker without fixing its position today. Use the actual authorized view for a named stone or a real corner. Resolve conflicts privately or leave the detail open.
+
+| Evidence available | Supported response | Keep open |
+| --- | --- | --- |
+| Holy Rosary map alone | Use the [boundary and service lanes](../../../docs/map.md#holy-rosary). Label a test spawn provisional if requested. | Gate, accessibility, plot and burial. Keep the church pin separate. |
+| A row number followed by `+` in the 1997 survey | Treat it as a reported burial per the [survey conventions](references/grounds.md#read-the-local-surveys-correctly). | Marker shape, a physical cross, modern position and permission to depict anyone. |
+| Authorized close view with an unreadable final digit | Preserve visible glyphs line by line in the private record. Request a clearer view only if exact transcription is essential. | Leave the uncertain digit unresolved. Keep names off anonymous studies. |
+| A request for a November visit without a year-specific schedule | An ordinary flower-tending visit works. Distinguish November 1, All Saints’ Day, from November 2, All Souls’ Day. | Blessing time, procession and attendance require evidence for that year. |
+
+Example handoff for a proposed shrine at an orange footprint — the footprint supports a building outline. A veiled figure of Mary can be explored off-map. Its location stays unassigned pending a contextual view. Continue with the anonymous study if that fits the request.
 
 ## Keep the Catholic character visible
 

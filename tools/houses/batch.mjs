@@ -107,7 +107,7 @@ async function gallery(page, out, items, time) {
   return join(folder, 'index.html');
 }
 
-export async function batch(root, input, time = 'day') {
+export async function batch(root, input, time = 'day', { checkOnly = false } = {}) {
   const out = join(root, 'generated-assets', 'houses-v01');
   const browser = await chromium.launch();
   try {
@@ -121,6 +121,7 @@ export async function batch(root, input, time = 'day') {
       (data) => Houses.validate(data ?? { version: 1, houses: Houses.examples }),
       input,
     );
+    if (checkOnly) return { valid: recipes.length };
     let made = 0,
       approved = 0;
     const items = [];
@@ -146,10 +147,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = fileURLToPath(new URL('../../', import.meta.url));
   let input, args;
   try {
-    args = parseArgs({ options: { time: { type: 'string' } }, allowPositionals: true });
+    args = parseArgs({ options: { time: { type: 'string' }, check: { type: 'boolean' } }, allowPositionals: true });
     if (args.positionals.length > 1) throw Error();
   } catch {
-    console.error('Usage: npm run houses -- [collection.json] [--time dawn|day|evening|night]');
+    console.error('Usage: npm run houses -- [collection.json] [--check] [--time dawn|day|evening|night]');
     process.exitCode = 1;
   }
   if (!process.exitCode && args.positionals.length) {
@@ -163,8 +164,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   if (!process.exitCode) {
     try {
-      const { made, reused, approved, index } = await batch(root, input, args.values.time);
-      console.log(`${made} created, ${reused} reused, ${approved} approved and skipped.`);
+      const { valid, made, reused, approved, index } =
+        await batch(root, input, args.values.time, { checkOnly: args.values.check });
+      if (args.values.check) console.log(`${valid} valid house recipes. No files written.`);
+      else console.log(`${made} created, ${reused} reused, ${approved} approved and skipped.`);
       if (index) console.log(relative(root, index));
     } catch (error) {
       const detail = error.message.match(

@@ -9,7 +9,7 @@ const subject = /\bmake (?:me )?an? ([\p{L}\d-]+)[.!?]*$/iu
 const nonVisual = new Set([
   'plan', 'pr', 'commit', 'branch', 'build', 'change', 'test', 'fix', 'list', 'summary', 'hook',
   'skill', 'script', 'backup', 'release', 'map', 'report', 'table', 'checklist', 'draft', 'copy',
-  'patch', 'note', 'decision', 'proposal', 'request'
+  'patch', 'note', 'decision', 'proposal', 'request', 'folder', 'directory', 'function', 'file'
 ])
 
 export function isArtRequest(prompt) {

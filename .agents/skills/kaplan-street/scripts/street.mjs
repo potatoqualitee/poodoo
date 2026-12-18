@@ -40,16 +40,23 @@ function inventory(input, root) {
   return files;
 }
 
-function openStudy(root, target, continuing) {
+function openStudy(root, target, { status, check, continue: continuing }) {
   requireStudy(target && existsSync(target) && !lstatSync(target).isSymbolicLink(), 'Select a local file or folder.');
   const input = realpathSync(target);
-  const files = inventory(input, root);
   const dir = join(root, 'review', 'streets', hash(input));
   const record = join(dir, 'checkpoint.json');
-  requireStudy(!continuing || existsSync(record), 'No checkpoint for this input. Check the original file or folder.');
+  requireStudy(!(continuing || status || check) || existsSync(record),
+    'No checkpoint for this input. Check the original file or folder.');
   const state = existsSync(record) ? read(record) : { version: 1, phase: 'sample', sources: [], views: {} };
   requireStudy(state.version === 1 && ['sample', 'review', 'full', 'complete'].includes(state.phase),
     'Check the private checkpoint version and phase.');
+  requireStudy(Array.isArray(state.sources) && state.sources.every((s) =>
+    typeof s?.id === 'string' && /^m\d+$/.test(s.id) && ['photo', 'video'].includes(s.kind) &&
+    Number.isFinite(s.next) && s.next >= 0 && typeof s.done === 'boolean'),
+    'Check the private checkpoint sources and cursor.');
+  // Looking up a study for placement or checking recipes must never inventory new media.
+  if (status || check) return { dir, state };
+  const files = inventory(input, root);
   const existing = new Set(state.sources.map((s) => s.key));
   requireStudy([...existing].every((key) => files.has(key)),
     'A source changed or disappeared. Preserve the existing review and reconcile the source list before resuming.');
@@ -75,7 +82,6 @@ function media({ dir, state, files, save }, args) {
   const video = file.kind === 'video';
   if (args.advance !== undefined) {
     requireStudy(['sample', 'full'].includes(state.phase), 'This study is paused or complete.');
-    requireStudy(!args.save && !args.at && !args.crop, 'Advance only after inspecting the frames.');
     if (args.advance === 'done') source.done = true;
     else {
       const next = Number(args.advance);
@@ -125,7 +131,7 @@ function media({ dir, state, files, save }, args) {
   return { image: name + '.png', source: source.id, seconds, duration: source.duration, step: sheet ? 0.5 : undefined };
 }
 
-async function render(root, { dir, state, save }) {
+async function render(root, { dir, state, save }, checkOnly) {
   const collections = ['houses', 'objects'].filter((key) => existsSync(join(dir, key + '.json')));
   requireStudy(collections.length, 'Create houses.json or objects.json in the study directory.');
   const load = (key) => {
@@ -143,10 +149,21 @@ async function render(root, { dir, state, save }) {
     !(item.kind === 'street-sign' && placed.has(item.id))).length;
   if (['sample', 'review'].includes(state.phase))
     requireStudy(count <= 3, 'The sample is limited to three distinct subjects. Save the rest for continuation.');
-  for (const h of candidates) {
-    requireStudy(Array.isArray(h.refs) && h.refs.length && h.refs.every((id) =>
-      /^p\d{3,8}$/.test(id) && Object.hasOwn(state.views, id) && existsSync(join(dir, id + '.png'))),
-      'Each candidate needs a saved reference ID.');
+  const sources = new Set(state.sources.map((s) => s.id));
+  for (const item of candidates) {
+    requireStudy(Array.isArray(item.refs) && item.refs.length, 'Each candidate needs a saved reference ID.');
+    for (const id of item.refs) {
+      requireStudy(typeof id === 'string' && /^p\d{3,8}$/.test(id) && Object.hasOwn(state.views, id) &&
+        existsSync(join(dir, id + '.png')) && lstatSync(join(dir, id + '.png')).isFile(),
+        'Each candidate needs a saved reference ID.');
+      const view = state.views[id];
+      requireStudy(sources.has(view?.source) && Number.isFinite(view.seconds) && view.seconds >= 0,
+        'Check the saved view provenance.');
+    }
+  }
+  if (checkOnly) {
+    if (houses.length) await batch(root, { version: 1, houses }, 'day', { checkOnly: true });
+    return { subjects: count, scenes: objects.filter((item) => item.kind === 'scene').length };
   }
   const times = ['dawn', 'day', 'evening', 'night'];
   const galleries = [];
@@ -220,15 +237,24 @@ export async function run(root, argv) {
   const { positionals, values } = parseArgs({ args: argv, allowPositionals: true, options: {
     source: { type: 'string' }, at: { type: 'string' }, from: { type: 'string' }, save: { type: 'string' },
     crop: { type: 'string' }, advance: { type: 'string' }, render: { type: 'boolean' }, continue: { type: 'boolean' },
+    status: { type: 'boolean' }, check: { type: 'boolean' },
   } });
   requireStudy(positionals.length === 1, 'Supply one local media file or folder.');
-  const study = openStudy(root, positionals[0], values.continue);
+  const options = Object.keys(values);
+  if (values.status || values.check || values.continue || values.render)
+    requireStudy(options.length === 1, 'Choose one action per call.');
+  else if (options.length) {
+    requireStudy(values.source, 'Supply --source with media options.');
+    if (values.advance !== undefined) requireStudy(options.length === 2, 'Use --advance separately from frame options.');
+    if (values.from !== undefined) requireStudy(options.length === 2, 'Use --from alone with --source to revisit a sheet.');
+  }
+  const study = openStudy(root, positionals[0], values);
   const { state, dir, save } = study;
   if (values.continue && state.phase === 'review') {
     state.phase = 'full';
     save();
   }
-  const result = values.render ? await render(root, study) : values.source ? media(study, values) : {};
+  const result = values.render || values.check ? await render(root, study, values.check) : values.source ? media(study, values) : {};
   const next = state.sources.find((s) => !s.done);
   return { study: posix(relative(root, dir)), phase: state.phase, sources: state.sources.length,
     next: next && { id: next.id, kind: next.kind, seconds: next.next }, ...result };
@@ -239,7 +265,8 @@ if (import.meta.main) {
     const root = fileURLToPath(new URL('../../../../', import.meta.url));
     console.log(JSON.stringify(await run(root, process.argv.slice(2))));
   } catch (error) {
-    console.error(error instanceof StudyError || /^Street object /.test(error.message) ? error.message :
+    const recipe = error.message.match(/House \d+ has an invalid [^\n]+|A candidate file differs[^\n]+/);
+    console.error(error instanceof StudyError || /^Street object /.test(error.message) ? error.message : recipe?.[0] ??
       'Street study failed. Check local paths, private study files, recipes and the offline browser setup.');
     process.exitCode = 1;
   }

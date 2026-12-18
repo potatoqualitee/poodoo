@@ -38,7 +38,13 @@ test('both project hooks bring the Kaplan reference into the first art request',
   ]) {
     assert.deepEqual(JSON.parse(submit(command, { hook_event_name, prompt })), output)
   }
-  for (const prompt of ['run npm test', 'fix the map renderer', 'make a plan', 'make a pull request', 'update the social links', null]) {
+  for (const [prompt, skill] of [['run npm test', 'kaplan-test'], ['fix the map renderer', 'kaplan-map']]) {
+    const result = JSON.parse(submit(command, { hook_event_name, prompt }))
+    const reminder = result.hookSpecificOutput.additionalContext
+    assert.ok(reminder.includes('.agents/skills/' + skill + '/SKILL.md'))
+    assert.ok(!reminder.includes('kaplan-art'))
+  }
+  for (const prompt of ['make a pull request', 'update the social links', null]) {
     assert.equal(submit(command, { hook_event_name, prompt }), '')
   }
   assert.equal(submit(command, { hook_event_name: 'Stop', prompt: 'draw it' }), '')

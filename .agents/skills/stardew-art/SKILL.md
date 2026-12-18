@@ -1,6 +1,6 @@
 ---
 name: stardew-art
-description: Design, draw, prompt or critique original Stardew Valley-inspired pixel art for farm and town games. Use for villager sprites, walk cycles, dialogue portraits, houses, shops, interiors, tiles, trees, props, animals and seasonal scenes, especially when matching a cast or neighborhood across assets. For Poodoo Prairie use with kaplan-art.
+description: Apply original Stardew Valley-inspired pixel-art techniques to farm and town games. Use for walk cycles, modular character layers, tile seams, gameplay perspective and matching a set of assets.
 ---
 
 # Stardew Valley art direction
@@ -9,7 +9,7 @@ Make an original place that feels inhabited at playing size. A passerby should r
 
 ## Set the scale before drawing
 
-Read the request and existing art rules. Carry forward the approved camera, units, palette roles, character proportions, light direction and level of detail. For Poodoo Prairie follow the [Liberty Rice Mill v03 visual standard](../kaplan-art/references/style.md) and [Kaplan adaptation](references/kaplan.md) first. Use the other examples for technique. Elsewhere, if there is no spec, try a 16 px ground unit and a roughly two-unit standing figure. Treat all recipes here as adjustable starting points. See [field studies](references/studies.md) for what is documented, what was observed and where to look.
+Read the request and existing art rules. Carry forward the approved camera, units, palette roles, character proportions, light direction and level of detail. For Poodoo Prairie start with [$kaplan-art](../kaplan-art/SKILL.md) and the [Kaplan adaptation](references/kaplan.md). Use the other examples for technique. Elsewhere, if there is no spec, try a 16 px ground unit and a roughly two-unit standing figure. Treat the recipes as adjustable starting points. See [field studies](references/studies.md) for what is documented, what was observed and where to look.
 
 For a new set, establish a small comparison strip with a person, doorway, fence and patch of ground. For one asset, use a temporary neighboring shape as a ruler. Match that strip through the batch. Keep the requested deliverable small when the user asks for only one thing.
 
@@ -29,6 +29,17 @@ For a playable scene or an in-game preview, default to the gameplay camera. Keep
 - Use [Buildings](references/buildings.md) for facades, roof planes, house variations, doors, interiors and collision.
 - Use [Landscape and objects](references/world.md) for paths, trees, water, crops, critters, fences, icons and seasonal changes.
 - Use [Briefs and review](references/review.md) to turn a concept into a concrete request, check a batch or diagnose a weak result.
+
+## Test one unit before repeating it
+
+| Unit | Try first | If it fails |
+| --- | --- | --- |
+| Walker | Put two opposite contact poses over one ground line. Check the planted foot and any held object at 1×. | Restore the shared cell origin. Lift the free foot within the cell. Avoid recentering each silhouette. |
+| Clothing | Toggle the layer over the same base in each requested direction. | Fix the direction mask or joint position before drawing color variants. |
+| Building | Stand the same visitor inside the door and beside the nearest post. | Align the threshold, post base and foreground overlap before texturing the wall. |
+| Ground tile | Repeat a 3 × 3 patch and pan across both axes. | Fix seams on opposite edges. Group any isolated bright marks that form a visible grid. |
+
+For the Poodoo draft, an unpadded packed walk sheet has four 24 × 32 frames across each of four rows in south, west, east, north order. Check the 96 × 128 PNG with `node .agents/skills/kaplan-art/scripts/check-png.mjs sheet "generated-assets/example.png"` from the repository root. Read the actual direction from each pose. The checker labels rows by expected order and cannot recognize a reversed walk or identify feet. A moving sleeve can change the visible bounds while the anchor stays fixed.
 
 ## Draw in this order
 

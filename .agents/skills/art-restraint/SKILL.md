@@ -1,13 +1,19 @@
 ---
 name: art-restraint
-description: Check and simplify artwork, game scenes, sprites or image prompts when a result looks too busy, overworked, overdecorated, too detailed or unlike a simpler reference. Use before rendering and when revising a mismatch, especially in Poodoo Prairie. Preserve the subject, distinctive details and requested style.
+description: Diagnose a busy scene, overworked sprite or overloaded image prompt. Simplify camera, contrast, surfaces or props while preserving recognition at the requested display size.
 ---
 
 # Stop before adding another detail
 
 Use the user's reference and intended display size to decide how much belongs. Don't assume every scene needs minimalism. A full reference can have dozens of objects that each read as a few shapes.
 
-For Poodoo Prairie use the [Liberty Rice Mill v03 visual standard](../kaplan-art/references/style.md). Keep the landmark's identifying forms and simplify their surfaces. Compare daylight scenes with the local three-house example.
+For Poodoo Prairie begin artwork with [$kaplan-art](../kaplan-art/SKILL.md). Keep the landmark's identifying forms and simplify their surfaces. Compare daylight scenes with the local three-house example when available.
+
+## Choose the smallest useful intervention
+
+- **Prompt only** — Return the revised prompt with the requested subject, action and intended scale intact. Replace unspecified embellishments with a positive direction for the quiet area.
+- **Critique** — Name the competing element, where it draws attention and the first edit to try. If the image is unavailable, limit the diagnosis to the supplied brief.
+- **Revision** — Preserve the original and test a change on a new candidate. Start with camera and scale, then value grouping, then texture and optional props. Compare at the same crop and zoom after each meaningful change. Stop as soon as the problem is solved.
 
 ## Before drawing
 
@@ -38,5 +44,7 @@ Try a **subtraction pass** on a working version. Hide the sparkles, grain, repea
 | Result now feels empty or diagrammatic | Restore one high-information detail or a change in silhouette where needed | Quiet areas elsewhere |
 
 **Example.** A porch, visitor and rice field are requested. Preserve the screen door, hair silhouette and bent grain heads. The same number of plants can stay. Replace individually lit stalks with a repeated clump, trade a glowing sunset sky for a warm kitchen pane in the overhead view, and leave the path immediately behind the shoes plain.
+
+**If recognition drops**, undo the last subtraction and localize the edit. For example, when a shop loses its distinctive canopy after stripes are merged, restore the stepped outer edge and one dark underside. Keep the wall quiet. If hiding the lettering still leaves a generic shop, compare canopy span and doorway position before restoring decoration.
 
 **Stop** when the subject reads first, scale and viewpoint match, the setting remains recognizable and a further change would only show off technique. Deliver the work. When comparing, explain the most consequential change and any remaining mismatch briefly. If only a prompt was reviewed, say that. Never report visual checks on unseen output.

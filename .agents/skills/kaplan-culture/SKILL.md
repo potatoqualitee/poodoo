@@ -1,11 +1,21 @@
 ---
 name: kaplan-culture
-description: Create or review Poodoo Prairie and Kaplan, Louisiana content for local Cajun accuracy. Use for art prompts, characters, houses, landscape, wildlife, boats, churches, cemetery headstones, surnames, food, dialogue, signage, maps, items, quests and generated batches. Pair with stardew-art for visuals and kaplan-art for candidates.
+description: Write or check Kaplan-specific dialogue, signs, food, customs, settings and props for Poodoo Prairie. Distinguish the owner's game choices from local evidence and fictional studies.
 ---
 
 # Keep it Kaplan
 
 Start with the person's reason for being here. A visitor straightens flowers. Somebody brings a plate home. A trap needs sorting out before the next trip. Give that action a place, season and one telling detail. Preserve ordinary contemporary life alongside heritage.
+
+## Decide what may change
+
+| Input | Do this | Watch for |
+| --- | --- | --- |
+| Editable game copy or fictional scene | Supply the revised words or scene directly. Keep the speaker's intent and choose ordinary English when local phrasing is unsupported. | A dictionary translation or a phonetic accent can change the voice. |
+| Real quotation, recipe, inscription or memory | Preserve the source verbatim and privately. Separate the conflicting game detail and offer a fictional alternative when useful. | A correction to game copy must never become a quotation attributed to a person. |
+| Real corner, building or dated event | Use subject-specific evidence for the period. Mark what is missing and finish the supported parts. | A regional custom alone cannot prove this event occurred at this location. |
+
+For example, if a menu says “dirty rice” and its gumbo stock includes tomato paste, change the game label to “Rice dressing” and use a tomato-free stock. Check the tooltip, ingredient list and icon. Leave the tomato on a separate sandwich alone. Preserve any underlying family recipe in its original form.
 
 ## Rules for every asset and line
 
@@ -29,6 +39,6 @@ These are the owner's choices for this game. Apply them even when a style exampl
 ## Apply before and after generation
 
 1. Decide whether this is an actual site or person, an imagined study or a general item. For real subjects use authorized evidence for the specific place, person and year. Regional examples support possibilities. Keep unknown details open. Preserve conflicting source material intact and flag the difference privately.
-2. Choose what belongs in this particular frame. Write positive directions in the prompt. Remove incompatible items from the plan, including stock background props. For visuals, follow the [Poodoo Prairie visual standard](../kaplan-art/references/style.md), using `$stardew-art` for technique and `$kaplan-art` for the project workflow. These local rules govern subject matter.
+2. Choose what belongs in this particular frame. Write positive directions in the prompt. Remove incompatible stock props. For artwork start with [$kaplan-art](../kaplan-art/SKILL.md). Draw on [$stardew-art](../stardew-art/SKILL.md) when technique is in question. These local rules govern subject matter.
 3. Inspect the result, including tiny decor, text, menu ingredients, silhouettes, seasonal swaps and any generated metadata that could reach the player. Replace a mismatch with a local detail serving the same purpose, or leave space. Recheck the corrected version. If only a brief exists, say so.
 4. For reviews, identify what fits, what to change and what needs evidence. Keep unverified parts pending. Use `$kaplan-review` for local decisions. Never approve, publish, overwrite approved material or transmit private references as part of this check.

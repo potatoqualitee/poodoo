@@ -78,6 +78,20 @@ Try a fictional corner without any personal media. Run `node .agents/skills/kapl
 
 Use [`$kaplan-place`](.agents/skills/kaplan-place/SKILL.md) with the study directory to compare the artwork with the real town grid. The offline overlay keeps suggested matches separate from confirmed locations. Objects with insufficient evidence stay unplaced. The public game remains a map preview.
 
+### Check work without starting a batch
+
+Use the original input path for a street study and substitute the returned study directory for `review/your-study`. These checks run locally and leave the checkpoint, galleries and approvals unchanged.
+
+| Question | Command |
+| --- | --- |
+| Where did this study pause? | `node .agents/skills/kaplan-street/scripts/street.mjs "videos/" --status` |
+| Are the saved recipes and view links valid? | `node .agents/skills/kaplan-street/scripts/street.mjs "videos/" --check` |
+| How many proposed, confirmed and unplaced objects are there? | `node .agents/skills/kaplan-place/scripts/place.mjs "review/your-study" --check` |
+| Is a standalone house collection valid? | `npm run --silent houses -- "review/houses.json" --check` |
+| Does a packed walk sheet have the expected dimensions and nonempty cells? | `node .agents/skills/kaplan-art/scripts/check-png.mjs sheet "generated-assets/walk.png"` |
+
+The [PNG checker](.agents/skills/kaplan-art/SKILL.md#before-delivery) also accepts `frame`, `portrait` and `image`. A technical check cannot tell whether an entrance matches the reference or a walk cycle reads naturally. Inspect the result at play size.
+
 <details>
 <summary>Commands for development, testing and publishing</summary>
 
@@ -117,12 +131,18 @@ Use the [Poodoo Prairie visual standard](.agents/skills/kaplan-art/references/st
 
 Use `$kaplan-import` to index references, `$kaplan-map` to rebuild geography and `$kaplan-test` to verify changes. `$kaplan-art` and `$kaplan-review` guide local candidate preparation and comparison. Automatic artwork generation, approval controls and scheduled processing are still on the [roadmap](TASKS.md).
 
+Codex and Claude Code share a [prompt hook](scripts/kaplan-skills.mjs). In the Codex CLI, open `/hooks` and review the project's `npm run --silent guide:skills` command before trusting it. It matches phrases locally and suggests relevant skill files to the assistant. For example, “turn this storefront photo into a sprite” suggests art and street skills. “Place the street study on the town map” suggests placement alone.
+
+The hook never logs or repeats prompt text, reads private files, or runs the suggested workflows. It stays silent on unmatched prompts. Short follow-ups can miss a match, so you can still name a skill directly. When adding a project skill, give it a rule and a [synthetic example](tests/kaplan-skills.mjs) in `npm test`.
+
 </details>
 
 <details>
 <summary>Add references privately</summary>
 
 Drop a file in one of the five `inbox/` folders and run `npm run inbox` twice. The second run should report zero changes. The first pass hashes new files. Later scans skip files whose size and modification time both match. The local index in `review/inbox.json` includes filenames, timestamps, sizes and hashes. The scan does not transcribe media, generate art or send files anywhere.
+
+For a single file or folder use `npm run --silent inbox -- --only "inbox/videos"` with its existing path. Counts and removals apply only to that selection. Add `--rehash` to verify the bytes even when size and modification time match.
 
 Keep personal material out of `game/public/`, source code and tracked documents. Git ignores the inbox, local index, review material, generated art and approved originals. Treat those folders as private working storage and back them up separately. A routine build never replaces approved artwork. The public directory contains the supplied cover, generated map and credits.
 

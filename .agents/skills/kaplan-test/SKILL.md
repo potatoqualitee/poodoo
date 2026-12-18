@@ -1,8 +1,32 @@
 ---
 name: kaplan-test
-description: Verify Poodoo Prairie builds, local data processing, and desktop and mobile map navigation. Use after pipeline or game changes.
+description: Verify local Poodoo Prairie builds, skill routing, data processing, offline editors and map navigation. Isolate failed checks and inspect desktop and mobile captures.
 ---
 
-Run `npm run check` at the repo root. It tests the importer and inbox, builds the browser bundle, then runs Playwright on port 4173. Use `npm test` or `npm run test:e2e` to isolate failures. If Chromium is missing, use `npm run browser:install`.
+# Verify the requested behavior
 
-Inspect the cover, town and cemetery PNGs in the system temporary directory under `poodoo-prairie-tests`. Verify that the map changes scale, that the boundary stays visible and that returning to the title works. Report failures with the reproducing command. The map preview does not exercise player movement or collisions.
+From the repository root use `npm run check` after code changes. It runs the form guard, Python and Node tests, production build and local Playwright suite. For diagnosis or a narrower test request choose the smallest relevant command.
+
+| Area | Focused command |
+| --- | --- |
+| Form guard | `npm run check:forms` |
+| Map, intake, hooks and Node helpers | `npm test` |
+| Map only | `node scripts/python.mjs -m unittest discover -s tests -p test_pipeline.py -k MapTests -v` |
+| Intake only | `node scripts/python.mjs -m unittest discover -s tests -p test_pipeline.py -k InboxTests -v` |
+| Skill selection | `node --test tests/kaplan-skills.mjs tests/kaplan-art.mjs` |
+| Browser build and all local flows | `npm run test:e2e` |
+| One browser failure after a successful build | `npx --no-install playwright test tests/atlas.spec.ts --project=mobile --workers=1` with the affected spec and project |
+
+Other specs include `pwa.spec.ts`, `art-checks.spec.mjs`, `houses.spec.mjs`, `street.spec.mjs` and `placement.spec.mjs`. The last four use synthetic inputs. Keep deployment and live-site checks outside a local test request.
+
+## Diagnose the first failure
+
+1. Check Node 24, dependencies from the lockfile and Python 3.11+ via `node scripts/python.mjs --version`. On a fresh checkout see [setup](../../../README.md#run-locally). If Chromium is missing use `npm run browser:install`. A skipped video test needs local FFmpeg and ffprobe for coverage.
+2. Playwright starts its own production preview on port 4173. Run browser suites serially. If the port is occupied, stop only a stale preview you started or use a free port in a temporary config for both server and base URL. Leave unrelated processes alone.
+3. Save needed failure evidence before another browser run replaces it. Reproduce with the focused command, fix the cause within scope, run the focused check again and finish with the full check after code changes. A failure before Playwright means there are no fresh captures from that run.
+
+## Inspect visual changes
+
+Find the output root with `node -p "require('node:path').join(require('node:os').tmpdir(),'poodoo-prairie-tests')"`. In the current atlas results open `cover.png`, `town.png` and `cemetery.png` for desktop and mobile. Check readable controls and banner, populated western strip, green boundary, 2.8 km to 400 m focus and return navigation. Inspect the matching editor or gallery captures for changes there. For a requested comparison use [$kaplan-review](../kaplan-review/SKILL.md).
+
+Report commands, failures and relevant skips, the behavior actually exercised, and which outputs you saw. The preview covers navigation and offline reopening. Movement and collision remain untested until implemented.
