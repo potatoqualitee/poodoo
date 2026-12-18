@@ -12,6 +12,7 @@ const allowed = [
   /^art\/poodoo-(wide|square)\.jpg$/,
   /^generated\/(credits\.txt|kaplan\.json)$/,
   /^assets\/(index|atlas)-[\w-]+\.(js|css)$/,
+  /^assets\/oak-[ab]-[\w-]+\.png$/,
   /^assets\/jersey-10-latin-400-normal-[\w-]+\.woff2?$/,
 ];
 
