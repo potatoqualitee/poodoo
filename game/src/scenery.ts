@@ -1,4 +1,5 @@
 import grid from '../../world/generated/holy-rosary-tiles.json' with { type: 'json' };
+import { onRoad } from './road';
 
 const cell = 16;
 const hash = (x: number, y: number) => ((x * 73856093 ^ y * 19349663) >>> 0);
@@ -20,14 +21,17 @@ function rect(ctx: CanvasRenderingContext2D, color: string, x: number, y: number
 
 // The map records the lane centre, while the illustrated verge extends onto
 // walkable terrain. Build a world-anchored 4 px mask so bends stay joined.
+// Lanes stop under the asphalt instead of spilling past its far edge.
 const patch = 4, patchCols = grid.width * cell / patch, patchRows = grid.height * cell / patch;
 const lane = new Uint8Array(patchCols * patchRows);
+const paved = grid.paths.map((line, row) => line.map((value, col) =>
+  value && onRoad((col + .5) * cell, (row + .5) * cell)));
 for (let py = 0; py < patchRows; py++) for (let px = 0; px < patchCols; px++) {
   const col = Math.floor(px / 4), row = Math.floor(py / 4);
   if (!grid.terrain[row]?.[col] || grid.obstacles[row]?.[col]) continue;
   let nearest = Infinity;
   for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
-    if (!grid.paths[row + dy]?.[col + dx]) continue;
+    if (!grid.paths[row + dy]?.[col + dx] || paved[row + dy][col + dx]) continue;
     const cx = (col + dx + .5) * cell, cy = (row + dy + .5) * cell;
     // Distance from the centreline cell's square, with broad irregular shoulders.
     const qx = Math.max(0, Math.abs((px + .5) * patch - cx) - 8);

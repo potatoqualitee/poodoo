@@ -7,6 +7,7 @@ import landmarks from '../../world/holy-rosary-landmarks.json' with { type: 'jso
 import { building, culvert, drainage, flag, grate, pairedCrosses, sign } from './landmarks';
 import { drawRelief } from './devotional';
 import { inscriptions } from './inscription';
+import { paintRoads, roadWidth } from './road';
 
 const [west, north] = grid.origin_northwest_m;
 const scale = 16 / grid.cell_metres;
@@ -72,7 +73,7 @@ const roofBounds = detail.roofs.map(([w,s,e,n]) => ({
 }));
 const lines = [...detail.roads, ...detail.walks].map(([a,b,c,d], i) => ({
   x: eastPx(a), y: southPx(b), dx: eastPx(c)-eastPx(a), dy: southPx(d)-southPx(b),
-  width: i < detail.roads.length ? 44 : 12
+  width: i < detail.roads.length ? roadWidth : 12
 }));
 
 function addStone(data: Omit<Stone, 'tone' | 'survey'>) {
@@ -174,26 +175,15 @@ export function cemeteryGround(ctx: CanvasRenderingContext2D, left: number, top:
       ctx.fillRect(x-2,y,4,1);
     }
   }
-  for (const border of [true, false]) for (const l of lines) {
+  paintRoads(ctx, left, top);
+  for (const border of [true, false]) for (const l of lines.slice(detail.roads.length)) {
     ctx.beginPath();
     ctx.moveTo(l.x,l.y);
     ctx.lineTo(l.x+l.dx,l.y+l.dy);
     ctx.lineCap = 'round';
     ctx.lineWidth = l.width - (border ? 0 : 4);
-    ctx.strokeStyle = l.width > 12
-      ? (border ? '#ab8875' : '#e3b989')
-      : (border ? '#e8cea7' : '#ffebc4');
+    ctx.strokeStyle = border ? '#e8cea7' : '#ffebc4';
     ctx.stroke();
-  }
-  // Small patches of warm gravel break up the road surface.
-  for (const l of lines.slice(0, detail.roads.length)) {
-    const length = Math.hypot(l.dx,l.dy);
-    for (let d=11; d<length; d+=29) {
-      const offset = (d*13)%31-15;
-      ctx.fillStyle = d%3 ? '#d5a77f' : '#f1ce96';
-      ctx.fillRect(Math.round(l.x+(d*l.dx-offset*l.dy)/length),
-        Math.round(l.y+(d*l.dy+offset*l.dx)/length), 3+d%6, 2);
-    }
   }
   const [start,bank,end] = landmarks.southDitch;
   culvert(ctx,eastPx(landmarks.culvert[0]),southPx(landmarks.culvert[1]));

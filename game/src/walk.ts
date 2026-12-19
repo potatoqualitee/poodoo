@@ -7,6 +7,7 @@ import { route, walkable } from './route';
 import { createHeights } from './heights';
 import { oaksLoaded, tree } from './oak-art';
 import { fence, fences, ground, trees, treeShadows, treeUndergrowth } from './scenery';
+import { onRoad, roadShadow } from './road';
 
 function visibleTrees(left: number, top: number, width: number, height: number) {
   return trees.filter(t => t.x > left - 200 && t.x < left + width + 200 &&
@@ -154,7 +155,7 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
   // Sheet rows face S, W, E, N, SW, SE, NW, NE. Advance after collision.
   const directions = { rosary: 0, heights: 0 };
   let facing = 0, distance = 0;
-  function drawVisitor(px: number, py: number, dx: number, dy: number) {
+  function drawVisitor(px: number, py: number, dx: number, dy: number, shade = '#496c43') {
     const moved = Math.hypot(dx, dy);
     if (moved) {
       distance = (distance + moved) % 20;
@@ -162,7 +163,7 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
       distance = 0;
     }
     const pose = moved ? (1 + Math.floor(distance / 5)) % 4 : 0;
-    ctx.fillStyle = '#496c43'; ctx.fillRect(px - 7, py - 2, 14, 4);
+    ctx.fillStyle = shade; ctx.fillRect(px - 7, py - 2, 14, 4);
     if (image.complete && image.naturalWidth) ctx.drawImage(image, pose * 24, facing * 32, 24, 32, px - 12, py - 32, 24, 32);
   }
   // Cache world-aligned sections so scrolling only paints newly exposed ground.
@@ -235,7 +236,8 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
         ctx.fillRect(Math.round(path[i][0]*cell-left)-1,Math.round(path[i][1]*cell-top)-1,3,3);
       }
     }
-    objects.push({ depth: y * cell, draw: () => drawVisitor(Math.round(x*cell)-left, Math.round(y*cell)-top, (x-oldX)*cell, (y-oldY)*cell) });
+    const shade = onRoad(x*cell, y*cell) ? roadShadow : undefined;
+    objects.push({ depth: y * cell, draw: () => drawVisitor(Math.round(x*cell)-left, Math.round(y*cell)-top, (x-oldX)*cell, (y-oldY)*cell, shade) });
     objects.sort((a, b) => a.depth - b.depth).forEach(object => object.draw());
     if (destination) {
       const [px,py] = destination.marker;

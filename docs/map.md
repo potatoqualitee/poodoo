@@ -66,6 +66,14 @@ original lane geometry. The main road and northeast connector are simplified
 for walking. June 2022 street views support low, raised slabs and varied stone
 brightness. No source photography is bundled.
 
+American Legion Road and the Louis Street spur use the asphalt in
+[road.ts](../game/src/road.ts). The June 2022 street views along both roads
+show weathered gray asphalt with no paint, tar-sealed cracks, darker patches
+and a broken edge into the grass. The NAIP export shows a similar light gray
+with a faint darker line along each road. The base colour matches the median
+of the sunlit road in those views. The positions of individual cracks and
+patches are illustrative. The service loops keep the earlier lane treatment.
+
 The [published scene](../world/holy-rosary-scene.json) stores anonymous drawing
 geometry for both the map and walking view. Each stone has a centre x and y,
 length and width in walking pixels from the grid's northwest corner, clockwise
