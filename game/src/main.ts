@@ -16,7 +16,7 @@ const heights = document.querySelector<HTMLButtonElement>('#heights')!;
 const walking = document.querySelector<HTMLElement>('#walking')!;
 const map = document.querySelector<HTMLElement>('#map')!;
 let walk: ReturnType<typeof createWalk> | undefined;
-let showView: ((zoom: boolean) => void) | undefined;
+let showView: ((zoom: boolean | null) => void) | undefined;
 
 function leaveCemetery() {
   if (location.hash === visit.hash) history.replaceState(null, '', location.pathname + location.search);
@@ -80,6 +80,7 @@ function enterWalk(scene: 'rosary' | 'heights', startWide = false) {
     walk = createWalk(canvas, startWide);
   }
   map.hidden = true;
+  showView?.(null);
   walking.hidden = false;
   town.setAttribute('aria-pressed', 'false');
   rosary.setAttribute('aria-pressed', 'false');
@@ -96,6 +97,7 @@ function enterWalk(scene: 'rosary' | 'heights', startWide = false) {
 back.onclick = () => {
   leaveCemetery();
   walk?.(false);
+  showView?.(null);
   atlas.hidden = true;
   cover.hidden = false;
   open.focus({ preventScroll: true });

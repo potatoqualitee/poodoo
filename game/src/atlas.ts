@@ -76,7 +76,7 @@ export function createAtlas(map: TownMap) {
   const midX = (Math.min(...xs) + Math.max(...xs)) / 2;
   const midY = (Math.min(...ys) + Math.max(...ys)) / 2;
 
-  return new Promise<(zoom: boolean) => void>((resolve, reject) => {
+  return new Promise<(zoom: boolean | null) => void>((resolve, reject) => {
     new Phaser.Game({
       parent: target, width: size, height: size, type: Phaser.CANVAS,
       banner: false, audio: { noAudio: true }, fps: { limit: 24 },
@@ -90,6 +90,8 @@ export function createAtlas(map: TownMap) {
           const camera = this.cameras.main;
           camera.setBounds(0, 0, map.width, map.height);
           resolve((zoom) => {
+            // The walk has its own canvas and animation loop.
+            if (zoom === null) return this.game.loop.sleep();
             const span = zoom ? 400 : map.width;
             const height = zoom ? size : Math.round(size * map.height / map.width);
             this.scale.resize(size, height);
@@ -98,6 +100,7 @@ export function createAtlas(map: TownMap) {
             camera.centerOn(zoom ? midX : map.width / 2, zoom ? midY : map.height / 2);
             target.setAttribute('aria-label', zoom ? 'Holy Rosary Cemetery and nearby roads' : 'North-up map of Kaplan');
             scale.textContent = zoom ? '400 m across' : (span / 1000) + ' km across';
+            this.game.loop.wake();
           });
         },
       },

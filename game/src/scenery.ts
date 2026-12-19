@@ -148,7 +148,10 @@ export const fences = [
   { x: originX - 54 * cell, y: originY + 76, bays: [0, 42, 84, 126] }
 ];
 export function clearOfFence(x: number, y: number): boolean {
-  return fences.every(f => x * cell < f.x - 9 || x * cell > f.x + f.bays.at(-1)! + 9 || Math.abs(y * cell - f.y) >= 9);
+  for (const f of fences) {
+    if (Math.abs(y * cell - f.y) < 9 && x * cell >= f.x - 9 && x * cell <= f.x + f.bays.at(-1)! + 9) return false;
+  }
+  return true;
 }
 export function fence(ctx: CanvasRenderingContext2D, f: typeof fences[number], left: number, top: number) {
   const x = Math.round(f.x - left), y = Math.round(f.y - top), width = f.bays.at(-1)!;
@@ -176,7 +179,10 @@ export function fence(ctx: CanvasRenderingContext2D, f: typeof fences[number], l
 
 // Test the visitor's foot box against the fictional trunk, not the canopy.
 export function clearOfTrees(x: number, y: number): boolean {
-  return trees.every(t => Math.abs(x * cell - t.x) >= 10 || Math.abs(y * cell - t.y) >= 8);
+  for (const t of trees) {
+    if (Math.abs(x * cell - t.x) < 10 && Math.abs(y * cell - t.y) < 8) return false;
+  }
+  return true;
 }
 
 function shape(ctx: CanvasRenderingContext2D, color: string, x: number, y: number, points: number[][]) {

@@ -249,6 +249,46 @@ test('tap a lane to walk and stop', async ({page}, testInfo) => {
   expect((await canvas.screenshot()).equals(after)).toBe(true);
 });
 
+test('the wide walk reuses scenery while moving and stops painting at rest', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/#holy-rosary');
+  const canvas = page.locator('#walk-canvas');
+  await expect(canvas).toBeVisible();
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  await page.keyboard.press('-');
+  await page.clock.runFor(64);
+  await expect(canvas).toHaveAttribute('width', '960');
+  // Count canvas work instead of timing a particular machine. Include both
+  // the offscreen surfaces and the hidden map, which should also go idle.
+  const paints = await page.evaluateHandle(() => {
+    let count = 0;
+    const ctx = CanvasRenderingContext2D.prototype;
+    for (const method of ['fillRect', 'drawImage'] as const) {
+      Reflect.set(ctx, method, new Proxy(ctx[method], {
+        apply(target, receiver, args) {
+          count++;
+          return Reflect.apply(target, receiver, args);
+        },
+      }));
+    }
+    return () => count;
+  });
+  const frame = () => canvas.evaluate(el => (el as HTMLCanvasElement).toDataURL());
+  const start = await frame();
+  await page.keyboard.down('ArrowDown');
+  await page.clock.runFor(160);
+  await page.keyboard.up('ArrowDown');
+  expect(await frame()).not.toBe(start);
+  expect(await paints.evaluate(read => read())).toBeLessThan(15000);
+  await page.clock.runFor(64);
+  const stopped = await paints.evaluate(read => read());
+  await page.clock.runFor(160);
+  expect(await paints.evaluate(read => read())).toBe(stopped);
+  await page.getByRole('button', { name: 'Town map' }).click();
+  await page.clock.runFor(160);
+  expect(await paints.evaluate(read => read())).toBeGreaterThan(stopped);
+});
+
 test('diagonal facing stays steady and the newest opposite key wins', async ({ page }) => {
   await page.clock.install();
   await openWalk(page);

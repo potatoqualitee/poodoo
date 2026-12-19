@@ -1,10 +1,15 @@
-import { cemetery } from './cemetery';
+import { cemeteryGround, cemeteryObjects } from './cemetery';
 import grid from '../../world/generated/holy-rosary-tiles.json';
 import visitor from './visitor-walk.png';
 import { route, walkable } from './route';
 import { createHeights } from './heights';
-import { tree } from './oak-art';
+import { oaksLoaded, tree } from './oak-art';
 import { fence, fences, ground, trees, treeShadows, treeUndergrowth } from './scenery';
+
+function visibleTrees(left: number, top: number, width: number, height: number) {
+  return trees.filter(t => t.x > left - 200 && t.x < left + width + 200 &&
+    t.y > top - 50 && t.y < top + height + 170);
+}
 
 // Coordinates are in grid cells; a small foot box prevents crossing blocked corners.
 export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
@@ -14,7 +19,7 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
   let x = grid.spawn[0] + .5, y = grid.spawn[1] + .5;
   const heights = createHeights();
   let active: false | 'rosary' | 'heights' = false;
-  let previous = 0, generation = 0;
+  let previous = 0, pending = 0;
   const held = new Map<string, string>();
   const cell = 16;
   const out = document.querySelector<HTMLButtonElement>('#zoom-out')!;
@@ -33,6 +38,7 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     closer.disabled = level === 0;
     const metres = spans[level] / cell * grid.cell_metres;
     scale.textContent = 'Walking view · ' + metres + ' m across';
+    wake();
   }
   out.onclick = () => zoom(1);
   closer.onclick = () => zoom(-1);
@@ -50,10 +56,17 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     const dx = (event.offsetX/canvas.clientWidth-.5)*canvas.width;
     const dy = (event.offsetY/canvas.clientHeight-.5)*canvas.height;
     path = route(x,y,x+dx/cell,y+dy/cell,canvas.width);
+    wake();
   });
-  function frame(now: number, token: number) {
-    if (!active || token !== generation) return;
-    const dt = Math.min((now - previous) / 1000, .05); previous = now;
+  function wake() {
+    if (!active || pending) return;
+    previous = performance.now();
+    pending = requestAnimationFrame(frame);
+  }
+  function frame(now: number) {
+    pending = 0;
+    if (!active) return;
+    const dt = Math.max(0, Math.min((now - previous) / 1000, .05)); previous = now;
     let dx = 0, dy = 0;
     for (const direction of held.values()) {
       if (direction === 'right') dx = 1;
@@ -68,8 +81,12 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     const length = Math.hypot(dx, dy) || 1;
     dx *= 3 * dt / length; dy *= 3 * dt / length;
     if (active === 'heights') heights(ctx, dx * cell, dy * cell, drawVisitor);
-    else rosary(dx, dy, 3*dt);
-    requestAnimationFrame(time => frame(time, token));
+    else {
+      const moved = rosary(dx, dy, 3*dt);
+      // Paint the resting pose once after the last step, including tap routes.
+      if (!held.size && !path.length && !moved && image.complete && oaksLoaded()) return;
+    }
+    pending = requestAnimationFrame(frame);
   }
   // Sheet rows face S, W, E, N, SW, SE, NW, NE. Advance after collision.
   const directions = { rosary: 0, heights: 0 };
@@ -84,6 +101,38 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     const pose = moved ? (1 + Math.floor(distance / 5)) % 4 : 0;
     ctx.fillStyle = '#496c43'; ctx.fillRect(px - 7, py - 2, 14, 4);
     if (image.complete && image.naturalWidth) ctx.drawImage(image, pose * 24, facing * 32, 24, 32, px - 12, py - 32, 24, 32);
+  }
+  // Cache world-aligned sections so scrolling only paints newly exposed ground.
+  // The gutter lets grass and lane edges extend past the last cell in a section.
+  const size = 320, gutter = 4;
+  const sections = new Map<string, HTMLCanvasElement>();
+  function groundSection(left: number, top: number) {
+    const tile = document.createElement('canvas');
+    tile.width = tile.height = size + 2*gutter;
+    const surface = tile.getContext('2d')!;
+    ground(surface, left, top, tile.width, tile.height);
+    const nearby = visibleTrees(left, top, tile.width, tile.height);
+    if (nearby.length) {
+      treeUndergrowth(surface, nearby, left, top);
+      treeShadows(surface, nearby, left, top);
+    }
+    surface.fillStyle = '#d57840';
+    surface.fillRect((grid.spawn[0]+.5)*cell-left-3, (grid.spawn[1]+.5)*cell-top-3, 6, 6);
+    cemeteryGround(surface, left, top);
+    return tile;
+  }
+  function drawGround(left: number, top: number) {
+    for (let y = Math.floor(top/size)*size; y < top+canvas.height; y += size) {
+      for (let x = Math.floor(left/size)*size; x < left+canvas.width; x += size) {
+        const key = x + ',' + y;
+        const tile = sections.get(key) ?? groundSection(x-gutter, y-gutter);
+        // The widest view spans at most 4 × 4 sections. Keep one spare row.
+        sections.delete(key);
+        sections.set(key, tile);
+        if (sections.size > 20) sections.delete(sections.keys().next().value!);
+        ctx.drawImage(tile, gutter, gutter, size, size, x-left, y-top, size, size);
+      }
+    }
   }
   function rosary(dx: number, dy: number, budget: number) {
     const oldX = x, oldY = y;
@@ -107,16 +156,13 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
       const angle = Math.atan2(y - oldY, x - oldX);
       facing = [2, 5, 0, 4, 1, 6, 3, 7][(Math.round(angle / (Math.PI / 4)) + 8) % 8];
     }
-    const left = x * cell - canvas.width / 2, top = y * cell - canvas.height / 2;
-    ground(ctx, left, top, canvas.width, canvas.height);
-    const visibleTrees = trees.filter(t => t.x > left - 200 && t.x < left + canvas.width + 200 && t.y > top - 50 && t.y < top + canvas.height + 170);
-    treeUndergrowth(ctx, visibleTrees, left, top);
-    treeShadows(ctx, visibleTrees, left, top);
-    ctx.fillStyle = '#d57840';
-    ctx.fillRect(Math.round((grid.spawn[0] + .5) * cell - left - 3), Math.round((grid.spawn[1] + .5) * cell - top - 3), 6, 6);
+    const left = Math.round(x * cell) - canvas.width / 2, top = Math.round(y * cell) - canvas.height / 2;
     ctx.imageSmoothingEnabled = false;
-    const objects = visibleTrees.map(t => ({ depth: t.y, draw: () => tree(ctx, Math.round(t.x - left), Math.round(t.y - top), Math.round(t.x / cell + t.y / cell)) }));
-    cemetery(ctx, left, top, objects);
+    drawGround(left, top);
+    const objects = visibleTrees(left, top, canvas.width, canvas.height).map(t => ({
+      depth: t.y, draw: () => tree(ctx, t.x - left, t.y - top, Math.round((t.x + t.y) / cell)),
+    }));
+    cemeteryObjects(ctx, left, top, objects);
     for (const f of fences) objects.push({ depth: f.y, draw: () => fence(ctx, f, left, top) });
     if (path.length) {
       ctx.fillStyle = '#fff1aa';
@@ -126,6 +172,7 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     }
     objects.push({ depth: y * cell, draw: () => drawVisitor(canvas.width / 2, canvas.height / 2, (x-oldX)*cell, (y-oldY)*cell) });
     objects.sort((a, b) => a.depth - b.depth).forEach(object => object.draw());
+    return x !== oldX || y !== oldY;
   }
   const keys: Record<string, string> = {
     ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
@@ -141,7 +188,10 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     const direction = keys[e.code];
     if (!active || !direction || e.metaKey || e.ctrlKey || e.altKey) return;
     e.preventDefault();
-    if (!e.repeat) held.set(e.code, direction);
+    if (!e.repeat) {
+      held.set(e.code, direction);
+      wake();
+    }
   });
   document.addEventListener('keyup', e => held.delete(e.code));
   window.addEventListener('blur', () => { held.clear(); path = []; });
@@ -151,6 +201,7 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
       e.preventDefault();
       button.setPointerCapture(e.pointerId);
       held.set('touch' + e.pointerId, button.dataset.direction!);
+      wake();
     });
     const release = (e: PointerEvent) => held.delete('touch' + e.pointerId);
     button.addEventListener('pointerup', release);
@@ -165,7 +216,8 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     active = scene;
     facing = scene ? directions[scene] : 0;
     distance = 0;
-    const token = ++generation;
+    cancelAnimationFrame(pending);
+    pending = 0;
     if (!scene) return;
     const home = scene === 'heights';
     out.hidden = closer.hidden = home;
@@ -174,7 +226,6 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     canvas.setAttribute('aria-label', home
       ? 'Coastal Heights yard with a red brick house and a maroon Buick in the carport'
       : 'Walking view of Holy Rosary Cemetery');
-    previous = performance.now();
-    requestAnimationFrame(time => frame(time, token));
+    wake();
   };
 }

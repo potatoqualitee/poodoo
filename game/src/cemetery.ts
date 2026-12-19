@@ -49,7 +49,12 @@ export const stones: Stone[] = [];
 // Match only the original walking coordinates. A positive rise is on the east.
 const surfaces = new Map(relief.map(([x, y, cm, end = 0]) =>
   [y*grid.width*16+x, { height: cm/100, endRise: end/100 }]));
-const rows = new Map<number, Stone[]>();
+// A tap can probe hundreds of thousands of two-pixel steps. Index each
+// footprint in the grid cells it can touch, then test its exact stepped edge.
+const footprints: Stone[][] = new Array(grid.width * grid.height);
+const roofBounds = detail.roofs.map(([w,s,e,n]) => ({
+  left: eastPx(w)-4, right: eastPx(e)+4, top: southPx(n)-4, bottom: southPx(s)+4,
+}));
 const lines = [...detail.roads, ...detail.walks].map(([a,b,c,d], i) => ({
   x: eastPx(a), y: southPx(b), dx: eastPx(c)-eastPx(a), dy: southPx(d)-southPx(b),
   width: i < detail.roads.length ? 44 : 12
@@ -58,10 +63,13 @@ const lines = [...detail.roads, ...detail.walks].map(([a,b,c,d], i) => ({
 function addStone(data: Omit<Stone, 'tone' | 'survey'>) {
   const survey = data.form ? undefined : surfaces.get(data.y*grid.width*16+data.x);
   const stone = { ...data, survey, tone: Math.max(0, Math.min(5, Math.round((data.gray-140)/22))) };
-  const row = Math.floor(stone.y/16);
   stones.push(stone);
-  if (!rows.has(row)) rows.set(row, []);
-  rows.get(row)!.push(stone);
+  const row = Math.floor(stone.y/16), half = stone.length/2+2;
+  for (let j = row-1; j <= row+1; j++) {
+    for (let i = Math.floor((stone.x-half)/16); i <= Math.floor((stone.x+half)/16); i++) {
+      (footprints[j*grid.width+i] ??= []).push(stone);
+    }
+  }
 }
 
 if (estimates) {
@@ -100,11 +108,14 @@ function tilt(stone: Stone, dx: number) {
 export function clearOfMemorials(col: number, row: number) {
   const x = col*16, y = row*16;
   if (roadsideCross && Math.abs(x-roadsideCross.x)<11 && Math.abs(y-roadsideCross.y)<9) return false;
-  for (let j = Math.floor(row)-1; j <= Math.floor(row)+1; j++) {
-    if (rows.get(j)?.some(p => Math.abs(p.x-x)<p.length/2+2 &&
-        Math.abs(p.y+tilt(p,x-p.x)-y)<p.width/2+1)) return false;
+  const nearby = footprints[Math.floor(row)*grid.width+Math.floor(col)];
+  if (nearby) for (const p of nearby) {
+    if (Math.abs(p.x-x)<p.length/2+2 && Math.abs(p.y+tilt(p,x-p.x)-y)<p.width/2+1) return false;
   }
-  return !detail.roofs.some(([w,s,e,n]) => x>eastPx(w)-4 && x<eastPx(e)+4 && y>southPx(n)-4 && y<southPx(s)+4);
+  for (const roof of roofBounds) {
+    if (x > roof.left && x < roof.right && y > roof.top && y < roof.bottom) return false;
+  }
+  return true;
 }
 
 // Derive the roof extents from the same blocked cells used by movement.
@@ -127,15 +138,14 @@ grid.obstacles.forEach((line, r) => line.forEach((blocked,c) => {
   mappedRoofs.push([west+min*m,north-(bottom+1)*m,west+(max+1)*m,north-r*m]);
 }));
 
-type Layer = { depth: number; draw: () => void };
-export function cemetery(ctx: CanvasRenderingContext2D, left: number, top: number, objects: Layer[]) {
+export function cemeteryGround(ctx: CanvasRenderingContext2D, left: number, top: number) {
   ctx.save();
   ctx.translate(-Math.round(left), -Math.round(top));
   // Flush foundations can be crossed between the upright markers.
   for (const [x1,y1,x2,y2] of edits?.strips ?? []) {
     const start = southPx(y1), end = southPx(y2);
-    if (start > top+ctx.canvas.height || end < top) continue;
-    for (let y = start; y < end; y++) {
+    if (eastPx(Math.min(x1,x2))-2 > left+ctx.canvas.width || eastPx(Math.max(x1,x2))+4 < left) continue;
+    for (let y = Math.max(start, top-1); y < Math.min(end, top+ctx.canvas.height); y++) {
       const x = eastPx(x1+(x2-x1)*(y-start)/(end-start));
       ctx.fillStyle = '#52733e';
       ctx.fillRect(x-2,y+1,6,1);
@@ -167,18 +177,47 @@ export function cemetery(ctx: CanvasRenderingContext2D, left: number, top: numbe
     }
   }
   ctx.restore();
+}
+
+// Keep the individual depth anchors, but paint each detailed stone only once.
+// Allocate small sheets as stones come into view. The padding includes raised
+// markers and the shadow below the footprint, matching the culling bounds.
+const spriteWidth = 40, spriteHeight = 56, anchorX = 20, anchorY = 35, columns = 16;
+const sprites = new Map<Stone, { sheet: HTMLCanvasElement; x: number; y: number }>();
+let sheet: HTMLCanvasElement;
+function stoneSprite(stone: Stone) {
+  const cached = sprites.get(stone);
+  if (cached) return cached;
+  const slot = sprites.size % (columns * columns);
+  if (!slot) {
+    sheet = document.createElement('canvas');
+    sheet.width = columns * spriteWidth;
+    sheet.height = columns * spriteHeight;
+  }
+  const x = slot % columns * spriteWidth, y = Math.floor(slot / columns) * spriteHeight;
+  monument(sheet.getContext('2d')!, x + anchorX, y + anchorY, stone);
+  const sprite = { sheet, x, y };
+  sprites.set(stone, sprite);
+  return sprite;
+}
+
+type Layer = { depth: number; draw: () => void };
+export function cemeteryObjects(ctx: CanvasRenderingContext2D, left: number, top: number, objects: Layer[]) {
   if (roadsideCross) {
     const x = Math.round(roadsideCross.x-left), y = Math.round(roadsideCross.y-top);
     objects.push({ depth: roadsideCross.y+7, draw: () => stoneCross(ctx,x,y) });
   }
   for (const p of stones) {
-    const x = Math.round(p.x-left), y = Math.round(p.y-top);
-    if (x < -20 || x > ctx.canvas.width+20 || y < -12 || y > ctx.canvas.height+35) continue;
-    objects.push({depth:p.y+p.width/2, draw: () => monument(ctx,x,y,p)});
+    const x = p.x-left-anchorX, y = p.y-top-anchorY;
+    if (x+spriteWidth <= 0 || x >= ctx.canvas.width || y+spriteHeight <= 0 || y >= ctx.canvas.height) continue;
+    const sprite = stoneSprite(p);
+    objects.push({depth:p.y+p.width/2, draw: () => ctx.drawImage(sprite.sheet,
+      sprite.x, sprite.y, spriteWidth, spriteHeight, x, y, spriteWidth, spriteHeight)});
   }
   for (const [w,s,e,n] of [...detail.roofs, ...mappedRoofs]) {
     const x = Math.round(eastPx(w)-left), y = Math.round(southPx(s)-top);
     const width = eastPx(e)-eastPx(w), height = southPx(s)-southPx(n);
+    if (x+width <= 0 || x >= ctx.canvas.width || y <= 0 || y-height-25 >= ctx.canvas.height) continue;
     objects.push({depth:southPx(s), draw: () => {
       ctx.fillStyle = '#533c45'; ctx.fillRect(x,y-height-25,width,height+25);
       ctx.fillStyle = '#ac7560'; ctx.fillRect(x+2,y-24,width-4,22);

@@ -94,7 +94,8 @@ try {
       s.treeUndergrowth(ctx, s.trees, 0, 0);
       s.treeShadows(ctx, s.trees, 0, 0);
       const layers = [];
-      m.cemetery(ctx, 0, 0, layers);
+      m.cemeteryGround(ctx, 0, 0);
+      m.cemeteryObjects(ctx, 0, 0, layers);
       for (const f of s.fences) layers.push({ depth: f.y, draw: () => s.fence(ctx, f, 0, 0) });
       for (const t of s.trees) {
         layers.push({ depth: t.y, draw: () => tree(ctx, t.x, t.y, Math.round((t.x+t.y)/16)) });
