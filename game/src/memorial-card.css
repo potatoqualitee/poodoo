@@ -169,6 +169,9 @@ body:has(#arrival[open]) { overflow: hidden; }
 #arrival button:focus-visible { outline: 3px solid #966526; outline-offset: 2px; }
 @media (max-height: 480px) {
   #arrival .reader-actions { position: static; }
+  /* Keep the carving and both actions in view even with wide system fonts. */
+  #arrival .headstone + .reader-actions { gap: 4px 8px; padding-block: 6px; }
+  #arrival .headstone + .reader-actions > button { padding-inline: 8px; }
 }
 
 #memorial-card > small:first-child,
