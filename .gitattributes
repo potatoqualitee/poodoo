@@ -4,3 +4,4 @@
 *.png binary
 kaplan-2km.json -text
 world/kaplan-west.json text eol=lf
+world/reference-data/*.zip filter=lfs diff=lfs merge=lfs -text
