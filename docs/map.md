@@ -47,3 +47,93 @@ Run `npm run tiles` to compile the source map and [H1 overlay](../world/holy-ros
 Read each layer as `[row][column]`. A value of 1 marks cemetery ground in `terrain`, a mapped lane centreline in `paths` or a mapped building footprint in `obstacles`. The spawn and junction coordinates use `[column, row]`. The compiler fills gaps at diagonal steps so the visitor can reach each junction using four directions.
 
 The spawn is provisional. The walking view uses the terrain and obstacle layers for collision. The grid describes mapped geometry. Physical clearance, access and grave locations remain unverified.
+
+### Holy Rosary detail and visual alignment
+
+[The detail overlay](../world/holy-rosary-detail.json) uses local metres north up.
+Blocks, sparse areas and roofs use west, south, east, north bounds. Walks and
+connecting road segments use endpoint pairs. The walking grid still supplies the
+boundary, service lanes, mapped obstacles and provisional start.
+
+For an offline comparison, save the [USGS NAIP export](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-92.286015,30.00977331,-92.28207648,30.01211877&bboxSR=4326&imageSR=4326&size=1140,780&format=jpg&adjustAspectRatio=false&f=image)
+as `review/site.jpg`. Run `node scripts/cemetery-alignment.mjs` after building the
+map and open `review/holy-rosary.html`. The 1140 × 780 export spans x = 0–380,
+y = 730–990. Divide image pixels by three, then subtract the vertical result from
+990. This is display sampling. Acquisition date and absolute accuracy are unknown.
+Check the west loop bends, central intersections and eastern return independently.
+The western middle junction and eastern return show small local offsets. Keep the
+original lane geometry. The main road and northeast connector are simplified
+for walking. June 2022 street views support low, raised slabs and varied stone
+brightness. No source photography is bundled.
+
+The [published scene](../world/holy-rosary-scene.json) stores anonymous drawing
+geometry for both the map and walking view. Each stone has a centre x and y,
+length and width in walking pixels from the grid's northwest corner, clockwise
+angle from east, median grayscale and optional visual details. Heights use
+metres. Cross and foundation coordinates use local east and north in metres.
+Grass, highlights and shadows can bias the estimated shade. The shade trees,
+fences and building finishes are illustrative. The scene cannot establish a
+plot identity, grave count, material or inscription.
+
+### Individual surface review (local only)
+
+Use the same USGS export extent with size=3040,2080 as `review/site8.jpg`.
+The finer sampling grid does not establish native resolution. With NumPy and
+opencv-python-headless installed, run `python scripts/detect-slabs.py`, then
+`node scripts/review-slabs.mjs`. Open `review/slabs.html` beside the game.
+Restart `npm run dev` after regenerating. When `review/slabs.json` exists the
+development server uses its estimates. Production, preview and fresh checkouts
+use the published scene. Keep raw estimates and imagery in ignored review storage.
+
+Each record gives centre east and north in metres, length and width in metres,
+clockwise degrees from east, median grayscale and a contrast score. This score
+is a heuristic, not a probability. The detector searches the twelve outlined
+areas and fits rectangular templates to local edges. It favours east–west slabs.
+Long north–south paths cause false detections, so those candidates remain amber.
+Automatic candidates need a score of at least 32 to reach the walking layout.
+Separately reviewed additions also undergo the same clearance checks.
+Adjacent slabs can merge or split, and dark or obscured
+surfaces may be missed. Neither measurements nor counts establish burials.
+
+### Street observations and walking clearance
+
+The local pass starts with the aerial centres. Compare each visible row,
+its gaps and its neighbours in the June 2022 Google Street View frames.
+Record a pick in `review/survey/picks.json` with a local view ID, the first
+six fields of the aerial record as `rect`, the face midpoint `u` and visible
+face height `rise` in pixels. An optional `marker` (tablet, slant, arch, double
+or cross) has a separate pixel rise `cap`. The observed end, dark stone and
+flower colour can be recorded separately. Keep the survey and local catalogue
+private. Run `python scripts/street-forms.py --test` for synthetic checks.
+
+With the survey and `references/kaplan/catalog/views.json` installed, run
+`python scripts/street-forms.py`. It projects each rotated face into a level
+640 × 480 view, fitting a bounded correction from other picks in the frame.
+It sets aside offsets above 0.78 m after fitting or 2.1 m before fitting.
+Those are lateral consistency checks. They cannot establish an absolute
+position or distinguish all the rows in a line of sight. Estimated height
+uses visible pixels times forward distance divided by focal length. A spread
+over 0.24 m between estimates holds the match for review. Where only flowers
+are visible, intersect rays to the same bouquet from different stations and
+leave base height unknown. For upright markers along a concrete strip, record
+the small plinth with `standing` enabled. Only the marker base blocks movement.
+Imagery dates, shadows and occlusion limit accuracy.
+
+The script writes `review/street-forms.json` keyed by exact local east and
+north, `review/street-edits.json` for footprint corrections and the landmark,
+and `review/survey/unresolved.json` for rejected observations. Restart the
+development server after changes. Unknown heights use a two-pixel rise.
+Run `node scripts/check-cemetery-walk.mjs --review` to refresh the scene PNG,
+the comparison in `review/street-forms.html` and the candidate geometry in
+`review/holy-rosary-scene.json`. The comparison includes matches excluded from
+play by the clearance checks. The candidate contains only playable geometry.
+After reviewing and approving a release, copy the candidate into `world/`
+under the same filename. A routine build never reads the local survey.
+
+Tap a spot in the walking view to route within the visible area. A blocked tap
+can resolve to a nearby reachable spot. Directional input cancels the route.
+Run `node scripts/check-cemetery-walk.mjs` to flood
+from spawn using the same two-pixel steps. Check for an open point within each
+slab's bounds expanded by six pixels per side, blocked centres and reachable
+lane cells and junctions. This checks game traversal only. A long route may
+require several taps.

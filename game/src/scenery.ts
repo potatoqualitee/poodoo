@@ -10,7 +10,7 @@ for (let row = 4; row < grid.height - 4; row += 7) {
     const x = col + hash(col, row) % 3 - 1, y = row + hash(row, col) % 3 - 1;
     const clear = [-1, 0, 1].every(dy => [-1, 0, 1].every(dx =>
       grid.terrain[y + dy][x + dx] && !grid.paths[y + dy][x + dx] && !grid.obstacles[y + dy][x + dx]));
-    if (clear && hash(x, y) % 3 === 0) trees.push({ x: (x + .5) * cell, y: (y + .5) * cell });
+    if (clear && ((x > 155 && hash(x,y) % 5 < 3) || (x === grid.spawn[0] + 7 && y === grid.spawn[1] - 3))) trees.push({ x: (x + .5) * cell, y: (y + .5) * cell });
   }
 }
 
@@ -144,7 +144,7 @@ export function treeUndergrowth(ctx: CanvasRenderingContext2D, visible: typeof t
 // Fictional short runs frame the entry and junction, away from mapped lanes.
 const originX = (grid.spawn[0] + .5) * cell, originY = (grid.spawn[1] + .5) * cell;
 export const fences = [
-  { x: originX - 40, y: originY + 68, bays: [0, 40, 84, 126] },
+  { x: originX - 188, y: originY + 68, bays: [0, 40, 84, 126] },
   { x: originX - 54 * cell, y: originY + 76, bays: [0, 42, 84, 126] }
 ];
 export function clearOfFence(x: number, y: number): boolean {

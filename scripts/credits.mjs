@@ -27,6 +27,11 @@ Maps contributors and Google Open Buildings (CC BY 4.0). The extract
 does not identify the individual contributor for each geometry.
 https://creativecommons.org/licenses/by/4.0/
 
+The Holy Rosary walk is an artistic reconstruction. Visual references include
+USGS NAIP aerial imagery and Google Street View (June 2022). Positions, heights
+and decorations are approximate. The walk does not identify burials or verify
+real-world access.
+
 The map license applies to the geographic database. Software and font
 license notices follow.
 `;

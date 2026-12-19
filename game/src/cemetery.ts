@@ -1,0 +1,320 @@
+import scene from '../../world/holy-rosary-scene.json' with { type: 'json' };
+import detail from '../../world/holy-rosary-detail.json' with { type: 'json' };
+import grid from '../../world/generated/holy-rosary-tiles.json' with { type: 'json' };
+import { trees, fences } from './scenery';
+
+const [west, north] = grid.origin_northwest_m;
+const scale = 16 / grid.cell_metres;
+const eastPx = (x: number) => Math.round((x - west) * scale);
+const southPx = (y: number) => Math.round((north - y) * scale);
+const bouquets = {
+  red: '#ed5540', orange: '#ff9046', pink: '#ff91af', yellow: '#ffc641', purple: '#af78ca', white: '#fff9e6'
+};
+type StreetForm = {
+  height?: number;
+  marker?: 'cross' | 'arch' | 'tablet' | 'double' | 'slant';
+  markerHeight?: number;
+  standing?: boolean;
+  dark?: boolean;
+  flowers?: keyof typeof bouquets;
+  flowerOffset?: number;
+  end?: 'E' | 'W';
+};
+type StreetEdits = { extra: number[][]; omit: string[]; cross: [number, number]; strips?: number[][] };
+declare const __STREET_EDITS__: StreetEdits | null;
+// The release is a snapshot of the walkable scene. Local drafts can be
+// inspected before replacing it, without including their source measurements.
+declare const __LOCAL_SLABS__: number[][] | null;
+export const estimates = typeof __LOCAL_SLABS__ === 'undefined' ? null : __LOCAL_SLABS__;
+const draft = typeof __STREET_EDITS__ === 'undefined' ? null : __STREET_EDITS__;
+const edits = estimates ? draft : scene;
+export const roadsideCross = edits?.cross && {
+  x: eastPx(edits.cross[0]), y: southPx(edits.cross[1]),
+};
+declare const __STREET_FORMS__: Record<string, StreetForm> | null;
+const streetForms = typeof __STREET_FORMS__ === 'undefined' ? null : __STREET_FORMS__;
+type Stone = {
+  form?: StreetForm;
+  x: number;
+  y: number;
+  tone: number;
+  length: number;
+  width: number;
+  angle: number;
+  gray: number;
+};
+export const stones: Stone[] = [];
+const rows = new Map<number, Stone[]>();
+const lines = [...detail.roads, ...detail.walks].map(([a,b,c,d], i) => ({
+  x: eastPx(a), y: southPx(b), dx: eastPx(c)-eastPx(a), dy: southPx(d)-southPx(b),
+  width: i < detail.roads.length ? 44 : 12
+}));
+
+function addStone(data: Omit<Stone, 'tone'>) {
+  const stone = { ...data, tone: Math.max(0, Math.min(5, Math.round((data.gray-140)/22))) };
+  const row = Math.floor(stone.y/16);
+  stones.push(stone);
+  if (!rows.has(row)) rows.set(row, []);
+  rows.get(row)!.push(stone);
+}
+
+if (estimates) {
+  const omitted = new Set(draft?.omit);
+  const automatic = estimates.filter(row => row[6] >= 32 && Math.abs(row[4]) <= 10);
+  for (const [east,northing,length,width,angle,gray] of [...automatic, ...(draft?.extra ?? [])]) {
+    const key = [east, northing].join(',');
+    if (omitted.has(key)) continue;
+    const x = eastPx(east), y = southPx(northing);
+    const col = Math.floor(x/16), row = Math.floor(y/16);
+    if (!grid.terrain[row]?.[col] || grid.obstacles[row][col] || grid.paths[row][col]) continue;
+    if ([-1,0,1].some(j => [-1,0,1].some(i => grid.paths[row+j]?.[col+i] &&
+        Math.abs((col+i+.5)*16-x)<length*scale/2+8 && Math.abs((row+j+.5)*16-y)<width*scale/2+8))) continue;
+    if (lines.some(l => {
+      const t = Math.max(0, Math.min(1, ((x-l.x)*l.dx+(y-l.y)*l.dy)/(l.dx*l.dx+l.dy*l.dy)));
+      return Math.abs(x-l.x-t*l.dx)<l.width/2+length*scale/2 &&
+        Math.abs(y-l.y-t*l.dy)<l.width/2+width*scale/2;
+    })) continue;
+    if (trees.some(t => Math.abs(x-t.x)<49 && Math.abs(y-t.y)<40) ||
+        fences.some(f => Math.abs(y-f.y)<16 && x>f.x-20 && x<f.x+f.bays.at(-1)!+20)) continue;
+    addStone({ x, y, form: streetForms?.[key], length: Math.round(length*scale),
+      width: Math.round(width*scale), angle, gray });
+  }
+} else {
+  type RecordRow = [number, number, number, number, number, number, StreetForm?];
+  for (const [x,y,length,width,angle,gray,form] of scene.stones as RecordRow[]) {
+    addStone({ x, y, length, width, angle, gray, form });
+  }
+}
+
+// Use the same stepped edge for foot collisions and the stone's ground contact.
+function tilt(stone: Stone, dx: number) {
+  return Math.round(dx*Math.tan(stone.angle*Math.PI/180));
+}
+
+export function clearOfMemorials(col: number, row: number) {
+  const x = col*16, y = row*16;
+  if (roadsideCross && Math.abs(x-roadsideCross.x)<11 && Math.abs(y-roadsideCross.y)<9) return false;
+  for (let j = Math.floor(row)-1; j <= Math.floor(row)+1; j++) {
+    if (rows.get(j)?.some(p => Math.abs(p.x-x)<p.length/2+2 &&
+        Math.abs(p.y+tilt(p,x-p.x)-y)<p.width/2+1)) return false;
+  }
+  return !detail.roofs.some(([w,s,e,n]) => x>eastPx(w)-4 && x<eastPx(e)+4 && y>southPx(n)-4 && y<southPx(s)+4);
+}
+
+// Derive the roof extents from the same blocked cells used by movement.
+const mappedRoofs: number[][] = [];
+const visited = new Set<number>();
+grid.obstacles.forEach((line, r) => line.forEach((blocked,c) => {
+  const start = r*grid.width+c;
+  if (!blocked || visited.has(start)) return;
+  const cells = new Set([start]);
+  let min = c, max = c, bottom = r;
+  for (const index of cells) {
+    visited.add(index);
+    const x = index%grid.width, y = Math.floor(index/grid.width);
+    min = Math.min(min,x); max = Math.max(max,x); bottom = Math.max(bottom,y);
+    for (const [i,j] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]]) {
+      if (grid.obstacles[j]?.[i]) cells.add(j*grid.width+i);
+    }
+  }
+  const m = grid.cell_metres;
+  mappedRoofs.push([west+min*m,north-(bottom+1)*m,west+(max+1)*m,north-r*m]);
+}));
+
+type Layer = { depth: number; draw: () => void };
+export function cemetery(ctx: CanvasRenderingContext2D, left: number, top: number, objects: Layer[]) {
+  ctx.save();
+  ctx.translate(-Math.round(left), -Math.round(top));
+  // Flush foundations can be crossed between the upright markers.
+  for (const [x1,y1,x2,y2] of edits?.strips ?? []) {
+    const start = southPx(y1), end = southPx(y2);
+    if (start > top+ctx.canvas.height || end < top) continue;
+    for (let y = start; y < end; y++) {
+      const x = eastPx(x1+(x2-x1)*(y-start)/(end-start));
+      ctx.fillStyle = '#52733e';
+      ctx.fillRect(x-2,y+1,6,1);
+      ctx.fillStyle = '#b2ae9d';
+      ctx.fillRect(x-2,y,5,1);
+      ctx.fillStyle = '#d7d4be';
+      ctx.fillRect(x-2,y,4,1);
+    }
+  }
+  for (const border of [true, false]) for (const l of lines) {
+    ctx.beginPath();
+    ctx.moveTo(l.x,l.y);
+    ctx.lineTo(l.x+l.dx,l.y+l.dy);
+    ctx.lineCap = 'round';
+    ctx.lineWidth = l.width - (border ? 0 : 4);
+    ctx.strokeStyle = l.width > 12
+      ? (border ? '#ab8875' : '#e3b989')
+      : (border ? '#e8cea7' : '#ffebc4');
+    ctx.stroke();
+  }
+  // Small patches of warm gravel break up the road surface.
+  for (const l of lines.slice(0, detail.roads.length)) {
+    const length = Math.hypot(l.dx,l.dy);
+    for (let d=11; d<length; d+=29) {
+      const offset = (d*13)%31-15;
+      ctx.fillStyle = d%3 ? '#d5a77f' : '#f1ce96';
+      ctx.fillRect(Math.round(l.x+(d*l.dx-offset*l.dy)/length),
+        Math.round(l.y+(d*l.dy+offset*l.dx)/length), 3+d%6, 2);
+    }
+  }
+  ctx.restore();
+  if (roadsideCross) {
+    const x = Math.round(roadsideCross.x-left), y = Math.round(roadsideCross.y-top);
+    objects.push({ depth: roadsideCross.y+7, draw: () => stoneCross(ctx,x,y) });
+  }
+  for (const p of stones) {
+    const x = Math.round(p.x-left), y = Math.round(p.y-top);
+    if (x < -20 || x > ctx.canvas.width+20 || y < -12 || y > ctx.canvas.height+35) continue;
+    objects.push({depth:p.y+p.width/2, draw: () => monument(ctx,x,y,p)});
+  }
+  for (const [w,s,e,n] of [...detail.roofs, ...mappedRoofs]) {
+    const x = Math.round(eastPx(w)-left), y = Math.round(southPx(s)-top);
+    const width = eastPx(e)-eastPx(w), height = southPx(s)-southPx(n);
+    objects.push({depth:southPx(s), draw: () => {
+      ctx.fillStyle = '#533c45'; ctx.fillRect(x,y-height-25,width,height+25);
+      ctx.fillStyle = '#ac7560'; ctx.fillRect(x+2,y-24,width-4,22);
+      ctx.fillStyle = '#ead9bc'; ctx.fillRect(x+2,y-height-23,width-4,height-4);
+      ctx.fillStyle = '#beaa99'; ctx.fillRect(x+width/2,y-height-23,width/2-2,height-4);
+      ctx.fillStyle = '#fff0cc'; ctx.fillRect(x+2,y-height-23,width-4,4);
+      ctx.fillRect(x+2,y-31,width-4,4);
+      ctx.fillRect(x+width/2-3,y-height-23,5,height-4);
+      ctx.fillStyle = '#88645f'; ctx.fillRect(x,y-26,width,4);
+      for (let i=4; i<width-12; i+=20) {
+        ctx.fillStyle = '#69494a'; ctx.fillRect(x+i,y-21,15,19);
+        ctx.fillStyle = '#efcda3'; ctx.fillRect(x+i,y-22,3,21);
+      }
+    }});
+  }
+}
+
+// The freestanding white cross sits on two square steps beside the western bend.
+function stoneCross(ctx: CanvasRenderingContext2D, x: number, y: number) {
+  const box = (color: string, a: number, b: number, w: number, h: number) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x+a, y+b, w, h);
+  };
+  box('#496d38',-6,-4,20,14);
+  box('#354e3e',-8,3,20,5);
+  box('#51475b',-9,-9,18,16);
+  box('#94939e',-8,2,16,4);
+  box('#e8e4d7',-8,-8,16,11);
+  box('#fffae8',-8,-8,16,2);
+  box('#757484',-7,-11,14,12);
+  box('#b7b6be',-6,-2,12,2);
+  box('#f5f2e9',-6,-10,12,8);
+  box('#555061',-2,-33,5,28);
+  box('#555061',-7,-28,15,5);
+  box('#b1b2bc',-1,-32,3,26);
+  box('#b1b2bc',-6,-27,13,3);
+  box('#fffbea',-1,-32,2,25);
+  box('#fffbea',-6,-27,12,2);
+}
+
+// Sunlit bevel, horizontal stone, front face, recessed side and outline.
+const stoneColors = [
+  ['#acaead','#797b7c','#555861','#454751','#353542'],
+  ['#d3d4d0','#a6a7a5','#80818a','#696975','#474553'],
+  ['#e1e1dc','#b9bab5','#93949a','#747581','#50505b'],
+  ['#f3f1e7','#cbccc8','#a1a2a4','#7d8089','#52525c'],
+  ['#fffdf3','#e5e4db','#c0beba','#969598','#62616a'],
+  ['#fffef9','#f8f8f1','#dbdcd8','#adb0b3','#73737a']
+];
+
+function monument(ctx: CanvasRenderingContext2D, x: number, y: number, stone: Stone) {
+  const {tone, length, width, gray} = stone;
+  const [light,face,front,side,ink] = stoneColors[tone];
+  const top = `rgb(${gray},${gray},${gray-3})`;
+  const h = stone.form?.height !== undefined ? Math.max(1, Math.round(stone.form.height*scale))
+    : 2;
+  const left = -Math.floor(length/2), back = -Math.floor(width/2);
+  const offset = (i: number) => tilt(stone,i);
+  const box = (color: string, a: number, b: number, w: number, d: number) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x+a,y+b,w,d);
+  };
+  // A continuous stone top, with a single lip above the shaded vertical face.
+  box('#42603f',left+2,back+3,length,width);
+  for (let i=left; i<left+length; i++) {
+    const v = back+offset(i);
+    box(ink,i,v,1,width+1);
+    box(i < left+length-2 ? front : side,i,v,1,width);
+    if (h>3) box(side,i,v+width-1,1,1);
+    box(top,i,v-h,1,width);
+    box(light,i,v-h,1,1);
+    if (i===left+length-1) box(front,i,v-h,1,width);
+  }
+  const form = stone.form;
+  if (!form) return;
+  // The photographed end can vary across the same row. Keep raised details
+  // inside the footprint and sort the whole monument by its ground contact.
+  const east = form.end === 'E';
+  const a = form.standing ? 0 : east ? left+length-4 : left+3;
+  const foot = offset(a)-h;
+  if (h >= 5) {
+    for (let i=left; i<left+length; i++) {
+      const edge = back+width+offset(i)-h;
+      box(side,i,edge,1,1);
+      box(light,i,edge-1,1,1);
+      if (h >= 9) box(front,i,back+width+offset(i)-2,1,2);
+    }
+  }
+  const rise = Math.round((form.markerHeight ?? 1)*scale);
+  if (form.marker === 'cross') {
+    const high = Math.min(13,Math.max(7,rise));
+    const arm = Math.min(3,Math.floor((width-1)/2));
+    const bar = foot-high+Math.round(high/3);
+    box(ink,a-2,foot-high-1,4,high+3);
+    box(ink,a-arm-1,bar-1,arm*2+2,4);
+    box('#fffaf0',a-1,foot-high,2,high);
+    box('#fffaf0',a-arm,bar,arm*2,2);
+    box(side,a-2,foot,5,2);
+    box(face,a-2,foot,4,1);
+  } else if (form.marker) {
+    const [rim, panel, bevel, edge, border] = form.dark
+      ? ['#898490','#4a4651','#3d3743','#312d3a','#262436'] : stoneColors[tone];
+    const slant = form.marker === 'slant';
+    const high = slant ? Math.min(5,Math.max(3,rise)) : Math.min(12,Math.max(5,rise));
+    const topY = foot-high;
+    box(border,a-2,topY,5,high+2);
+    box(edge,a+1,topY+1,1,high);
+    box(panel,a-1,topY+1,2,high-1);
+    box(rim,a-1,topY,3,1);
+    if (form.marker === 'arch') {
+      box(border,a-1,topY-1,3,1);
+      box(rim,a,topY-1,1,1);
+      box(bevel,a-1,topY+1,2,1);
+    } else if (form.marker === 'double') {
+      box(border,a,topY,4,high+1);
+      box(panel,a+1,topY+1,2,high-1);
+      box(rim,a+1,topY,2,1);
+      box(bevel,a,topY+2,1,high-2);
+    } else if (slant) {
+      box(bevel,a+2,topY+2,2,high-1);
+      box(rim,a+1,topY+1,2,1);
+    }
+    box(border,a-2,foot+1,6,2);
+    box(edge,a-3,foot+1,6,1);
+    box(bevel,a-3,foot,6,2);
+    box(rim,a-3,foot,4,1);
+  }
+  if (form.flowers) {
+    const target = form.flowerOffset === undefined ? a + (east ? -5 : 5)
+      : Math.round(form.flowerOffset*length);
+    const u = form.standing ? 2 : Math.max(left+3, Math.min(left+length-3, target));
+    const v = form.standing ? foot-rise+2 : offset(u)-h;
+    box(side,u-1,v+1,4,1);
+    box('#474453',u-1,v-2,3,4);
+    box('#91a1a1',u-1,v-2,1,3);
+    box('#254e3e',u-3,v-5,6,3);
+    box('#34553b',u+1,v-7,2,3);
+    box('#728842',u-4,v-4,3,2);
+    box(bouquets[form.flowers],u-2,v-7,3,4);
+    box(bouquets[form.flowers],u+1,v-6,2,2);
+    box(bouquets[form.flowers],u-1,v-3,2,1);
+    box('#fff2be',u-2,v-7,1,1);
+    box('#ffda6f',u,v-5,1,1);
+  }
+}

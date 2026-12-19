@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Holy Rosary · Street View comparison</title>
+<style>
+*{box-sizing:border-box}
+body{background:#122628;color:#f5ecd7;font:15px/1.45 system-ui;margin:0 auto;max-width:1180px;padding:24px}
+h1{font:normal 34px Georgia;margin:0}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,figcaption,label,p{color:#b2ceca}
+small{font-size:13px}
+p{margin:6px 0}
+nav{border-block:1px solid #416161;padding:13px 0;margin:16px 0}
+button,select{font:inherit;color:inherit;background:#203d40;border:1px solid #506e6d;border-radius:6px;padding:7px 12px;cursor:pointer}
+button:hover,select:hover{border-color:#ffc674}
+button:disabled{opacity:.5;cursor:default}
+strong,output{color:#ffcb86}
+main{display:grid;grid-template-columns:1.55fr 1fr;gap:24px}
+section,aside{min-width:0}
+figure{margin:0}
+figcaption{margin:0 0 7px;font-size:13px}
+img,canvas{display:block;width:100%}
+canvas{image-rendering:pixelated;background:#21383b}
+#overview{cursor:crosshair;image-rendering:auto}
+#photo{position:relative;display:block;margin:10px 0;aspect-ratio:4/3;overflow:hidden}
+#photo img{aspect-ratio:4/3}
+#photo i{position:absolute;pointer-events:none;top:31%;height:43%;width:0;border-left:2px solid #ffbc54;filter:drop-shadow(0 1px 2px #172628)}
+#photo #expected{border-left:2px dashed #45ffff}
+#photo #point{border:2px solid #ffb84c;border-radius:50%;width:24px;height:24px;transform:translate(-50%,-50%)}
+#photo.hide i{display:none}
+#detail{background:#1b3537;border-radius:7px;padding:12px 16px;margin-top:12px}
+#detail p{color:#e2eee7;font-size:14px}
+#status{display:inline-block;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#99d9bd}
+#status.held{color:#ffc674}
+.crops{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+#station{font-weight:bold}
+#xview{min-height:44px}
+a{color:#abe4cd}
+@media(max-width:820px){body{padding:14px}main{display:block}aside{margin-top:16px}nav{gap:10px}.row{gap:6px}h1{font-size:28px}}
+</style>
+<header><h1>Holy Rosary</h1><small>Kaplan, Louisiana &nbsp; / &nbsp; Local visual review</small></header>
+<p id="summary"></p>
+<nav>
+  <div class="row"><label for="filter">Show</label><select id="filter">
+    <option value="all">All observations</option><option value="placed">In the walk</option>
+    <option value="multi">Multiple stations</option><option value="cross">Crosses</option>
+    <option value="standing">Upright markers on strips</option>
+    <option value="marker">Other headstones</option><option value="flowers">Flowers</option>
+    <option value="tri">Triangulated flowers</option><option value="held">Outside the walk</option>
+  </select></div>
+  <div class="row"><button id="prev" aria-label="Previous stone">←</button><output id="count"></output><button id="next" aria-label="Next stone">→</button></div>
+  <label><input id="guides" type="checkbox" checked> Show guides</label>
+</nav>
+<main>
+<section>
+  <div class="row" id="xview"><span id="station"></span><button id="view">Switch view</button></div>
+  <a id="photo" target="_blank" rel="noopener">
+    <img id="frame" alt="Full local Google Street View frame">
+    <i id="expected"></i><i id="line"></i><i id="point"></i>
+  </a>
+  <small id="legend"></small>
+  <div id="detail">
+    <div class="row"><strong id="where"></strong><span id="status"></span></div>
+    <p id="size"></p><p id="shape"></p><p id="sample"></p>
+  </div>
+</section>
+<aside>
+  <div class="crops">
+    <figure><figcaption>USGS aerial · north up</figcaption><canvas width="240" height="208" id="air"></canvas></figure>
+    <figure><figcaption>Walking scene · north up</figcaption><canvas width="240" height="208" id="game"></canvas></figure>
+  </div>
+  <figure><figcaption>Select a point to inspect a match. Arrow keys move between stones.</figcaption>
+    <canvas id="overview" width="688" height="456"></canvas></figure>
+  <p><small>Gold marks the selection. Mint shows matches in play. Grey marks those held out for clearance.</small></p>
+  <p><small>Heights and silhouettes are estimates. Gaps in the evidence remain unassigned. Flower arrangements can change. These observations identify visible surfaces only.</small></p>
+</aside>
+</main>
+<script>
+const { entries, origin: [west, north, scale] } = /*SURVEY*/;
+const el = id => document.getElementById(id);
+const aerial = new Image(), game = new Image();
+const overview = el('overview');
+const filters = {
+  all: () => true, placed: e => e.placed, held: e => !e.placed, multi: e => e.stations > 1,
+  cross: e => e.marker === 'cross', marker: e => e.marker && e.marker !== 'cross',
+  flowers: e => e.flowers, tri: e => e.flowerOffset != null, standing: e => e.standing,
+};
+let list = entries, index = 0, camera = 0;
+const placed = entries.filter(filters.placed);
+el('summary').textContent = entries.length+' provisional matches · '+placed.length+' in play · '+
+  placed.filter(filters.multi).length+' in play seen from multiple camera positions';
+function crop(id, source, x, y, length, width, rotation) {
+  const c = el(id), ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.drawImage(source, x-30, y-26, 60, 52, 0, 0, c.width, c.height);
+  if (!el('guides').checked) return;
+  ctx.save();
+  ctx.translate(c.width/2,c.height/2);
+  ctx.rotate(rotation*Math.PI/180);
+  for (const [color,thickness] of [['#123236',4],['#ffcc6d',2]]) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = thickness;
+    ctx.strokeRect(-length*16-3,-width*16-3,length*32+6,width*32+6);
+  }
+  ctx.restore();
+}
+function render() {
+  const entry = list[index];
+  const { rect: [x,y,length,width,rotation,gray], samples, stations, marker, flowers } = entry;
+  const s = samples[camera], visible = el('guides').checked;
+  el('count').value = (index+1)+' / '+list.length;
+  el('where').textContent = x+' E · '+y+' N (m)';
+  el('status').textContent = entry.placed ? 'In play' : 'Held for clearance';
+  el('status').classList.toggle('held', !entry.placed);
+  const approx = n => n == null ? 'unresolved' : '≈ '+n.toFixed(2)+' m';
+  el('size').textContent = length+' × '+width+' m · '+rotation+'° from east · shade '+gray+'/255';
+  el('shape').textContent = 'Base '+approx(entry.height)+' · '+(marker ?
+    (entry.dark ? 'dark ' : '')+marker+' '+approx(entry.markerHeight)+' above base' :
+    'marker unresolved')+(flowers ? ' · '+flowers+' flowers' : '');
+  el('sample').textContent = stations+' camera '+(stations===1?'position':'positions')+
+    (s.v != null ? ' · flower position from intersecting views' : ' · projected face offset ≈ '+s.error.toFixed(2)+' m');
+  el('station').textContent = 'Google Street View · '+s.date+' · '+(camera+1)+' / '+samples.length;
+  el('view').disabled = samples.length===1;
+  el('photo').href = el('frame').src = '../references/kaplan/'+s.image;
+  el('photo').classList.toggle('hide', !visible);
+  el('line').hidden = el('expected').hidden = s.v != null;
+  el('point').hidden = s.v == null;
+  el('line').style.left = el('point').style.left = 100*s.u/640+'%';
+  el('point').style.top = 100*s.v/480+'%';
+  el('expected').style.left = 100*s.expected/640+'%';
+  el('legend').textContent = (s.v != null ? 'Gold ring marks the flowers.' :
+    'Gold shows the observed face. Cyan shows its projection.')+' Select the photo for the original frame.';
+  crop('air',aerial,x*8,(990-y)*8,length,width,rotation);
+  crop('game',game,(x-west)*scale,(north-y)*scale,length,width,rotation);
+  const ctx = overview.getContext('2d');
+  ctx.drawImage(game,0,0,overview.width,overview.height);
+  ctx.fillStyle = '#0c2527a8';
+  ctx.fillRect(0,0,overview.width,overview.height);
+  const sx = overview.width/game.width*scale, sy = overview.height/game.height*scale;
+  for (const e of list) {
+    ctx.fillStyle = e.placed ? '#87f6d4' : '#c1c4cb';
+    ctx.fillRect((e.rect[0]-west)*sx-2,(north-e.rect[1])*sy-2,4,4);
+  }
+  ctx.strokeStyle = '#ffcb68';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc((x-west)*sx,(north-y)*sy,10,0,2*Math.PI);
+  ctx.stroke();
+}
+function select(i) {
+  index = (i+list.length)%list.length;
+  camera = 0;
+  render();
+}
+Promise.all([aerial,game].map((image, i) => {
+  image.src = i ? '../generated-assets/holy-rosary-detected.png' : 'site8.jpg';
+  return image.decode();
+})).then(() => {
+  el('prev').onclick = () => select(index-1);
+  el('next').onclick = () => select(index+1);
+  el('view').onclick = () => { camera = (camera+1)%list[index].samples.length; render(); };
+  el('guides').onchange = render;
+  for (const o of el('filter').options) o.disabled = !entries.some(filters[o.value]);
+  el('filter').onchange = e => { list = entries.filter(filters[e.target.value]); select(0); };
+  document.onkeydown = e => {
+    if (e.target.tagName === 'SELECT') return;
+    if (e.key === 'ArrowLeft') select(index-1);
+    if (e.key === 'ArrowRight') select(index+1);
+  };
+  overview.onclick = e => {
+    const x = west+e.offsetX/overview.clientWidth*game.width/scale;
+    const y = north-e.offsetY/overview.clientHeight*game.height/scale;
+    const distances = list.map(({rect}) => Math.hypot(rect[0]-x,rect[1]-y));
+    select(distances.indexOf(Math.min(...distances)));
+  };
+  const initial = list.findIndex(e => e.placed && !e.standing && e.stations > 1 && e.flowers && e.marker);
+  select(Math.max(0, initial));
+}).catch(() => { el('summary').textContent = 'Missing local aerial or scene image. Regenerate the comparison.'; });
+</script>
+</html>

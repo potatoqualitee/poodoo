@@ -77,7 +77,7 @@ function enterWalk(scene: 'rosary' | 'heights') {
   heights.setAttribute('aria-pressed', String(home));
   document.querySelector<HTMLElement>('#scale')!.textContent = home ? 'Coastal Heights' : 'Walking view';
   document.querySelector<HTMLElement>('#walk-hint')!.textContent = home
-    ? 'Walk up to the house or down the drive.' : 'Orange marks the provisional start.';
+    ? 'Walk up to the house or down the drive.' : 'Tap to walk · Estimated layout';
   walk(scene);
 }
 back.onclick = () => {

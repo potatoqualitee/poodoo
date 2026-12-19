@@ -1,3 +1,5 @@
+import { route, walkable } from '../game/src/route';
+import { clearOfMemorials, roadsideCross, stones } from '../game/src/cemetery';
 import { expect, test, type Page } from '@playwright/test';
 import { canStand } from '../game/src/collision';
 import grid from '../world/generated/holy-rosary-tiles.json' with { type: 'json' };
@@ -137,4 +139,64 @@ test('walk controls move the camera and release cleanly', async ({ page }, testI
   await expect(page.getByText('2.8 km across')).toBeVisible();
   await page.getByRole('button', { name: 'Back to title' }).click();
   await expect(page.getByRole('button', { name: 'Explore map' })).toBeVisible();
+});
+
+test('the published walk includes individual memorials without private survey records', () => {
+  expect(stones).toHaveLength(3052);
+  const forms = stones.flatMap(s => s.form ? [s.form] : []);
+  expect(forms).toHaveLength(320);
+  expect(forms.filter(f => f.marker === 'cross')).toHaveLength(20);
+  expect(forms.filter(f => f.flowers)).toHaveLength(100);
+  expect(forms.filter(f => f.standing)).toHaveLength(22);
+  const allowed = new Set(['height','marker','markerHeight','dark','flowers','flowerOffset','standing','end']);
+  expect(forms.every(f => Object.keys(f).every(k => allowed.has(k)))).toBe(true);
+  expect(roadsideCross).toBeTruthy();
+  expect(walkable(roadsideCross!.x/16, roadsideCross!.y/16)).toBe(false);
+});
+
+test('memorials block feet and leave every mapped lane open', () => {
+  expect(stones.length).toBeGreaterThan(0);
+  expect(stones.every(p => !clearOfMemorials(p.x/16,p.y/16))).toBe(true);
+  const blocked: number[][] = [];
+  grid.paths.forEach((line,y) => line.forEach((path,x) => {
+    if (!path) return;
+    for (const d of [-.25, 0, .25]) {
+      const u = x+.5+d, v = y+.5;
+      if (!clearOfMemorials(u,v) || !clearOfTrees(u,v) || !clearOfFence(u,v)) blocked.push([x,y]);
+    }
+  }));
+  expect(blocked).toEqual([]);
+});
+test('route to a memorial stops beside it and returns along open ground', () => {
+  const x = grid.spawn[0]+.5, y = grid.spawn[1]+.5;
+  const nearest = stones.slice().sort((a,b) =>
+    Math.hypot(a.x/16-x,a.y/16-y)-Math.hypot(b.x/16-x,b.y/16-y))[0];
+  const u = nearest.x/16, v = nearest.y/16;
+  expect(walkable(u,v)).toBe(false);
+  const steps = route(x,y,u,v);
+  expect(steps.length).toBeGreaterThan(0);
+  expect(Math.hypot(steps[0][0]-u,steps[0][1]-v)).toBeLessThan(1.5);
+  const back = route(...steps[0],x,y);
+  expect(back[0]).toEqual([x,y]);
+  let last = [x,y];
+  for (const point of [...steps.reverse(), ...back.reverse()]) {
+    expect(walkable(...point)).toBe(true);
+    expect(Math.hypot(point[0]-last[0],point[1]-last[1])).toBe(.125);
+    last = point;
+  }
+});
+
+test('tap a lane to walk and stop', async ({page}, testInfo) => {
+  const canvas = await openWalk(page);
+  await page.waitForTimeout(300);
+  const before = await canvas.screenshot();
+  const bounds = (await canvas.boundingBox())!;
+  const point = {position:{x:bounds.width*.35,y:bounds.height*.5}};
+  if (testInfo.project.name === 'mobile') await canvas.tap(point);
+  else await canvas.click(point);
+  await page.waitForTimeout(1500);
+  const after = await canvas.screenshot();
+  expect(after.equals(before)).toBe(false);
+  await page.waitForTimeout(200);
+  expect((await canvas.screenshot()).equals(after)).toBe(true);
 });

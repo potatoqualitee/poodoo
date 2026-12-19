@@ -1,3 +1,6 @@
+import { stones } from './cemetery';
+import grid from '../../world/generated/holy-rosary-tiles.json';
+import detail from '../../world/holy-rosary-detail.json';
 import Phaser from 'phaser';
 
 type Point = [number, number];
@@ -23,6 +26,31 @@ function draw(ctx: CanvasRenderingContext2D, map: TownMap) {
   ctx.strokeStyle = '#ffe185';
   ctx.lineWidth = 4;
   ctx.stroke();
+  ctx.save();
+  ctx.clip();
+  ctx.translate(1800, 1000);
+  ctx.scale(1, -1);
+  const [west,north] = grid.origin_northwest_m;
+  const scale = grid.cell_metres/16;
+  for (const {x,y,length,width,angle,gray} of stones) {
+    ctx.save();
+    ctx.translate(west+x*scale,north-y*scale);
+    ctx.rotate(-angle*Math.PI/180);
+    ctx.fillStyle = `rgb(${gray},${gray},${gray})`;
+    ctx.fillRect(-length*scale/2,-width*scale/2,length*scale,width*scale);
+    ctx.restore();
+  }
+  ctx.strokeStyle = '#ffebc4';
+  ctx.lineWidth = 1.5;
+  for (const [x,y,u,v] of detail.walks) {
+    ctx.beginPath();
+    ctx.moveTo(x,y);
+    ctx.lineTo(u,v);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#dd8f70';
+  for (const [w,s,e,n] of detail.roofs) ctx.fillRect(w,s,e-w,n-s);
+  ctx.restore();
   ctx.lineJoin = ctx.lineCap = 'round';
   for (const border of [true, false]) {
     for (const road of map.roads) {
