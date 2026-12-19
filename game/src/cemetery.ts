@@ -2,16 +2,25 @@ import scene from '../../world/holy-rosary-scene.json' with { type: 'json' };
 import relief from '../../world/holy-rosary-relief.json' with { type: 'json' };
 import detail from '../../world/holy-rosary-detail.json' with { type: 'json' };
 import grid from '../../world/generated/holy-rosary-tiles.json' with { type: 'json' };
-import { trees, fences } from './scenery';
+import { trees } from './scenery';
 import landmarks from '../../world/holy-rosary-landmarks.json' with { type: 'json' };
 import { building, culvert, drainage, flag, grate, pairedCrosses, sign } from './landmarks';
 import { drawRelief } from './devotional';
 import { inscriptions } from './inscription';
+import corrections from '../../world/holy-rosary-corrections.json' with { type: 'json' };
+import directory from '../../world/holy-rosary-memorials.json' with { type: 'json' };
 
 const [west, north] = grid.origin_northwest_m;
 const scale = 16 / grid.cell_metres;
 const eastPx = (x: number) => Math.round((x - west) * scale);
 const southPx = (y: number) => Math.round((north - y) * scale);
+// Reviewed areas replace the older automatic stones with rows checked
+// against newer imagery. Kept keys preserve approved markers and links.
+const replaced = corrections.replace.map(({area: [w,s,e,n], keep}) => ({
+  left: eastPx(w), right: eastPx(e), top: southPx(n), bottom: southPx(s), keep: new Set(keep),
+}));
+const superseded = (x: number, y: number) => replaced.some(r =>
+  x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && !r.keep.has(x + ',' + y));
 function landmark([east,northing]: number[], draw: typeof flag, halfWidth: number, halfDepth: number) {
   return { x: eastPx(east), y: southPx(northing), draw, halfWidth, halfDepth };
 }
@@ -59,8 +68,12 @@ type Stone = {
   width: number;
   angle: number;
   gray: number;
+  named: boolean;
 };
 export const stones: Stone[] = [];
+// Stones with a directory entry or an approved carving carry a small brass
+// plate, so the ones that open a name can be found while walking.
+const namedKeys = new Set([...Object.keys(directory), ...Object.keys(inscriptions)]);
 // Match only the original walking coordinates. A positive rise is on the east.
 const surfaces = new Map(relief.map(([x, y, cm, end = 0]) =>
   [y*grid.width*16+x, { height: cm/100, endRise: end/100 }]));
@@ -70,14 +83,15 @@ const footprints: Stone[][] = new Array(grid.width * grid.height);
 const roofBounds = detail.roofs.map(([w,s,e,n]) => ({
   left: eastPx(w)-4, right: eastPx(e)+4, top: southPx(n)-4, bottom: southPx(s)+4,
 }));
-const lines = [...detail.roads, ...detail.walks].map(([a,b,c,d], i) => ({
+const lines = [...detail.roads, ...detail.walks, ...corrections.walks].map(([a,b,c,d,metres], i) => ({
   x: eastPx(a), y: southPx(b), dx: eastPx(c)-eastPx(a), dy: southPx(d)-southPx(b),
-  width: i < detail.roads.length ? 44 : 12
+  width: i < detail.roads.length ? 44 : metres ? Math.round(metres*scale) : 12
 }));
 
-function addStone(data: Omit<Stone, 'tone' | 'survey'>) {
+function addStone(data: Omit<Stone, 'tone' | 'survey' | 'named'>) {
   const survey = data.form ? undefined : surfaces.get(data.y*grid.width*16+data.x);
-  const stone = { ...data, survey, tone: Math.max(0, Math.min(5, Math.round((data.gray-140)/22))) };
+  const stone = { ...data, survey, named: namedKeys.has(data.x + ',' + data.y),
+    tone: Math.max(0, Math.min(5, Math.round((data.gray-140)/22))) };
   stones.push(stone);
   const row = Math.floor(stone.y/16), half = stone.length/2+2;
   for (let j = row-1; j <= row+1; j++) {
@@ -87,6 +101,7 @@ function addStone(data: Omit<Stone, 'tone' | 'survey'>) {
   }
 }
 
+type RecordRow = [number, number, number, number, number, number, StreetForm?];
 if (estimates) {
   const omitted = new Set(draft?.omit);
   const automatic = estimates.filter(row => row[6] >= 32 && Math.abs(row[4]) <= 10);
@@ -103,16 +118,19 @@ if (estimates) {
       return Math.abs(x-l.x-t*l.dx)<l.width/2+length*scale/2 &&
         Math.abs(y-l.y-t*l.dy)<l.width/2+width*scale/2;
     })) continue;
-    if (trees.some(t => Math.abs(x-t.x)<49 && Math.abs(y-t.y)<40) ||
-        fences.some(f => Math.abs(y-f.y)<16 && x>f.x-20 && x<f.x+f.bays.at(-1)!+20)) continue;
+    if (trees.some(t => Math.abs(x-t.x)<49 && Math.abs(y-t.y)<40)) continue;
+    if (superseded(x, y)) continue;
     addStone({ x, y, form: streetForms?.[key], length: Math.round(length*scale),
       width: Math.round(width*scale), angle, gray });
   }
 } else {
-  type RecordRow = [number, number, number, number, number, number, StreetForm?];
   for (const [x,y,length,width,angle,gray,form] of scene.stones as RecordRow[]) {
+    if (superseded(x, y)) continue;
     addStone({ x, y, length, width, angle, gray, form });
   }
+}
+for (const [x,y,length,width,angle,gray,form] of corrections.stones as RecordRow[]) {
+  addStone({ x, y, length, width, angle, gray, form });
 }
 
 // Use the same stepped edge for foot collisions and the stone's ground contact.
@@ -161,7 +179,7 @@ export function cemeteryGround(ctx: CanvasRenderingContext2D, left: number, top:
   ctx.save();
   ctx.translate(-Math.round(left), -Math.round(top));
   // Flush foundations can be crossed between the upright markers.
-  for (const [x1,y1,x2,y2] of edits?.strips ?? []) {
+  for (const [x1,y1,x2,y2] of [...edits?.strips ?? [], ...corrections.strips.lines]) {
     const start = southPx(y1), end = southPx(y2);
     if (eastPx(Math.min(x1,x2))-2 > left+ctx.canvas.width || eastPx(Math.max(x1,x2))+4 < left) continue;
     for (let y = Math.max(start, top-1); y < Math.min(end, top+ctx.canvas.height); y++) {
@@ -236,6 +254,38 @@ export function stoneAt(px: number, py: number) {
     const sprite = sprites.get(stone)!;
     if (sprite.sheet.getContext('2d')!.getImageData(sprite.x+x, sprite.y+y, 1, 1).data[3]) return stone;
   }
+}
+
+// Forgive a pointer that lands on grass beside a small stone. An exact hit
+// still wins; otherwise take the closest visible footprint, raised markers
+// included, and prefer a stone that opens a name.
+export function stoneNear(px: number, py: number, radius: number) {
+  const exact = stoneAt(px, py);
+  if (exact || radius <= 0) return exact;
+  let best: Stone | undefined, score = radius;
+  for (const stone of visibleStones) {
+    const top = stone.y - stone.width/2 - 12, bottom = stone.y + stone.width/2 + 2;
+    const dx = Math.max(0, Math.abs(px - stone.x) - stone.length/2);
+    const dy = py < top ? top - py : Math.max(0, py - bottom);
+    const distance = Math.hypot(dx, dy) - (stone.named ? radius/3 : 0);
+    if (distance < score) {
+      best = stone;
+      score = distance;
+    }
+  }
+  return best;
+}
+
+// A pixel frame around the footprint and any raised marker.
+export function outlineStone(ctx: CanvasRenderingContext2D, stone: Stone, left: number, top: number) {
+  const x = Math.round(stone.x - stone.length/2 - left) - 3, y = Math.round(stone.y - stone.width/2 - top) - 13;
+  const w = stone.length + 6, h = stone.width + 17;
+  ctx.fillStyle = '#171532';
+  ctx.fillRect(x-1, y-1, w+2, 4); ctx.fillRect(x-1, y+h-3, w+2, 4);
+  ctx.fillRect(x-1, y-1, 4, h+2); ctx.fillRect(x+w-3, y-1, 4, h+2);
+  ctx.fillStyle = '#ffcd60';
+  ctx.fillRect(x, y, w, 2); ctx.fillRect(x, y+h-2, w, 2);
+  ctx.fillRect(x, y, 2, h); ctx.fillRect(x+w-2, y, 2, h);
 }
 
 type Layer = { depth: number; draw: () => void };
@@ -362,6 +412,14 @@ function monument(ctx: CanvasRenderingContext2D, x: number, y: number, stone: St
     box(ink,u,v,3,d+1);
     box(front,u,v,2,d);
     box(light,u,v,3,1);
+  }
+  if (stone.named) {
+    // Brass plate on the foot end of the top surface, clear of the marker.
+    const u = stone.form?.end === 'E' ? left+2 : left+length-6;
+    const v = back+offset(u)-h+Math.max(1, Math.floor(width/2)-1);
+    box('#3b2b2c',u-1,v-1,6,4);
+    box('#d9a441',u,v,4,2);
+    box('#ffe39a',u,v,3,1);
   }
   if (inscriptions[stone.x + ',' + stone.y]?.design === 'fairy-palette') {
     const right = left + length;

@@ -118,8 +118,16 @@ plot assignment. Keep the study files, raw records and aerial out of the game.
 ## Memorial cards in the cemetery walk
 
 Hover over a stone or hold it for about half a second on a touch screen.
-Choose **Read obituary** to open the full text in the walk. Press Escape
-or choose **Close** to dismiss. A short tap on the ground still walks.
+A short tap opens a stone with a name; a short tap on the ground or on an
+unnamed stone still walks. A pointer just beside a small stone selects it,
+with more reach for touch. Stones with a name carry a small brass plate, and
+the selected stone gets a gold frame. **Walk here** on the card routes to the
+nearest clear ground beside it. Choose **Read obituary** to open the full text
+in the walk. Press Escape or choose **Close** to dismiss.
+
+The directory comes from the 1997 survey and covers only rows that existed
+then. The newer sections north of the lanes have no survey rows, so their
+stones open no names. Obituaries alone never place a person at a stone.
 
 In **Find a person**, select a portrait to preview the obituary or select
 the name to walk. **Walk to them** also starts a visit from the preview.

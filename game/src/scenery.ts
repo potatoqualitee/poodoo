@@ -1,18 +1,15 @@
 import grid from '../../world/generated/holy-rosary-tiles.json' with { type: 'json' };
+import corrections from '../../world/holy-rosary-corrections.json' with { type: 'json' };
 
 const cell = 16;
 const hash = (x: number, y: number) => ((x * 73856093 ^ y * 19349663) >>> 0);
 
-// Fictional shade trees, distributed over open ground rather than claimed as map data.
-export const trees: { x: number; y: number }[] = [];
-for (let row = 4; row < grid.height - 4; row += 7) {
-  for (let col = 4; col < grid.width - 4; col += 7) {
-    const x = col + hash(col, row) % 3 - 1, y = row + hash(row, col) % 3 - 1;
-    const clear = [-1, 0, 1].every(dy => [-1, 0, 1].every(dx =>
-      grid.terrain[y + dy][x + dx] && !grid.paths[y + dy][x + dx] && !grid.obstacles[y + dy][x + dx]));
-    if (clear && ((x > 155 && hash(x,y) % 5 < 3) || (x === grid.spawn[0] + 7 && y === grid.spawn[1] - 3))) trees.push({ x: (x + .5) * cell, y: (y + .5) * cell });
-  }
-}
+// Shade trees stand only where the newer aerial shows a canopy inside the
+// boundary. The developed grounds are open, so no tree fills an empty lawn.
+const [west, north] = grid.origin_northwest_m, scale = cell / grid.cell_metres;
+export const trees = corrections.trees.points.map(([east, northing]) => ({
+  x: Math.round((east - west) * scale), y: Math.round((north - northing) * scale),
+}));
 
 function rect(ctx: CanvasRenderingContext2D, color: string, x: number, y: number, w: number, h: number) {
   ctx.fillStyle = color; ctx.fillRect(x, y, w, h);
@@ -141,43 +138,7 @@ export function treeUndergrowth(ctx: CanvasRenderingContext2D, visible: typeof t
   }
 }
 
-// Fictional short runs frame the entry and junction, away from mapped lanes.
-const originX = (grid.spawn[0] + .5) * cell, originY = (grid.spawn[1] + .5) * cell;
-export const fences = [
-  { x: originX - 188, y: originY + 68, bays: [0, 40, 84, 126] },
-  { x: originX - 54 * cell, y: originY + 76, bays: [0, 42, 84, 126] }
-];
-export function clearOfFence(x: number, y: number): boolean {
-  for (const f of fences) {
-    if (Math.abs(y * cell - f.y) < 9 && x * cell >= f.x - 9 && x * cell <= f.x + f.bays.at(-1)! + 9) return false;
-  }
-  return true;
-}
-export function fence(ctx: CanvasRenderingContext2D, f: typeof fences[number], left: number, top: number) {
-  const x = Math.round(f.x - left), y = Math.round(f.y - top), width = f.bays.at(-1)!;
-  if (y < -40 || y > ctx.canvas.height + 40 || x > ctx.canvas.width + 20 || x + width < -20) return;
-  for (const h of [25, 13]) {
-    rect(ctx, '#513a46', x, y - h, width, 5);
-    rect(ctx, '#9a624d', x, y - h, width, 2);
-  }
-  f.bays.forEach((offset, i) => {
-    const px = x + offset;
-    shape(ctx, '#36543f', px, y, [[-4,0],[4,0],[4,2],[14,2],[14,5],[2,5],[2,3],[-4,3]]);
-    shape(ctx, '#523b47', px, y, [[-8,1],[-8,-29],[-6,-29],[-6,-34],[-3,-36],[5,-36],[8,-33],[8,1]]);
-    rect(ctx, '#3f3040', px + 7, y - 25, 3, 5);
-    rect(ctx, '#3f3040', px + 7, y - 13, 3, 5);
-    rect(ctx, '#bb7363', px + 3, y - 30, 4, 29);
-    rect(ctx, '#fcb46c', px - 5, y - 30, 8, 29);
-    shape(ctx, '#ffe0a0', px, y, [[-5,-33],[-3,-35],[4,-35],[7,-32],[5,-30],[-5,-30]]);
-    rect(ctx, '#e99a68', px - 5, y - 10, 3, 5);
-    if (i === 0 || i === f.bays.length - 1) leafyBank(ctx, px - 8, y + 3, i);
-    else if (i % 2 === 0) leafyBank(ctx, px + 8, y + 4, i);
-    grass(ctx, px - 5, y + 2, i);
-    if (i % 2 === 0) grass(ctx, px + 9, y + 3, i + 1);
-  });
-}
-
-// Test the visitor's foot box against the fictional trunk, not the canopy.
+// Test the visitor's foot box against the trunk, not the canopy.
 export function clearOfTrees(x: number, y: number): boolean {
   for (const t of trees) {
     if (Math.abs(x * cell - t.x) < 10 && Math.abs(y * cell - t.y) < 8) return false;

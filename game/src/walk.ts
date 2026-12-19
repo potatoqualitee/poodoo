@@ -1,4 +1,4 @@
-import { cemeteryGround, cemeteryObjects, stones } from './cemetery';
+import { cemeteryGround, cemeteryObjects, outlineStone, stones } from './cemetery';
 import { cards, setupCards, setupArrival } from './memorial-card';
 import grid from '../../world/generated/holy-rosary-tiles.json';
 import visitor from './visitor-walk.png';
@@ -6,7 +6,7 @@ import { setupDirectory, type Memorial } from './directory';
 import { route, walkable } from './route';
 import { createHeights } from './heights';
 import { oaksLoaded, tree } from './oak-art';
-import { fence, fences, ground, trees, treeShadows, treeUndergrowth } from './scenery';
+import { ground, trees, treeShadows, treeUndergrowth } from './scenery';
 
 function visibleTrees(left: number, top: number, width: number, height: number) {
   return trees.filter(t => t.x > left - 200 && t.x < left + width + 200 &&
@@ -31,11 +31,19 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     const cy = fixed ? grid.height * cell / 2 : Math.round(y * cell);
     return [cx - canvas.width / 2, cy - canvas.height / 2];
   }
+  // The stone under the pointer, or the one chosen with Walk here.
+  let highlighted = '';
+  const byKey = new Map(stones.map(stone => [stone.x + ',' + stone.y, stone]));
   const closeCard = setupCards(canvas, () => active === 'rosary'
     ? cameraOrigin() : undefined,
     (entry, marker) => {
       stopWalking();
       arrival.show(entry, marker, () => visit({entry, name: entry.text, marker, stop: marker.map(n => n/cell)}));
+    },
+    marker => walkToStone(marker),
+    key => {
+      highlighted = key;
+      wake();
     });
   const out = document.querySelector<HTMLButtonElement>('#zoom-out')!;
   const closer = document.querySelector<HTMLButtonElement>('#zoom-in')!;
@@ -107,6 +115,32 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     }
     destination = person;
     wake();
+  }
+  // Try the closest clear ground around the stone first; give up after a
+  // few rings rather than flooding the whole cemetery for every candidate.
+  function walkToStone([px, py]: number[]) {
+    if (active !== 'rosary') return;
+    stopVisit();
+    const key = px + ',' + py;
+    let attempts = 0;
+    for (let radius = 12; radius <= 64 && attempts < 4; radius += 6) {
+      for (let i = 0; i < 16; i++) {
+        const angle = i * Math.PI / 8;
+        const u = (px + radius * Math.sin(angle)) / cell, v = (py + radius * Math.cos(angle)) / cell;
+        if (!walkable(u, v)) continue;
+        attempts++;
+        const span = Math.max(640, 32 * (Math.max(Math.abs(x-u), Math.abs(y-v)) + 12));
+        const next = route(x, y, u, v, span);
+        if (next.length || Math.hypot(x-u, y-v) < .25) {
+          path = next;
+          highlighted = key;
+          wake();
+          return;
+        }
+        break;
+      }
+    }
+    status.value = 'No clear route from here';
   }
   canvas.addEventListener('click', event => {
     if (active !== 'rosary') return;
@@ -200,7 +234,7 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
   }
   function rosary(dx: number, dy: number, budget: number) {
     const oldX = x, oldY = y;
-    if (held.size) { path = []; if (status.value) stopVisit(); }
+    if (held.size) { path = []; highlighted = ''; if (status.value) stopVisit(); }
     if (dx && walkable(x+dx,y)) x += dx;
     if (dy && walkable(x,y+dy)) y += dy;
     while (path.length && budget>0) {
@@ -228,7 +262,6 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
       depth: t.y, draw: () => tree(ctx, t.x - left, t.y - top, Math.round((t.x + t.y) / cell)),
     }));
     cemeteryObjects(ctx, left, top, objects);
-    for (const f of fences) objects.push({ depth: f.y, draw: () => fence(ctx, f, left, top) });
     if (path.length) {
       ctx.fillStyle = '#fff1aa';
       for (let i=0; i<path.length; i+=5) {
@@ -237,6 +270,8 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     }
     objects.push({ depth: y * cell, draw: () => drawVisitor(Math.round(x*cell)-left, Math.round(y*cell)-top, (x-oldX)*cell, (y-oldY)*cell) });
     objects.sort((a, b) => a.depth - b.depth).forEach(object => object.draw());
+    const marked = highlighted && byKey.get(highlighted);
+    if (marked) outlineStone(ctx, marked, left, top);
     if (destination) {
       const [px,py] = destination.marker;
       const radius = Math.max(destination.entry.inscription ? 17 : 12, canvas.width / 40);

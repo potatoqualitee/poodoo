@@ -71,9 +71,41 @@ geometry for both the map and walking view. Each stone has a centre x and y,
 length and width in walking pixels from the grid's northwest corner, clockwise
 angle from east, median grayscale and optional visual details. Heights use
 metres. Cross and foundation coordinates use local east and north in metres.
-Grass, highlights and shadows can bias the estimated shade. The shade trees,
-fences and building finishes are illustrative. The scene cannot establish a
-plot identity, grave count, material or inscription.
+Grass, highlights and shadows can bias the estimated shade. Building finishes
+are illustrative. The scene cannot establish a plot identity, grave count,
+material or inscription.
+
+### Imagery corrections
+
+[`world/holy-rosary-corrections.json`](../world/holy-rosary-corrections.json)
+layers anonymous geometry over the published scene. The game drops scene stones
+inside each `replace` area, except the listed `keep` keys, then adds the
+correction `stones` (walking pixels, same row format), `walks`, `trees` and
+`strips` (local metres). The `sources` entry records both dates. The USGS NAIP
+tile was captured on 2023-05-26 and downloaded on 2026-12-19. Of the 96 local
+street panoramas downloaded on 2026-12-19, 93 were photographed in June 2022.
+The three photographed in January 2025 lie outside the grounds. A download date
+says nothing about when the ground looked that way.
+
+- **Northeast block.** Six north–south concrete walks and a front walk follow the
+  aerial. Each bay holds two rows of graves with feet toward the walks and
+  uprights back to back on the bay centre line, as panoramas 01, 02, 03 and 31
+  show. Unverified graves default to a plain tablet. Marker `1660,481` keeps its
+  key and custom headstone.
+- **Trees.** Only the east-edge canopies inside the boundary remain. The aerial
+  shows no tree within the developed grounds. The former spawn tree and the
+  fictional fences crossed grave rows, which panoramas 12 and 13 show as open
+  lawn and graves.
+- **Northwest strips.** Three foundation strips west of the nine already mapped
+  appear in the 2023 aerial. Panorama 66 shows them absent or shorter in June
+  2022.
+- **East column.** Five plain slabs east of the last mapped column of the east
+  block, from the aerial.
+
+The walk does not draw the board fence with brick pillars beside the main road
+north of the west lane (panoramas 04 and 05). It lies outside the walkable
+grounds, where the walk draws no field or road. The paved lane that turns south
+along the east boundary is also left out.
 
 The [walking landmarks](../world/holy-rosary-landmarks.json) use east and north
 in local metres. The ditch uses start east, north and end east. June 2022

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { stones } from '../game/src/cemetery';
 
 test('inspect a stone offline and dismiss the card', async ({page,context}, info) => {
   await page.goto('/');
@@ -60,11 +61,13 @@ test('inspect a stone offline and dismiss the card', async ({page,context}, info
     for (const img of el.querySelectorAll('img')) img.style.filter = 'brightness(0.0)';
   });
   await page.screenshot({path:info.outputPath('memorial.png')});
-  const before = await canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
   if (info.project.use.hasTouch) await read.tap();
   else await read.click();
   const reader = page.locator('#arrival');
   await reader.waitFor();
+  // The card and its outline close as the reader opens; reading leaves the scene as it is.
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  const before = await canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
   const entries = JSON.parse(readFileSync('world/holy-rosary-memorials.json','utf8'))['1253,647'];
   const expected = entries.flatMap((entry: {matches: unknown[]}) => entry.matches)[0];
   expect(await reader.locator('p').textContent() === expected.obituary && !!expected.obituary).toBe(true);
@@ -83,6 +86,53 @@ test('inspect a stone offline and dismiss the card', async ({page,context}, info
   expect(context.pages().length).toBe(1);
   await page.keyboard.press('Escape');
   expect(await panel.isVisible()).toBe(false);
+});
+
+// A pointer on the grass just beside a small named stone still selects it.
+test('select a named stone from beside it, then walk there', async ({page,context}, info) => {
+  const stone = stones.find(s => s.x === 1253 && s.y === 647)!;
+  expect(stone.named).toBe(true);
+  const gap = (x: number, y: number, s: typeof stone) =>
+    Math.hypot(Math.max(0, Math.abs(x - s.x) - s.length/2), Math.max(0, Math.abs(y - s.y) - s.width/2));
+  const candidates = [[stone.x - stone.length/2 - 3, stone.y], [stone.x + stone.length/2 + 3, stone.y],
+    [stone.x, stone.y + stone.width/2 + 4]];
+  const margin = ([x, y]: number[]) => Math.min(...stones.filter(s => s !== stone).map(s => gap(x, y, s))) - gap(x, y, stone);
+  const [sx, sy] = candidates.sort((a, b) => margin(b) - margin(a))[0];
+  expect(margin([sx, sy])).toBeGreaterThan(2);
+  await page.goto('/#holy-rosary');
+  const canvas = page.locator('#walk-canvas');
+  await expect(canvas).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const point = await canvas.evaluate((el: HTMLCanvasElement, [sx, sy]) => {
+    const rect = el.getBoundingClientRect();
+    // Scene center (1400,552) on entry.
+    return { x:rect.left+el.clientLeft+el.clientWidth*(.5+(sx-1400)/el.width),
+             y:rect.top+el.clientTop+el.clientHeight*(.5+(sy-552)/el.height) };
+  }, [sx, sy]);
+  const gold = () => canvas.evaluate((el: HTMLCanvasElement) => {
+    const data = el.getContext('2d')!.getImageData(0, 0, el.width, el.height).data;
+    let n = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i] === 255 && data[i+1] === 205 && data[i+2] === 96) n++;
+    return n;
+  });
+  expect(await gold()).toBe(0);
+  const panel = page.locator('#memorial-card');
+  if (info.project.use.hasTouch) {
+    // A quick tap opens a named stone; a long press is no longer needed.
+    const session = await context.newCDPSession(page);
+    await session.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[point]});
+    await session.send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
+  } else {
+    await page.mouse.move(point.x, point.y);
+  }
+  await panel.waitFor({state:'visible', timeout:3000});
+  await expect.poll(gold).toBeGreaterThan(20);
+  const before = await canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+  await panel.getByRole('button', {name:'Walk here'}).click();
+  await expect(panel).toBeHidden();
+  await expect.poll(() => canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL())).not.toBe(before);
+  await expect.poll(gold).toBeGreaterThan(20);
+  await page.screenshot({path: info.outputPath('walk-here.png')});
 });
 
 test('thumbnail previews offline and Walk to them visits the same person', async ({page,context}, info) => {

@@ -1,12 +1,12 @@
 import grid from '../../world/generated/holy-rosary-tiles.json' with { type: 'json' };
 import { canStand } from './collision';
 import { clearOfMemorials } from './cemetery';
-import { clearOfFence, clearOfTrees } from './scenery';
+import { clearOfTrees } from './scenery';
 
 export { grid as walkingGrid };
 
 export function walkable(x: number, y: number) {
-  return canStand(grid,x,y) && clearOfTrees(x,y) && clearOfFence(x,y) && clearOfMemorials(x,y);
+  return canStand(grid,x,y) && clearOfTrees(x,y) && clearOfMemorials(x,y);
 }
 
 type Point = [number, number];

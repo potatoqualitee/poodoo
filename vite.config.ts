@@ -36,6 +36,7 @@ export default defineConfig(({command, isPreview}) => ({
     fs: { allow: [resolve('game'), resolve('node_modules'), resolve('world/generated'), resolve('world/holy-rosary-detail.json'),
       resolve('world/holy-rosary-memorials.json'), resolve('world/holy-rosary-inscriptions.json'),
       resolve('world/holy-rosary-scene.json'), resolve('world/holy-rosary-relief.json'),
+      resolve('world/holy-rosary-corrections.json'),
       resolve('art-direction/h3-lane-v03')] },
   },
   build: {

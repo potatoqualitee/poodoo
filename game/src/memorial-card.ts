@@ -1,6 +1,6 @@
 import { reportName, surveyLabel } from './survey-label';
 import directory from '../../world/holy-rosary-memorials.json';
-import { stoneAt } from './cemetery';
+import { stoneNear } from './cemetery';
 import { headstone, inscriptions, type Inscription } from './inscription';
 import './memorial-card.css';
 import { reportButton } from './correction';
@@ -52,7 +52,8 @@ function reportNames(key: string) {
   return (cards[key] ?? []).map(reportName);
 }
 
-export function renderCard(panel: HTMLElement, key: string, close: () => void, read: ReadEntry) {
+export function renderCard(panel: HTMLElement, key: string, close: () => void, read: ReadEntry,
+                           walk?: (marker: number[]) => void) {
   panel.replaceChildren();
   if (!cards[key]?.length) {
     const empty = document.createElement('small');
@@ -102,11 +103,26 @@ export function renderCard(panel: HTMLElement, key: string, close: () => void, r
       record.append(action);
     }
   }
+  if (walk) {
+    const go = document.createElement('button');
+    go.className = 'walk-here';
+    go.textContent = 'Walk here';
+    go.onclick = () => {
+      close();
+      walk(key.split(',').map(Number));
+    };
+    panel.append(go);
+  }
   panel.append(reportButton(key, reportNames(key), -1, close));
 }
 
+// Pointer tolerance in screen pixels, converted to walking pixels per zoom.
+const reach = { mouse: 10, touch: 18 };
+const longPress = 450;
+
 export function setupCards(canvas: HTMLCanvasElement, origin: () => number[] | undefined,
-                           read: ReadEntry) {
+                           read: ReadEntry, walk?: (marker: number[]) => void,
+                           highlight: (key: string) => void = () => {}) {
   const panel = document.createElement('aside');
   panel.id = 'memorial-card';
   panel.hidden = true;
@@ -115,12 +131,14 @@ export function setupCards(canvas: HTMLCanvasElement, origin: () => number[] | u
   function close() {
     clearTimeout(timer);
     clearTimeout(hold);
+    if (current) highlight('');
     current = '';
     panel.hidden = true;
   }
   function show(key: string, x: number, y: number) {
     current = key;
-    renderCard(panel, key, close, read);
+    highlight(key);
+    renderCard(panel, key, close, read, walk);
     panel.hidden = false;
     panel.scrollTop = 0;
     panel.style.left = Math.max(6, Math.min(x - 30, innerWidth - panel.offsetWidth - 6)) + 'px';
@@ -132,9 +150,10 @@ export function setupCards(canvas: HTMLCanvasElement, origin: () => number[] | u
   function target(e: PointerEvent) {
     const start = origin();
     if (!start) return '';
-    const x = start[0] + Math.floor(e.offsetX * canvas.width / canvas.clientWidth);
+    const perPixel = canvas.width / canvas.clientWidth;
+    const x = start[0] + Math.floor(e.offsetX * perPixel);
     const y = start[1] + Math.floor(e.offsetY * canvas.height / canvas.clientHeight);
-    const stone = stoneAt(x,y);
+    const stone = stoneNear(x, y, (e.pointerType === 'touch' ? reach.touch : reach.mouse) * perPixel);
     return stone ? [stone.x,stone.y].join(',') : '';
   }
   canvas.addEventListener('pointermove', e => {
@@ -154,15 +173,30 @@ export function setupCards(canvas: HTMLCanvasElement, origin: () => number[] | u
     held = false;
     if (!panel.contains(e.target as Node)) close();
   }, true);
+  // A long press opens any stone. A quick tap opens a stone that has a name;
+  // a tap on grass or an unnamed stone still walks there.
+  let pressed: { key: string; x: number; y: number; time: number } | undefined;
   canvas.addEventListener('pointerdown', e => {
+    pressed = undefined;
     if (e.pointerType !== 'touch') return;
     const key = target(e);
-    if (key) hold = window.setTimeout(() => {
-      held = true;
-      show(key,e.clientX,e.clientY);
-    }, 450);
+    if (key) {
+      pressed = { key, x: e.clientX, y: e.clientY, time: e.timeStamp };
+      hold = window.setTimeout(() => {
+        held = true;
+        show(key,e.clientX,e.clientY);
+      }, longPress);
+    }
   });
-  canvas.addEventListener('pointerup', () => clearTimeout(hold));
+  canvas.addEventListener('pointerup', e => {
+    clearTimeout(hold);
+    const tap = pressed;
+    pressed = undefined;
+    if (!tap || held || e.pointerType !== 'touch' || !cards[tap.key]?.length) return;
+    if (Math.hypot(e.clientX-tap.x, e.clientY-tap.y) > 12 || e.timeStamp-tap.time > longPress) return;
+    held = true;
+    show(tap.key, tap.x, tap.y);
+  });
   canvas.addEventListener('pointercancel', () => clearTimeout(hold));
   canvas.addEventListener('click', e => {
     if (held) e.stopImmediatePropagation();

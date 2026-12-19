@@ -14,7 +14,7 @@ Use **Town map** to zoom back out or **Back to title** to return to the cover. O
 
 Choose **Walk the cemetery** on the title screen or **Walk Holy Rosary** on the map. The [direct link](https://poodoo.town/#holy-rosary) opens at the provisional starting point with 80 metres in view. Tap a destination to walk around obstacles, use the arrow keys or WASD, or hold an on-screen direction. Use **−** and **+** on the pad or keyboard, or scroll over the walk, to see 40, 60, 80 or 120 metres across. Zoom out once more to see the entire cemetery. Press **0** for the closest view.
 
-The [cemetery layout](docs/map.md#holy-rosary-detail-and-visual-alignment) estimates individual stone positions and shades from aerial imagery. Street views inform visible heights, markers and flowers. A laser survey supplies additional height estimates in the interior. The walk is an artistic reconstruction. It cannot establish burial locations or physical access. The shade trees and fences are fictional.
+The [cemetery layout](docs/map.md#holy-rosary-detail-and-visual-alignment) estimates individual stone positions and shades from aerial imagery. Street views inform visible heights, markers and flowers. A laser survey supplies additional height estimates in the interior. The walk is an artistic reconstruction. It cannot establish burial locations or physical access. Shade trees follow the 2023 aerial along the east edge; see the [imagery corrections](docs/map.md#imagery-corrections).
 
 **What’s next?** The [first playable visit](TASKS.md) will let you meet someone, read a memory and pick up where you left off. A character creator and a private family journal are planned for later.
 

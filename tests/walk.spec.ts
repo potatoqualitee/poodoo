@@ -1,9 +1,10 @@
+import { writeFileSync } from 'node:fs';
 import { route, walkable } from '../game/src/route';
 import { clearOfMemorials, fixtures, roadsideCross, stones, walkwayCross } from '../game/src/cemetery';
 import { expect, test, type Page } from '@playwright/test';
 import { canStand } from '../game/src/collision';
 import grid from '../world/generated/holy-rosary-tiles.json' with { type: 'json' };
-import { clearOfFence, clearOfTrees, fences, trees } from '../game/src/scenery';
+import { clearOfTrees, trees } from '../game/src/scenery';
 
 test('collision checks the full footprint against boundaries and obstacles', () => {
   expect(canStand(grid, grid.spawn[0] + .5, grid.spawn[1] + .5)).toBe(true);
@@ -16,7 +17,7 @@ test('collision checks the full footprint against boundaries and obstacles', () 
   expect(canStand(example, 1.5, .5)).toBe(true);
 });
 
-test('fictional trunks block feet while leaving mapped lanes clear', () => {
+test('mapped trunks block feet while leaving lanes clear', () => {
   expect(trees.length).toBeGreaterThan(0);
   for (const tree of trees) {
     expect(clearOfTrees(tree.x / 16, tree.y / 16)).toBe(false);
@@ -28,43 +29,89 @@ test('fictional trunks block feet while leaving mapped lanes clear', () => {
   expect(clearOfTrees(grid.spawn[0] + .5, grid.spawn[1] + .5)).toBe(true);
 });
 
-test('fictional fence blocks its ground footprint but leaves an open end', () => {
-  const sx = grid.spawn[0] + .5, sy = grid.spawn[1] + .5;
-  expect(clearOfFence(sx, sy)).toBe(true);
-  for (const f of fences) {
-    expect(clearOfFence((f.x + 40) / 16, f.y / 16)).toBe(false);
-    expect(clearOfFence((f.x + f.bays.at(-1)! + 20) / 16, f.y / 16)).toBe(true);
-    for (let px = f.x; px <= f.x + f.bays.at(-1)!; px += 4) {
-      expect(grid.paths[Math.floor(f.y / 16)][Math.floor(px / 16)]).toBe(0);
+// Start beside a stone near a mapped tree, then walk behind the trunk and out.
+test('walk around a mapped tree', async ({ page }, testInfo) => {
+  const placed = (stone: { x: number, y: number }) => {
+    for (let radius = 12; radius <= 96; radius += 4) for (let i = 0; i < 16; i++) {
+      const u = (stone.x + radius * Math.sin(i * Math.PI / 8)) / 16, v = (stone.y + radius * Math.cos(i * Math.PI / 8)) / 16;
+      if (walkable(u, v)) return [u, v];
+    }
+  };
+  const clearOfStones = (px: number, py: number) => stones.every(s => Math.hypot(s.x - px, s.y - py) > 40);
+  let plan: { key: string, start: number[], behind: number[], past: number[] } | undefined;
+  // Step out below a trunk where no other crown reaches over the visitor.
+  const underCrown = (px: number, py: number, own: typeof trees[number]) =>
+    trees.some(t => t !== own && Math.abs(t.x - px) < 90 && t.y > py && t.y - py < 160);
+  for (const tree of [...trees].sort((a, b) => b.y - a.y)) {
+    const behind = [tree.x / 16, (tree.y - 14) / 16], past = [tree.x / 16, (tree.y + 24) / 16];
+    if (underCrown(tree.x, tree.y + 24, tree)) continue;
+    if (!walkable(behind[0], behind[1]) || !walkable(past[0], past[1])) continue;
+    if (!clearOfStones(tree.x, tree.y - 14) || !clearOfStones(tree.x, tree.y + 24)) continue;
+    // The lawn around the trees is open: start from the nearest stone and use
+    // the overview, where a tap routes across the whole cemetery.
+    const stone = [...stones].sort((a, b) => Math.hypot(a.x - tree.x, a.y - tree.y) - Math.hypot(b.x - tree.x, b.y - tree.y))[0];
+    const start = placed(stone);
+    const span = start && Math.max(640, 32 * (Math.max(Math.abs(start[0] - behind[0]), Math.abs(start[1] - behind[1])) + 12));
+    if (start && route(start[0], start[1], behind[0], behind[1], span).length) {
+      plan = { key: stone.x + ',' + stone.y, start, behind, past };
+      break;
     }
   }
-});
-
-test('walk around a fictional tree', async ({ page }, testInfo) => {
-  await openWalk(page);
-  const hold = async (key: string, ms: number) => {
-    await page.keyboard.down(key);
-    await page.waitForTimeout(ms);
-    await page.keyboard.up(key);
-    await page.waitForTimeout(100);
-  };
-  await hold('ArrowUp', 1333);
-  await hold('ArrowRight', 2333);
-  await page.screenshot({ path: testInfo.outputPath('walking-behind-tree.png') });
+  expect(plan).toBeTruthy();
+  const { key, start, behind, past } = plan!;
+  await page.goto('/#holy-rosary/' + key);
   const canvas = page.locator('#walk-canvas');
-  const behind = await canvas.screenshot();
-  const centerColors = () => canvas.evaluate(el => {
-    const data = (el as HTMLCanvasElement).getContext('2d')!.getImageData(152, 140, 16, 20).data;
+  await canvas.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator('dialog[open]').evaluateAll(dialogs => dialogs.forEach(d => (d as HTMLDialogElement).close()));
+  const overview = (Math.max(grid.width, grid.height) + 4) * 16;
+  for (let i = 0; i < 8 && Number(await canvas.getAttribute('width')) < overview; i++) {
+    await page.locator('#zoom-out').click();
+    await page.waitForTimeout(150);
+  }
+  expect(Number(await canvas.getAttribute('width'))).toBe(overview);
+  // The overview camera is fixed on the middle of the grounds.
+  const left = grid.width * 8 - overview / 2, top = grid.height * 8 - overview / 2;
+  const walkTo = async (to: number[]) => {
+    // Map through the content box: the border alone spans many overview pixels on a phone.
+    const point = await canvas.evaluate((el, [u, v]) => {
+      const c = el as HTMLCanvasElement, rect = c.getBoundingClientRect();
+      return { x: rect.left + c.clientLeft + c.clientWidth * u / c.width, y: rect.top + c.clientTop + c.clientHeight * v / c.height };
+    }, [to[0] * 16 - left, to[1] * 16 - top]);
+    await page.mouse.click(point.x, point.y);
+    // Wait until the visitor stops and the frame settles.
+    let last = '';
+    for (let i = 0; i < 60; i++) {
+      await page.waitForTimeout(250);
+      const now = await canvas.evaluate(el => (el as HTMLCanvasElement).toDataURL());
+      if (now === last) break;
+      last = now;
+    }
+    await page.locator('dialog[open]').evaluateAll(dialogs => dialogs.forEach(d => (d as HTMLDialogElement).close()));
+  };
+  // Colors over the visitor's legs and body, just above the feet. A phone tap
+  // in the overview lands within a few canvas pixels, so allow some slack.
+  const visitorColors = (at: number[], slack = 0) => canvas.evaluate((el, [x, y, d]) => {
+    const data = (el as HTMLCanvasElement).getContext('2d')!.getImageData(x - 8 - d, y - 20 - d, 16 + 2 * d, 20 + 2 * d).data;
     return Array.from({ length: data.length / 4 }, (_, i) => `${data[i * 4]},${data[i * 4 + 1]},${data[i * 4 + 2]}`);
-  });
-  // The trunk is painted over the visitor in the middle of the canvas.
-  const hidden = await centerColors();
+  }, [Math.round(at[0] * 16 - left), Math.round(at[1] * 16 - top), slack]);
+  await walkTo(behind);
+  await page.screenshot({ path: testInfo.outputPath('walking-behind-tree.png') });
+  const behindShot = await canvas.screenshot();
+  // The trunk is painted over the visitor.
+  const hidden = await visitorColors(behind);
   expect(hidden.filter(color => { const [r, g, b] = color.split(',').map(Number); return r > 80 && r > g * 1.25 && g > b; }).length).toBeGreaterThan(10);
   expect(hidden.filter(color => color === '232,180,111')).toHaveLength(0);
-  await hold('ArrowRight', 700);
-  await hold('ArrowDown', 1500);
-  expect((await canvas.screenshot()).equals(behind)).toBe(false);
-  expect((await centerColors()).filter(color => color === '232,180,111').length).toBeGreaterThan(0);
+  await walkTo(past);
+  expect((await canvas.screenshot()).equals(behindShot)).toBe(false);
+  const crop = await canvas.evaluate((el, [x, y]) => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 160;
+    c.getContext('2d')!.drawImage(el as HTMLCanvasElement, x - 80, y - 120, 160, 160, 0, 0, 160, 160);
+    return c.toDataURL();
+  }, [Math.round(past[0] * 16 - left), Math.round(past[1] * 16 - top)]);
+  writeFileSync(testInfo.outputPath('walking-past-tree-crop.png'), Buffer.from(crop.split(',')[1], 'base64'));
+  expect((await visitorColors(past, 4)).filter(color => color === '232,180,111').length).toBeGreaterThan(0);
   await page.screenshot({ path: testInfo.outputPath('walking-past-tree.png') });
 });
 
@@ -207,11 +254,11 @@ test('walk controls move the camera and release cleanly', async ({ page }, testI
 });
 
 test('the published walk includes individual memorials without private survey records', () => {
-  expect(stones).toHaveLength(3052);
   const forms = stones.flatMap(s => s.form ? [s.form] : []);
-  expect(forms).toHaveLength(320);
+  expect(stones).toHaveLength(3062);
+  expect(forms).toHaveLength(446);
   expect(forms.filter(f => f.marker === 'cross')).toHaveLength(20);
-  expect(forms.filter(f => f.flowers)).toHaveLength(100);
+  expect(forms.filter(f => f.flowers)).toHaveLength(111);
   expect(forms.filter(f => f.standing)).toHaveLength(22);
   const measured = stones.filter(s => s.survey);
   expect(measured).toHaveLength(1217);
@@ -250,7 +297,7 @@ test('memorials block feet and leave every mapped lane open', () => {
     if (!path) return;
     for (const d of [-.25, 0, .25]) {
       const u = x+.5+d, v = y+.5;
-      if (!clearOfMemorials(u,v) || !clearOfTrees(u,v) || !clearOfFence(u,v)) blocked.push([x,y]);
+      if (!clearOfMemorials(u,v) || !clearOfTrees(u,v)) blocked.push([x,y]);
     }
   }));
   expect(blocked).toEqual([]);
