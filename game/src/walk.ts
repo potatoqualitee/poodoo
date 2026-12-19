@@ -7,7 +7,7 @@ import { tree } from './oak-art';
 import { fence, fences, ground, trees, treeShadows, treeUndergrowth } from './scenery';
 
 // Coordinates are in grid cells; a small foot box prevents crossing blocked corners.
-export function createWalk(canvas: HTMLCanvasElement) {
+export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
   const ctx = canvas.getContext('2d')!;
   const image = new Image();
   image.src = visitor;
@@ -17,12 +17,39 @@ export function createWalk(canvas: HTMLCanvasElement) {
   let previous = 0, generation = 0;
   const held = new Set<string>();
   const cell = 16;
+  const out = document.querySelector<HTMLButtonElement>('#zoom-out')!;
+  const closer = document.querySelector<HTMLButtonElement>('#zoom-in')!;
+  const scale = document.querySelector<HTMLElement>('#scale')!;
+  // Change the visible world span. Coordinates, speed and the active route
+  // stay in walking cells so zooming never moves the visitor.
+  const spans = [320, 480, 640, 960];
+  // Show the surrounding rows on a direct visit, even at the open crossroads.
+  let level = startWide ? 2 : 0;
+  function zoom(delta: number) {
+    if (active !== 'rosary') return;
+    level = Math.max(0, Math.min(spans.length-1, level+delta));
+    if (canvas.width !== spans[level]) canvas.width = canvas.height = spans[level];
+    out.disabled = level === spans.length-1;
+    closer.disabled = level === 0;
+    const metres = spans[level] / cell * grid.cell_metres;
+    scale.textContent = 'Walking view · ' + metres + ' m across';
+  }
+  out.onclick = () => zoom(1);
+  closer.onclick = () => zoom(-1);
+  let lastWheel = -Infinity;
+  canvas.addEventListener('wheel', event => {
+    if (active !== 'rosary' || event.ctrlKey || event.metaKey || !event.deltaY) return;
+    event.preventDefault();
+    if (event.timeStamp-lastWheel < 180) return;
+    lastWheel = event.timeStamp;
+    zoom(Math.sign(event.deltaY));
+  }, { passive: false });
   let path: ReturnType<typeof route> = [];
   canvas.addEventListener('click', event => {
     if (active !== 'rosary') return;
     const dx = (event.offsetX/canvas.clientWidth-.5)*canvas.width;
     const dy = (event.offsetY/canvas.clientHeight-.5)*canvas.height;
-    path = route(x,y,x+dx/cell,y+dy/cell);
+    path = route(x,y,x+dx/cell,y+dy/cell,canvas.width);
   });
   function frame(now: number, token: number) {
     if (!active || token !== generation) return;
@@ -78,6 +105,12 @@ export function createWalk(canvas: HTMLCanvasElement) {
   }
   const key: Record<string, string> = { ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down', ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right' };
   document.addEventListener('keydown', e => {
+    if (active === 'rosary' && !e.ctrlKey && !e.metaKey && !e.altKey &&
+        ['-', '+', '=', '0'].includes(e.key)) {
+      e.preventDefault();
+      if (!e.repeat) zoom(e.key === '0' ? -level : e.key === '-' ? 1 : -1);
+      return;
+    }
     const direction = key[e.key];
     if (active && direction) { e.preventDefault(); held.add(direction); }
   });
@@ -96,7 +129,9 @@ export function createWalk(canvas: HTMLCanvasElement) {
     const token = ++generation;
     if (!scene) return;
     const home = scene === 'heights';
-    canvas.width = canvas.height = home ? 384 : 320;
+    out.hidden = closer.hidden = home;
+    if (home) canvas.width = canvas.height = 384;
+    else zoom(0);
     canvas.setAttribute('aria-label', home
       ? 'Coastal Heights yard with a red brick house and a maroon Buick in the carport'
       : 'Walking view of Holy Rosary Cemetery');

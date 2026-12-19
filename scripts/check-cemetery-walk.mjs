@@ -60,6 +60,8 @@ try {
       placed: matched.map(s => [west+s.x/px, north-s.y/px].join(',')),
       counts: {
         total: stones.length, reachable: close.length, matched: matched.length,
+        surveyHeights: close.filter(s => s.survey).length,
+        raisedEnds: close.filter(s => s.survey?.endRise).length,
         heights: matched.filter(s => s.form.height != null).length,
         markers: matched.filter(s => s.form.marker).length,
         crosses: matched.filter(s => s.form.marker === 'cross').length,

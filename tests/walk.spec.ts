@@ -88,6 +88,49 @@ async function openWalk(page: Page) {
   return canvas;
 }
 
+test('the title shortcut and the shared link both open the walk', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', {name: 'Walk the cemetery'}).click();
+  const canvas = page.locator('#walk-canvas');
+  await expect(canvas).toHaveAttribute('width', '640');
+  await expect(page).toHaveURL(/#holy-rosary$/);
+  await page.reload();
+  await expect(canvas).toBeVisible();
+  await expect(page.locator('#scale')).toContainText('80 m across');
+  await expect(page.locator('#walk')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Town map' }).click();
+  await expect(page).toHaveURL('/');
+  await expect(page.locator('#map canvas')).toBeVisible();
+});
+
+test('zoom keeps the visitor in place and the walk controls available', async ({ page }, info) => {
+  const canvas = await openWalk(page);
+  const frame = () => canvas.evaluate(el => (el as HTMLCanvasElement).toDataURL());
+  await page.waitForTimeout(300);
+  const entrance = await frame();
+  const out = page.getByRole('button', {name: 'Zoom out'});
+  const closer = page.getByRole('button', {name: 'Zoom in'});
+  await expect(closer).toBeDisabled();
+  for (const metres of [60, 80, 120]) {
+    if (info.project.name.endsWith('mobile')) await out.tap();
+    else if (metres === 60) await out.click();
+    else if (metres === 80) await page.keyboard.press('-');
+    else {
+      await canvas.hover();
+      await page.mouse.wheel(0, 100);
+    }
+    await expect(canvas).toHaveAttribute('width', String(metres*8));
+    await expect(page.locator('#scale')).toContainText(metres + ' m across');
+  }
+  await expect(out).toBeDisabled();
+  await expect(canvas).toBeInViewport({ratio: 1});
+  await page.screenshot({path: info.outputPath('walking-zoomed.png')});
+  await closer.click();
+  await expect(canvas).toHaveAttribute('width', '640');
+  await page.keyboard.press('0');
+  await expect.poll(async () => (await frame()) === entrance).toBe(true);
+});
+
 test('walking fits smaller screens in both orientations', async ({ page }, testInfo) => {
   const sizes = testInfo.project.name === 'mobile'
     ? [[320, 568], [568, 320], [375, 667], [667, 375]]
@@ -148,6 +191,10 @@ test('the published walk includes individual memorials without private survey re
   expect(forms.filter(f => f.marker === 'cross')).toHaveLength(20);
   expect(forms.filter(f => f.flowers)).toHaveLength(100);
   expect(forms.filter(f => f.standing)).toHaveLength(22);
+  const measured = stones.filter(s => s.survey);
+  expect(measured).toHaveLength(1217);
+  expect(measured.every(s => !s.form && s.survey!.height >= .11 && s.survey!.height <= 1.55)).toBe(true);
+  expect(measured.filter(s => s.survey!.endRise)).toHaveLength(9);
   const allowed = new Set(['height','marker','markerHeight','dark','flowers','flowerOffset','standing','end']);
   expect(forms.every(f => Object.keys(f).every(k => allowed.has(k)))).toBe(true);
   expect(roadsideCross).toBeTruthy();
@@ -169,6 +216,7 @@ test('memorials block feet and leave every mapped lane open', () => {
 });
 test('route to a memorial stops beside it and returns along open ground', () => {
   const x = grid.spawn[0]+.5, y = grid.spawn[1]+.5;
+  expect(route(x,y,x,y+16,960)[0]).toEqual([x,y+16]);
   const nearest = stones.slice().sort((a,b) =>
     Math.hypot(a.x/16-x,a.y/16-y)-Math.hypot(b.x/16-x,b.y/16-y))[0];
   const u = nearest.x/16, v = nearest.y/16;

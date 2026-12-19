@@ -28,9 +28,10 @@ does not identify the individual contributor for each geometry.
 https://creativecommons.org/licenses/by/4.0/
 
 The Holy Rosary walk is an artistic reconstruction. Visual references include
-USGS NAIP aerial imagery and Google Street View (June 2022). Positions, heights
-and decorations are approximate. The walk does not identify burials or verify
-real-world access.
+USGS NAIP aerial imagery, Google Street View (June 2022) and USGS Bayou Nezpique
+lidar (April 2018), distributed by NOAA. Positions, heights and decorations
+are approximate. The walk does not identify burials or verify real-world access.
+https://www.fisheries.noaa.gov/inport/item/60158
 
 The map license applies to the geographic database. Software and font
 license notices follow.

@@ -13,8 +13,8 @@ type Point = [number, number];
 
 // Flood the visible area at 2 px intervals. Return a stack with the next step
 // last. An occupied destination resolves to its nearest reachable neighbour.
-export function route(x: number, y: number, goalX: number, goalY: number): Point[] {
-  const radius = 80, size = 2*radius+1, step = 1/8;
+export function route(x: number, y: number, goalX: number, goalY: number, viewPixels = 320): Point[] {
+  const radius = Math.ceil(viewPixels/4), size = 2*radius+1, step = 1/8;
   const start = radius*size+radius;
   const parent = new Int32Array(size*size).fill(-1);
   const queue = new Int32Array(size*size);

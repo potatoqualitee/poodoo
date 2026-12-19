@@ -75,6 +75,31 @@ Grass, highlights and shadows can bias the estimated shade. The shade trees,
 fences and building finishes are illustrative. The scene cannot establish a
 plot identity, grave count, material or inscription.
 
+### Interior height estimates
+
+The [relief file](../world/holy-rosary-relief.json) pairs walking pixel centres
+with estimated slab heights in centimetres. A fourth number gives the extra
+rise of a narrow group of returns at the west (negative) or east (positive)
+end. Render these as plain raised edges. Their shapes and any symbols remain
+unresolved. Street observations take priority. Neither source changes collision
+geometry or the grid.
+
+The [USGS Bayou Nezpique survey](https://www.fisheries.noaa.gov/inport/item/60158)
+predates the street views. Use the April 2018 block 6 COPC tiles 15RWP6820
+and 15RWP6920 from NOAA in NAD83(2011) / UTM zone 15N. With NumPy, SciPy,
+laspy, lazrs and pyproj installed, run `python scripts/measure-memorials.py --test`
+then `python scripts/measure-memorials.py path/to/6820.copc.laz path/to/6920.copc.laz`.
+The script writes `review/holy-rosary-relief.json`. Check the candidate against
+the aerial rows before replacing the published file.
+
+Local shifts align groups of footprints with raised surfaces. The estimator
+requires a level top sampled on both halves, lower edges and a consistent
+nearby ground level. It supplied 1,217 additional estimates. On 110 overlapping
+stones, the median absolute difference from photo estimates was 12 cm and the
+90th percentile was 29 cm. Both measurements can be biased by neighbouring
+stones, ground slope, shadows, alignment and changes between surveys. This
+comparison measures agreement between methods, without ground truth.
+
 ### Individual surface review (local only)
 
 Use the same USGS export extent with size=3040,2080 as `review/site8.jpg`.

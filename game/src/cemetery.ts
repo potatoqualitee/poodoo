@@ -1,4 +1,5 @@
 import scene from '../../world/holy-rosary-scene.json' with { type: 'json' };
+import relief from '../../world/holy-rosary-relief.json' with { type: 'json' };
 import detail from '../../world/holy-rosary-detail.json' with { type: 'json' };
 import grid from '../../world/generated/holy-rosary-tiles.json' with { type: 'json' };
 import { trees, fences } from './scenery';
@@ -35,6 +36,7 @@ declare const __STREET_FORMS__: Record<string, StreetForm> | null;
 const streetForms = typeof __STREET_FORMS__ === 'undefined' ? null : __STREET_FORMS__;
 type Stone = {
   form?: StreetForm;
+  survey?: { height: number; endRise: number };
   x: number;
   y: number;
   tone: number;
@@ -44,14 +46,18 @@ type Stone = {
   gray: number;
 };
 export const stones: Stone[] = [];
+// Match only the original walking coordinates. A positive rise is on the east.
+const surfaces = new Map(relief.map(([x, y, cm, end = 0]) =>
+  [y*grid.width*16+x, { height: cm/100, endRise: end/100 }]));
 const rows = new Map<number, Stone[]>();
 const lines = [...detail.roads, ...detail.walks].map(([a,b,c,d], i) => ({
   x: eastPx(a), y: southPx(b), dx: eastPx(c)-eastPx(a), dy: southPx(d)-southPx(b),
   width: i < detail.roads.length ? 44 : 12
 }));
 
-function addStone(data: Omit<Stone, 'tone'>) {
-  const stone = { ...data, tone: Math.max(0, Math.min(5, Math.round((data.gray-140)/22))) };
+function addStone(data: Omit<Stone, 'tone' | 'survey'>) {
+  const survey = data.form ? undefined : surfaces.get(data.y*grid.width*16+data.x);
+  const stone = { ...data, survey, tone: Math.max(0, Math.min(5, Math.round((data.gray-140)/22))) };
   const row = Math.floor(stone.y/16);
   stones.push(stone);
   if (!rows.has(row)) rows.set(row, []);
@@ -227,8 +233,8 @@ function monument(ctx: CanvasRenderingContext2D, x: number, y: number, stone: St
   const {tone, length, width, gray} = stone;
   const [light,face,front,side,ink] = stoneColors[tone];
   const top = `rgb(${gray},${gray},${gray-3})`;
-  const h = stone.form?.height !== undefined ? Math.max(1, Math.round(stone.form.height*scale))
-    : 2;
+  const height = stone.form?.height ?? stone.survey?.height;
+  const h = height === undefined ? 2 : Math.max(1, Math.round(height*scale));
   const left = -Math.floor(length/2), back = -Math.floor(width/2);
   const offset = (i: number) => tilt(stone,i);
   const box = (color: string, a: number, b: number, w: number, d: number) => {
@@ -240,19 +246,12 @@ function monument(ctx: CanvasRenderingContext2D, x: number, y: number, stone: St
   for (let i=left; i<left+length; i++) {
     const v = back+offset(i);
     box(ink,i,v,1,width+1);
-    box(i < left+length-2 ? front : side,i,v,1,width);
+    box(i < left+length-2 ? front : side,i,v+width-h,1,h);
     if (h>3) box(side,i,v+width-1,1,1);
     box(top,i,v-h,1,width);
     box(light,i,v-h,1,1);
     if (i===left+length-1) box(front,i,v-h,1,width);
   }
-  const form = stone.form;
-  if (!form) return;
-  // The photographed end can vary across the same row. Keep raised details
-  // inside the footprint and sort the whole monument by its ground contact.
-  const east = form.end === 'E';
-  const a = form.standing ? 0 : east ? left+length-4 : left+3;
-  const foot = offset(a)-h;
   if (h >= 5) {
     for (let i=left; i<left+length; i++) {
       const edge = back+width+offset(i)-h;
@@ -261,6 +260,23 @@ function monument(ctx: CanvasRenderingContext2D, x: number, y: number, stone: St
       if (h >= 9) box(front,i,back+width+offset(i)-2,1,2);
     }
   }
+  // A cluster of high returns supports a raised edge, but no specific symbol.
+  const end = stone.survey?.endRise;
+  if (end) {
+    const u = end > 0 ? left+length-4 : left+1;
+    const d = Math.round(Math.abs(end)*scale);
+    const v = offset(u)-h-d;
+    box(ink,u,v,3,d+1);
+    box(front,u,v,2,d);
+    box(light,u,v,3,1);
+  }
+  const form = stone.form;
+  if (!form) return;
+  // The photographed end can vary across the same row. Keep raised details
+  // inside the footprint and sort the whole monument by its ground contact.
+  const east = form.end === 'E';
+  const a = form.standing ? 0 : east ? left+length-4 : left+3;
+  const foot = offset(a)-h;
   const rise = Math.round((form.markerHeight ?? 1)*scale);
   if (form.marker === 'cross') {
     const high = Math.min(13,Math.max(7,rise));

@@ -6,6 +6,7 @@ import { createWalk } from './walk';
 const cover = document.querySelector<HTMLElement>('#cover')!;
 const atlas = document.querySelector<HTMLElement>('#atlas')!;
 const open = document.querySelector<HTMLButtonElement>('#open')!;
+const visit = document.querySelector<HTMLAnchorElement>('#visit')!;
 const town = document.querySelector<HTMLButtonElement>('#town')!;
 const rosary = document.querySelector<HTMLButtonElement>('#rosary')!;
 const back = document.querySelector<HTMLButtonElement>('#back')!;
@@ -17,7 +18,12 @@ const map = document.querySelector<HTMLElement>('#map')!;
 let walk: ReturnType<typeof createWalk> | undefined;
 let showView: ((zoom: boolean) => void) | undefined;
 
+function leaveCemetery() {
+  if (location.hash === visit.hash) history.replaceState(null, '', location.pathname + location.search);
+}
+
 function selectView(zoom: boolean) {
+  leaveCemetery();
   walk?.(false);
   walking.hidden = true;
   map.hidden = false;
@@ -28,7 +34,7 @@ function selectView(zoom: boolean) {
   rosary.setAttribute('aria-pressed', String(zoom));
 }
 
-open.hidden = false;
+open.hidden = visit.hidden = false;
 open.onclick = async () => {
   open.disabled = true;
   open.textContent = 'Loading…';
@@ -44,8 +50,13 @@ open.onclick = async () => {
     }
     cover.hidden = true;
     atlas.hidden = false;
-    selectView(false);
-    town.focus({ preventScroll: true });
+    if (location.hash === visit.hash) {
+      enterWalk('rosary', true);
+      walkButton.focus({ preventScroll: true });
+    } else {
+      selectView(false);
+      town.focus({ preventScroll: true });
+    }
   } catch (reason) {
     console.error(reason);
     error.hidden = false;
@@ -60,32 +71,45 @@ town.onclick = () => selectView(false);
 rosary.onclick = () => selectView(true);
 walkButton.onclick = () => enterWalk('rosary');
 heights.onclick = () => enterWalk('heights');
-function enterWalk(scene: 'rosary' | 'heights') {
+function enterWalk(scene: 'rosary' | 'heights', startWide = false) {
   if (!walk) {
     const canvas = document.createElement('canvas');
     canvas.id = 'walk-canvas';
     canvas.setAttribute('role', 'img');
     walking.append(canvas);
-    walk = createWalk(canvas);
+    walk = createWalk(canvas, startWide);
   }
   map.hidden = true;
   walking.hidden = false;
   town.setAttribute('aria-pressed', 'false');
   rosary.setAttribute('aria-pressed', 'false');
   const home = scene === 'heights';
+  if (home) leaveCemetery();
+  else if (location.hash !== visit.hash) history.replaceState(null, '', visit.hash);
   walkButton.setAttribute('aria-pressed', String(!home));
   heights.setAttribute('aria-pressed', String(home));
-  document.querySelector<HTMLElement>('#scale')!.textContent = home ? 'Coastal Heights' : 'Walking view';
+  if (home) document.querySelector<HTMLElement>('#scale')!.textContent = 'Coastal Heights';
   document.querySelector<HTMLElement>('#walk-hint')!.textContent = home
     ? 'Walk up to the house or down the drive.' : 'Tap to walk · Estimated layout';
   walk(scene);
 }
 back.onclick = () => {
+  leaveCemetery();
   walk?.(false);
   atlas.hidden = true;
   cover.hidden = false;
   open.focus({ preventScroll: true });
 };
+function followCemeteryLink() {
+  if (location.hash === visit.hash) {
+    if (atlas.hidden) open.click();
+    else enterWalk('rosary');
+  } else if (walkButton.getAttribute('aria-pressed') === 'true' && !atlas.hidden) {
+    back.click();
+  }
+}
+window.addEventListener('hashchange', followCemeteryLink);
+followCemeteryLink();
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && !atlas.hidden) back.click();
   if (event.key === 'Enter' && document.activeElement === document.body && !cover.hidden) open.click();
