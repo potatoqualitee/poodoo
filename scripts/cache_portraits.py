@@ -1,4 +1,6 @@
 import hashlib
+import os
+import shutil
 import sqlite3
 import tempfile
 import subprocess
@@ -18,7 +20,9 @@ class Direct(HTTPRedirectHandler):
 def thumbnail(data):
     if not data.startswith((b'\xff\xd8', b'\x89PNG', b'RIFF', b'GIF8')):
         return None
-    return subprocess.run(['magick', '-limit', 'memory', '64MiB', '-[0]', '-auto-orient',
+    # Ubuntu packages ImageMagick 6 as convert, Windows uses magick.
+    command = 'magick' if os.name == 'nt' or shutil.which('magick') else 'convert'
+    return subprocess.run([command, '-limit', 'memory', '64MiB', '-[0]', '-auto-orient',
                            '-thumbnail', '144x180>', '-strip', '-quality', '82', 'jpg:-'],
                           input=data, capture_output=True, timeout=15, check=True).stdout
 

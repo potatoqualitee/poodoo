@@ -12,7 +12,7 @@ Choose **Explore map** to see 2.8 km of Kaplan from west to east, including the 
 
 Use **Town map** to zoom back out or **Back to title** to return to the cover. On a keyboard, press **Enter** on the cover and **Esc** on the map. If the main site is down, [open the backup site](https://poodoo-9ar.pages.dev/).
 
-Choose **Walk the cemetery** on the title screen or **Walk Holy Rosary** on the map. The [direct link](https://poodoo.town/#holy-rosary) opens at the provisional starting point with 80 metres in view. Tap a destination to walk around obstacles, use the arrow keys or WASD, or hold an on-screen direction. Use **−** and **+** on the pad or keyboard, or scroll over the walk, to see 40, 60, 80 or 120 metres across. Press **0** for the closest view.
+Choose **Walk the cemetery** on the title screen or **Walk Holy Rosary** on the map. The [direct link](https://poodoo.town/#holy-rosary) opens at the provisional starting point with 80 metres in view. Tap a destination to walk around obstacles, use the arrow keys or WASD, or hold an on-screen direction. Use **−** and **+** on the pad or keyboard, or scroll over the walk, to see 40, 60, 80 or 120 metres across. Zoom out once more to see the entire cemetery. Press **0** for the closest view.
 
 The [cemetery layout](docs/map.md#holy-rosary-detail-and-visual-alignment) estimates individual stone positions and shades from aerial imagery. Street views inform visible heights, markers and flowers. A laser survey supplies additional height estimates in the interior. The walk is an artistic reconstruction. It cannot establish burial locations or physical access. The shade trees and fences are fictional.
 

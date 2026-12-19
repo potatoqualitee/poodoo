@@ -26,7 +26,7 @@ function normalize(text: string) {
   return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
-export function setupDirectory(cards: Survey, preview: (entry: Entry, walk: () => void) => void, pause: () => number[], visit: (person: Memorial) => void) {
+export function setupDirectory(cards: Survey, preview: (entry: Entry, marker: number[], walk: () => void) => void, pause: () => number[], visit: (person: Memorial) => void) {
   const button = document.querySelector<HTMLButtonElement>('#find-person')!;
   const dialog = document.querySelector<HTMLDialogElement>('#directory')!;
   const input = dialog.querySelector<HTMLInputElement>('input[type="search"]')!;
@@ -51,7 +51,7 @@ export function setupDirectory(cards: Survey, preview: (entry: Entry, walk: () =
       match.className = 'walk-to';
       match.textContent = 'Walk to ' + person.name;
       const area = document.createElement('small');
-      area.textContent = metres + ' m away · Estimated location';
+      area.textContent = metres + ' m away';
       if (person.entry.matches.length) {
         area.textContent += ' · Obituary available';
         match.dataset.obituary = 'true';
@@ -68,7 +68,7 @@ export function setupDirectory(cards: Survey, preview: (entry: Entry, walk: () =
         open.setAttribute('aria-haspopup', 'dialog');
         open.onclick = () => {
           const entry = { ...person.entry, matches: [record] };
-          preview(entry, () => {
+          preview(entry, person.marker, () => {
             dialog.close();
             visit({ ...person, entry });
           });

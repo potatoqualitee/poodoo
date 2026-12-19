@@ -1,4 +1,4 @@
-import { cemeteryGround, cemeteryObjects } from './cemetery';
+import { cemeteryGround, cemeteryObjects, stones } from './cemetery';
 import { cards, setupCards, setupArrival } from './memorial-card';
 import grid from '../../world/generated/holy-rosary-tiles.json';
 import visitor from './visitor-walk.png';
@@ -24,18 +24,25 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
   let previous = 0, pending = 0;
   const held = new Map<string, string>();
   const cell = 16;
+  const overview = (Math.max(grid.width, grid.height) + 4) * cell;
+  function cameraOrigin() {
+    const fixed = canvas.width === overview;
+    const cx = fixed ? grid.width * cell / 2 : Math.round(x * cell);
+    const cy = fixed ? grid.height * cell / 2 : Math.round(y * cell);
+    return [cx - canvas.width / 2, cy - canvas.height / 2];
+  }
   const closeCard = setupCards(canvas, () => active === 'rosary'
-    ? [Math.round(x*cell) - canvas.width/2, Math.round(y*cell) - canvas.height/2] : undefined,
+    ? cameraOrigin() : undefined,
     (entry, marker) => {
       stopWalking();
-      arrival.show(entry, () => visit({entry, name: entry.text, marker, stop: marker.map(n => n/cell)}));
+      arrival.show(entry, marker, () => visit({entry, name: entry.text, marker, stop: marker.map(n => n/cell)}));
     });
   const out = document.querySelector<HTMLButtonElement>('#zoom-out')!;
   const closer = document.querySelector<HTMLButtonElement>('#zoom-in')!;
   const scale = document.querySelector<HTMLElement>('#scale')!;
   // Change the visible world span. Coordinates, speed and the active route
   // stay in walking cells so zooming never moves the visitor.
-  const spans = [320, 480, 640, 960];
+  const spans = [320, 480, 640, 960, overview];
   // Show the surrounding rows on a direct visit, even at the open crossroads.
   let level = startWide ? 2 : 0;
   function zoom(delta: number) {
@@ -46,7 +53,7 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     out.disabled = level === spans.length-1;
     closer.disabled = level === 0;
     const metres = spans[level] / cell * grid.cell_metres;
-    scale.textContent = 'Walking view · ' + metres + ' m across';
+    scale.textContent = (canvas.width === overview ? 'Full cemetery' : 'Walking view') + ' · ' + metres + ' m across';
     wake();
   }
   out.onclick = () => zoom(1);
@@ -98,9 +105,14 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
   canvas.addEventListener('click', event => {
     if (active !== 'rosary') return;
     stopVisit();
-    const dx = (event.offsetX/canvas.clientWidth-.5)*canvas.width;
-    const dy = (event.offsetY/canvas.clientHeight-.5)*canvas.height;
-    path = route(x,y,x+dx/cell,y+dy/cell,canvas.width);
+    const [left, top] = cameraOrigin();
+    const u = (left + event.offsetX / canvas.clientWidth * canvas.width) / cell;
+    const v = (top + event.offsetY / canvas.clientHeight * canvas.height) / cell;
+    // The visitor may be on the opposite edge of the overview.
+    const span = canvas.width === overview
+      ? Math.max(640, 32 * (Math.max(Math.abs(x-u), Math.abs(y-v)) + 12))
+      : canvas.width;
+    path = route(x,y,u,v,span);
     wake();
   });
   function wake() {
@@ -167,14 +179,15 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     return tile;
   }
   function drawGround(left: number, top: number) {
+    // Cache every visible section while walking in the fixed overview.
+    const limit = canvas.width === overview ? (Math.ceil(overview / size) + 1) ** 2 : 20;
     for (let y = Math.floor(top/size)*size; y < top+canvas.height; y += size) {
       for (let x = Math.floor(left/size)*size; x < left+canvas.width; x += size) {
         const key = x + ',' + y;
         const tile = sections.get(key) ?? groundSection(x-gutter, y-gutter);
-        // The widest view spans at most 4 × 4 sections. Keep one spare row.
         sections.delete(key);
         sections.set(key, tile);
-        if (sections.size > 20) sections.delete(sections.keys().next().value!);
+        if (sections.size > limit) sections.delete(sections.keys().next().value!);
         ctx.drawImage(tile, gutter, gutter, size, size, x-left, y-top, size, size);
       }
     }
@@ -201,7 +214,7 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
       const angle = Math.atan2(y - oldY, x - oldX);
       facing = [2, 5, 0, 4, 1, 6, 3, 7][(Math.round(angle / (Math.PI / 4)) + 8) % 8];
     }
-    const left = Math.round(x * cell) - canvas.width / 2, top = Math.round(y * cell) - canvas.height / 2;
+    const [left, top] = cameraOrigin();
     ctx.imageSmoothingEnabled = false;
     drawGround(left, top);
     const objects = visibleTrees(left, top, canvas.width, canvas.height).map(t => ({
@@ -215,7 +228,7 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
         ctx.fillRect(Math.round(path[i][0]*cell-left)-1,Math.round(path[i][1]*cell-top)-1,3,3);
       }
     }
-    objects.push({ depth: y * cell, draw: () => drawVisitor(canvas.width / 2, canvas.height / 2, (x-oldX)*cell, (y-oldY)*cell) });
+    objects.push({ depth: y * cell, draw: () => drawVisitor(Math.round(x*cell)-left, Math.round(y*cell)-top, (x-oldX)*cell, (y-oldY)*cell) });
     objects.sort((a, b) => a.depth - b.depth).forEach(object => object.draw());
     if (destination) {
       const [px,py] = destination.marker;
@@ -236,8 +249,22 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
         arrived = true;
         if (destination.entry.matches.length) {
           closeCard();
-          arrival.show(destination.entry);
+          arrival.show(destination.entry, destination.marker);
         }
+      }
+    }
+    if (canvas.width === overview) {
+      // Keep the pointer above the visitor and distinct from the gold destination ring.
+      const px = Math.round(x * cell) - left;
+      const py = Math.round(y * cell) - top - 40;
+      const unit = Math.round(overview / 180);
+      function stripe(row: number, halfWidth: number, color: string) {
+        ctx.fillStyle = color;
+        ctx.fillRect(px - halfWidth * unit, py - row * unit, 2 * halfWidth * unit, unit);
+      }
+      for (let row = 1; row <= 7; row++) {
+        stripe(row, Math.min(row, 6), '#171532');
+        if (row >= 3 && row <= 6) stripe(row, row - 2, row === 6 ? '#edffff' : '#22eaff');
       }
     }
     if (x !== oldX || y !== oldY) closeCard();
@@ -248,7 +275,7 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
   };
   document.addEventListener('keydown', e => {
-    if (directory.dialog.open || arrival.dialog.open) return;
+    if (document.querySelector("dialog[open]")) return;
     if (active === 'rosary' && !e.ctrlKey && !e.metaKey && !e.altKey &&
         ['-', '+', '=', '0'].includes(e.key)) {
       e.preventDefault();
@@ -278,13 +305,38 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     button.addEventListener('pointercancel', release);
     button.addEventListener('lostpointercapture', release);
   });
-  return (scene: typeof active) => {
+  function focusStone(key: string, index: number) {
+    const stone = stones.find(s => s.x + ',' + s.y === key);
+    if (!stone) return;
+    const marker = [stone.x, stone.y];
+    const entries = cards[key] ?? [];
+    const entry = entries[index] ?? (entries.length === 1 ? entries[0] : undefined);
+    const name = entry?.matches[0]?.name || entry?.text || entries.map(e => e.text).join(' · ') || 'Stone ' + key;
+    // Place the visitor on clear ground beside the marker, keeping the ring visible.
+    for (let radius = 12; radius <= 96; radius += 4) {
+      for (let i = 0; i < 16; i++) {
+        const angle = i * Math.PI / 8;
+        const u = (stone.x + radius * Math.sin(angle)) / cell;
+        const v = (stone.y + radius * Math.cos(angle)) / cell;
+        if (!walkable(u, v)) continue;
+        x = u;
+        y = v;
+        zoom(-level);
+        destination = { marker, name, stop: [x,y], entry: entry ?? { text: name, reported: false, matches: [] } };
+        arrived = true;
+        return;
+      }
+    }
+    status.value = 'No clear ground near this stone';
+  }
+
+  return (scene: typeof active, stone?: string, index = NaN) => {
     held.clear();
     path = [];
     stopVisit();
     directory.dialog.close();
     directory.button.hidden = scene !== 'rosary' || !Object.keys(cards).length;
-    if (active === scene) { wake(); return; }
+    if (active === scene && !stone) { wake(); return; }
     if (active) directions[active] = facing;
     closeCard();
     active = scene;
@@ -296,7 +348,10 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     const home = scene === 'heights';
     out.hidden = closer.hidden = home;
     if (home) canvas.width = canvas.height = 384;
-    else zoom(0);
+    else {
+      zoom(0);
+      if (stone) focusStone(stone, index);
+    }
     canvas.setAttribute('aria-label', home
       ? 'Coastal Heights yard with a red brick house and a maroon Buick in the carport'
       : 'Walking view of Holy Rosary Cemetery');

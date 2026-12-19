@@ -23,7 +23,7 @@
     "test": "node scripts/python.mjs -m unittest discover -s tests -v && node --test tests/preview-cleanup.mjs tests/forms.mjs tests/kaplan-art.mjs tests/kaplan-skills.mjs tests/cottage.mjs",
     "test:e2e": "npm run build && playwright test",
     "check": "npm run check:forms && npm test && npm run test:e2e",
-    "deploy": "npm run check && node scripts/check-site.mjs && npx --yes wrangler@4.176.0 deploy --name poodoo-town --assets game/dist --domain poodoo.town --compatibility-date 2026-12-18 && npx --yes wrangler@4.176.0 pages deploy game/dist --project-name poodoo --branch main --commit-message \"Poodoo Prairie\" --commit-dirty=true",
+    "deploy": "npm run check && node scripts/check-site.mjs && npx --yes wrangler@4.176.0 deploy --config wrangler.town.jsonc --keep-vars --domain poodoo.town && npx --yes wrangler@4.176.0 pages deploy game/dist --project-name poodoo --branch main --commit-message \"Poodoo Prairie\" --commit-dirty=true",
     "test:live": "playwright test --config playwright.live.config.ts"
   },
   "dependencies": {

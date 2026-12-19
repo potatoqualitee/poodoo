@@ -59,6 +59,7 @@ def cards(folder, portraits=None):
             if trusted(image, 'cdn.tukioswebsites.com'):
                 local = portraits / (hashlib.sha256(image.encode()).hexdigest() + '.jpg')
                 if local.is_file():
+                    match['photoKey'] = local.stem
                     match['photo'] = base64.b64encode(local.read_bytes()).decode()
             entry['matches'].append(match)
     return result

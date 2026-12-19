@@ -99,6 +99,8 @@ def checked_update(previous, candidate):
                 replacement = next(m for m in current['matches'] if m['url'] == match['url'])
                 if match.get('photo') and not replacement.get('photo'):
                     replacement['photo'] = match['photo']
+                    if 'photoKey' in match:
+                        replacement['photoKey'] = match['photoKey']
                 if any(match.get(k) and not replacement.get(k) for k in ('birth', 'death', 'obituary')):
                     raise ValueError('Existing content missing')
         if any(not entry['matches'] for entry in remaining):

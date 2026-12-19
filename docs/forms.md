@@ -27,4 +27,14 @@ export const onRequestPost = protectedPost('contact', submit);
 
 Export a default `submit(form, context)` function from `server/contact.mjs` that validates fields and returns a Response. Keep all submission effects inside it. Set the server secret `TURNSTILE_SECRET` and the exact frontend hostname `TURNSTILE_HOSTNAME` per deployment. The wrapper checks [Cloudflare Siteverify](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/) before invoking the handler. Never bundle the secret.
 
-The current preview has no forms. Before shipping the first one, wire the same guarded POST route into the assets-only Worker as well as Pages Functions. Test both deployments with valid, missing and rejected tokens. The hook does not configure hosting, provision keys or verify live traffic.
+## Cemetery corrections
+
+Bind a private Cloudflare KV namespace as `CORRECTIONS` on Pages and the town Worker. Set `TURNSTILE_SITEKEY`, `TURNSTILE_SECRET` and the exact `TURNSTILE_HOSTNAME` on each host. Preserve the KV binding when deploying the Worker. Check both hosts with valid, missing and rejected tokens before enabling live collection.
+
+The form loads verification on demand. Without configuration visitors can copy a report for manual sharing. Review keys beginning with `correction:` in KV. Each value holds a stone coordinate and the visitor's message. Remove reports after review.
+
+## Correction email
+
+The separate scheduled Worker in `wrangler.mail.jsonc` checks the shared inbox every five minutes. Set its `CORRECTION_RECIPIENT` secret to a verified destination. Deploy mail changes separately with `npx wrangler@4.176.0 deploy --config wrangler.mail.jsonc`. Site deployments leave it running.
+
+Each report retains its original value. KV metadata holds the email ID accepted by Cloudflare. Reports without that ID are retried. If delivery succeeds but recording the ID fails, a duplicate may arrive with the same report ID.

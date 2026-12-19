@@ -122,11 +122,33 @@ test('zoom keeps the visitor in place and the walk controls available', async ({
     await expect(canvas).toHaveAttribute('width', String(metres*8));
     await expect(page.locator('#scale')).toContainText(metres + ' m across');
   }
+  await out.click();
+  const width = (Math.max(grid.width, grid.height) + 4) * 16;
+  await expect(canvas).toHaveAttribute('width', String(width));
+  await expect(page.locator('#scale')).toContainText('Full cemetery');
+  // Both outermost terrain columns must be visible at their world positions.
+  await expect.poll(() => canvas.evaluate((el, grid) => {
+    const view = el as HTMLCanvasElement;
+    const ctx = view.getContext('2d')!;
+    const pixel = (x: number, y: number) => ctx.getImageData(x,y,1,1).data.join();
+    return [1, grid.width - 2].every(col => {
+      const row = grid.terrain.findIndex(line => line[col]);
+      return pixel(view.width/2 + (col+.5-grid.width/2)*16,
+        view.height/2 + (row+.5-grid.height/2)*16) !== pixel(0,0);
+    });
+  }, grid)).toBe(true);
   await expect(out).toBeDisabled();
   await expect(canvas).toBeInViewport({ratio: 1});
   await page.screenshot({path: info.outputPath('walking-zoomed.png')});
+  const pointerAtSpawn = () => canvas.evaluate((el, grid) => {
+    const view = el as HTMLCanvasElement;
+    const x = view.width/2 + (grid.spawn[0]+.5-grid.width/2)*16;
+    const y = view.height/2 + (grid.spawn[1]+.5-grid.height/2)*16;
+    return view.getContext('2d')!.getImageData(x,y-112,1,1).data.join();
+  }, grid);
+  expect(await pointerAtSpawn()).toBe('34,234,255,255');
   await closer.click();
-  await expect(canvas).toHaveAttribute('width', '640');
+  await expect(canvas).toHaveAttribute('width', '960');
   await page.keyboard.press('0');
   await expect.poll(async () => (await frame()) === entrance).toBe(true);
 });

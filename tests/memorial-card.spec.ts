@@ -17,15 +17,30 @@ test('inspect a stone offline and dismiss the card', async ({page,context}, info
              y:rect.top+el.clientTop+el.clientHeight*(.5+95/el.height) };
   });
   const panel = page.locator('#memorial-card');
-  if (info.project.use.hasTouch) {
-    const session = await context.newCDPSession(page);
-    await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
-    await panel.waitFor({state:'visible'});
-    await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  } else {
-    await page.mouse.move(point.x,point.y);
+  async function inspectStone() {
+    if (info.project.use.hasTouch) {
+      const session = await context.newCDPSession(page);
+      await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+      await panel.waitFor({state:'visible'});
+      await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    } else {
+      await page.mouse.move(point.x,point.y);
+    }
+    await panel.waitFor({state:'visible', timeout:3000});
   }
-  await panel.waitFor({state:'visible', timeout:3000});
+  await inspectStone();
+  await expect(panel).not.toContainText('Estimated location');
+  await panel.getByRole('button', {name:'Report a mistake'}).click();
+  const report = page.locator('#correction');
+  await expect(report).toContainText('1253,647');
+  await expect(report).toContainText('Sending is unavailable');
+  await report.locator('textarea').pressSequentially('Was 10 days');
+  await expect(report.locator('textarea')).toHaveValue('Was 10 days');
+  await expect(report.locator('select')).toBeVisible();
+  await report.screenshot({path: info.outputPath('correction.png')});
+  await report.getByText('Close').click();
+  await expect(report).toBeHidden();
+  await inspectStone();
   await expect.poll(() => panel.evaluate(el => {
     const img = el.querySelector('img');
     return Boolean(img?.naturalWidth && el.querySelector('button')
@@ -57,6 +72,9 @@ test('inspect a stone offline and dismiss the card', async ({page,context}, info
   expect(await reader.locator('h2').textContent() === expected.name).toBe(true);
   const dates = await reader.locator('time').evaluateAll(nodes => nodes.map(n => n.getAttribute('datetime')));
   expect(dates.length === 2 && dates[0] === expected.birth && dates[1] === expected.death).toBe(true);
+  await reader.locator('.report').click();
+  expect(await report.locator('option:checked').textContent() === expected.name).toBe(true);
+  await report.getByText('Close').click();
   await page.keyboard.press('End');
   if (info.project.use.hasTouch) await reader.getByRole('button', {name:'Close'}).tap();
   else await page.keyboard.press('Escape');
@@ -150,4 +168,17 @@ test('incomplete survey labels remain searchable without placeholder punctuation
     await search.fill(term);
     await expect(page.locator('#matches')).toHaveText('No matching names');
   }
+});
+
+test('email link highlights the selected grave on entry', async ({page}, info) => {
+  const entries = JSON.parse(readFileSync('world/holy-rosary-memorials.json', 'utf8'))['1253,647'];
+  const index = entries.findIndex((entry: {matches: unknown[]}) => entry.matches.length);
+  const name = entries[index].matches[0].name;
+  await page.goto('/#holy-rosary/1253,647/' + index);
+  const status = page.locator('#visit-status');
+  await expect.poll(() => status.evaluate((el, name) => el.textContent === 'Near ' + name, name)).toBe(true);
+  await page.screenshot({path: info.outputPath('linked-grave.png'), mask: [status]});
+  await page.locator('#back').click();
+  await expect(page.locator('#cover')).toBeVisible();
+  expect(new URL(page.url()).hash).toBe('');
 });

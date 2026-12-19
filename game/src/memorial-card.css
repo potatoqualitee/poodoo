@@ -109,9 +109,62 @@ body:has(#arrival[open]) { overflow: hidden; }
   #arrival .reader-actions { position: static; }
 }
 
+#memorial-card > small:first-child,
+#memorial-card section:first-child > :first-child { padding-right: 36px; min-height: 32px; }
 #memorial-card section + section {
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid #ae935c88;
 }
 #memorial-card section small { margin-top: 4px; }
+#arrival .reader-actions small { position: relative; padding-inline: 22px; }
+#arrival button.report, #memorial-card button.report {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: #decba1;
+  font: 20px/1 "Segoe UI Symbol", sans-serif;
+}
+#arrival button.report { top: -10px; right: calc(4px - var(--inset)); color: #806541; }
+#arrival button.report:hover, #memorial-card button.report:hover { background: #b9935226; }
+#correction {
+  color-scheme: light;
+  width: min(440px, 96vw);
+  padding: clamp(10px, 4vw, 24px);
+  border: 2px solid #d5af65;
+  border-radius: 14px;
+  background: #fff9eb;
+  color: #24233a;
+  text-align: left;
+  font: 16px/1.45 system-ui, sans-serif;
+}
+#correction::backdrop { background: #080c22bc; }
+#correction h2 { margin: 0; font: 28px Georgia, serif; }
+#correction small, #correction p { color: #625743; font-size: 14px; }
+#correction label { display: block; margin: 18px 0 6px; font-weight: 600; }
+#correction select { margin-top: 6px; background: white; font-weight: 400; }
+#correction select, #correction textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 10px;
+  font: inherit;
+  border: 1px solid #958266;
+  border-radius: 6px;
+}
+#correction button {
+  padding: 10px;
+  margin-bottom: 5px;
+  min-height: 44px;
+  font: 600 14px system-ui, sans-serif;
+  border-radius: 6px;
+  box-shadow: none;
+}

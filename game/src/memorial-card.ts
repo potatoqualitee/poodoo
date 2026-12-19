@@ -1,6 +1,8 @@
+import { reportName, surveyLabel } from './survey-label';
 import directory from '../../world/holy-rosary-memorials.json';
 import { stoneAt } from './cemetery';
 import './memorial-card.css';
+import { reportButton } from './correction';
 
 type LifeDates = { birth?: string | null; death?: string | null };
 type Match = LifeDates & { name: string; url: string; photo?: string; obituary?: string };
@@ -31,29 +33,6 @@ function lifeDates(record: LifeDates) {
   return dates;
 }
 type Cards = Record<string, Entry[]>;
-// Survey descriptions sometimes appear in surname-first order.
-const notes = new Map([
-  ['unmarked', 'Unmarked grave'], ['unmarked grave', 'Unmarked grave'],
-  ['empty unmarked', 'Unmarked · recorded as empty'],
-  ['child unmarked', 'Unmarked child'], ['baby unmarked', 'Unmarked baby'],
-  ['infant unmarked', 'Unmarked infant'], ['cross unmarked', 'Unmarked cross'],
-  ['iron cross unmarked', 'Unmarked iron cross'],
-  ['legible not', 'Inscription unreadable'], ['not legible', 'Inscription unreadable'],
-  ['child not legible', 'Child · inscription unreadable'],
-  ['baby not legible', 'Baby · inscription unreadable'],
-  ['infant not legible', 'Infant · inscription unreadable'],
-  ['infant nor legible', 'Infant · inscription unreadable'],
-]);
-
-function surveyLabel(raw: string) {
-  const label = raw.normalize().replace(/^`|\?+/g, '').trim().replace(/\s+/g, ' ');
-  const key = label.toLowerCase().replace(/\./g, '');
-  const note = notes.get(key);
-  if (note || !label) return { text: note || 'Name unavailable', surveyNote: true };
-  const partial = label.replace(/ Not Legible$/i, '');
-  return { text: raw.includes('?') || label !== partial ? partial + ' (partial name)' : label };
-}
-
 export const cards: Cards = Object.fromEntries(
   Object.entries<Entry[]>(directory).map(([key, entries]) => [
     key, entries.map(entry => ({ ...entry, ...surveyLabel(entry.text) })),
@@ -62,11 +41,17 @@ export const cards: Cards = Object.fromEntries(
 
 type ReadEntry = (entry: Entry, marker: number[]) => void;
 
+function reportNames(key: string) {
+  return (cards[key] ?? []).map(reportName);
+}
+
 export function renderCard(panel: HTMLElement, key: string, close: () => void, read: ReadEntry) {
   panel.replaceChildren();
-  const title = document.createElement('small');
-  title.textContent = cards[key] ? 'Estimated location' : 'No names available for this stone';
-  panel.append(title);
+  if (!cards[key]?.length) {
+    const empty = document.createElement('small');
+    empty.textContent = 'No names available for this stone';
+    panel.append(empty);
+  }
   for (const entry of cards[key] ?? []) {
     const record = document.createElement('section');
     panel.append(record);
@@ -97,6 +82,7 @@ export function renderCard(panel: HTMLElement, key: string, close: () => void, r
       record.append(action);
     }
   }
+  panel.append(reportButton(key, reportNames(key), -1, close));
 }
 
 export function setupCards(canvas: HTMLCanvasElement, origin: () => number[] | undefined,
@@ -174,7 +160,7 @@ export function setupArrival() {
   dialog.setAttribute('aria-labelledby', 'arrival-name');
   document.body.append(dialog);
 
-  function show(entry: Entry, walk?: () => void) {
+  function show(entry: Entry, marker: number[], walk?: () => void) {
     const actions = document.createElement('div');
     actions.className = 'reader-actions';
     if (walk) {
@@ -214,7 +200,11 @@ export function setupArrival() {
       dialog.append(section);
     }
     const note = document.createElement('small');
-    note.textContent = entry.reported ? 'Possible match · Estimated location' : 'Possible match · Burial unconfirmed';
+    note.textContent = entry.reported ? 'Possible match' : 'Possible match · Burial unconfirmed';
+    const key = marker.join(',');
+    const selected = cards[key]?.findIndex(candidate =>
+      candidate === entry || candidate.matches.includes(entry.matches[0]));
+    note.append(reportButton(key, reportNames(key), selected));
     actions.prepend(note);
     dialog.append(actions);
     dialog.showModal();
