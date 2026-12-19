@@ -19,6 +19,8 @@ test-results/
 Thumbs.db
 
 # Local references and derivatives. Only track the empty folder layout.
+/references/
+/world/reference-data/kaplan-all-buildings-aerial/
 /inbox/**
 !/inbox/*/
 !/inbox/*/.gitkeep

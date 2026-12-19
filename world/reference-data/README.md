@@ -8,3 +8,5 @@
 - **Limits:** road-facing direction is estimated from nearest-road geometry. The archive notes that the nearest road may be a drive or alley and recommends checking the image. Trees can obscure roofs.
 
 This is reference material for local design and modeling work. Verify locations against the image and map before using a footprint or orientation in a game asset.
+
+The [offline building atlas](../../docs/references.md) aligns the extracted crops to the combined city map and indexes local street photos separately. Keep the extracted sources and generated library out of Git.

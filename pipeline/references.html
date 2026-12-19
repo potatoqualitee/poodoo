@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Kaplan · Building atlas</title>
+<style>
+* { box-sizing:border-box }
+:root { color-scheme:light; --ink:#183838; --teal:#08665c; --rust:#a24223; --line:#d6dbd3; --mute:#536966; --paper:#f8f8f2; font:15px/1.45 "Segoe UI",system-ui,sans-serif; color:var(--ink); background:var(--paper) }
+body,h1,h2,p { margin:0 }
+body { max-width:1920px; margin:auto }
+h1,h2 { font:600 32px/1.1 Georgia,serif; letter-spacing:-.03em }
+h2 { font-size:25px }
+header,footer,.row,.pair,nav,.legend,.meter { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+header,footer,.pair { justify-content:space-between }
+header { padding:18px 26px; border-bottom:1px solid var(--line); background:white }
+.brand { display:flex; align-items:center; gap:13px }
+small,.kicker { font-size:11px; font-weight:700; color:var(--teal); letter-spacing:.13em; text-transform:uppercase }
+.meter { gap:22px; color:var(--mute); font-size:13px }
+.meter b { display:block; font-size:19px; font-variant-numeric:tabular-nums; color:var(--ink); line-height:1.15 }
+main { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(410px,1fr); gap:22px; padding:22px 26px 12px }
+section,aside { min-width:0 }
+section { display:flex; flex-direction:column; gap:12px }
+button,input,select,.button { padding:9px 13px; border-radius:7px; background:white; border:1px solid #becac3; color:var(--ink); font:600 14px/1.3 "Segoe UI",system-ui,sans-serif; min-height:38px; min-width:0 }
+button,select,.button,a { cursor:pointer }
+button:hover:enabled,.button:hover { background:#e2eee8; border-color:var(--teal) }
+button:disabled { opacity:.45; cursor:default }
+button[aria-pressed=true],button.dark { background:var(--teal); color:white; border-color:var(--teal) }
+button.dark:hover:enabled { color:var(--ink) }
+:focus-visible { outline:3px solid #d87c37; outline-offset:2px }
+input { font-weight:400; width:100% }
+a { color:var(--teal); text-underline-offset:3px; font-weight:600 }
+nav { gap:8px }
+.search { flex:1 1 190px; position:relative }
+#hits { position:absolute; z-index:5; top:calc(100% + 6px); background:white; width:max(100%,290px); max-width:88vw; box-shadow:0 6px 26px #12292322; border:1px solid var(--line); border-radius:9px; padding:6px; max-height:310px; overflow:auto }
+#hits button { display:block; width:100%; text-align:left; border:0 }
+.map { position:relative; flex:1; min-height:470px; background:#e4e9dc; border:1px solid #bcc8ba; border-radius:14px; overflow:hidden }
+canvas { width:100%; height:100%; position:absolute; touch-action:none; cursor:crosshair }
+.tools,.north,#scale { position:absolute; margin:14px; background:#fffefaed; padding:5px; border-radius:9px; box-shadow:0 2px 6px #19393620 }
+.tools { top:0; right:0; display:grid; gap:4px }
+.tools button { padding:5px; width:42px; border:0; background:transparent; font-size:19px }
+#focus { font-size:12px }
+.north { top:0; left:0; font-size:12px; font-weight:700; text-align:center; width:34px }
+.north:before { content:""; display:block; width:16px; height:18px; margin:3px auto; background:linear-gradient(90deg,var(--teal) 50%,#64a597 50%); clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%) }
+#scale { bottom:0; left:0; font-size:12px; text-align:center; border-radius:5px; padding:4px 8px }
+#scale span { display:block; border:2px solid; height:6px; border-top:0 }
+.legend,footer,.hint,#meta,#road,#coverage { color:var(--mute); font-size:13px }
+.legend { gap:14px }
+.legend i { width:10px; height:10px; display:inline-block; border-radius:2px; margin-right:5px }
+#show { margin-left:auto }
+.panel { background:white; border:1px solid var(--line); padding:16px; border-radius:14px; box-shadow:0 3px 4px #12382c06 }
+aside { display:flex; flex-direction:column; gap:14px }
+aside .row { gap:6px }
+.step { padding:6px 11px; font-size:17px }
+.images { display:grid; grid-template-columns:1fr 1.33fr; gap:10px; margin:14px 0 8px }
+.images b { font-size:13px }
+.image { position:relative; display:grid; place-items:center; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--paper); margin-top:5px; aspect-ratio:1 }
+.wide { aspect-ratio:4/3 }
+.image img,.image svg { width:100%; display:block }
+.image svg { position:absolute; inset:0; pointer-events:none }
+.image span { padding:8px; color:var(--mute); text-align:center; font-size:13px }
+[hidden] { display:none!important }
+.hint { margin-top:6px }
+.caption { font-size:13px; border-top:1px solid var(--line); padding-top:12px }
+.caption a { font-size:13px }
+.strip { display:flex; gap:8px; overflow:auto; padding:4px 2px 10px; margin-top:8px; scroll-snap-type:x proximity }
+.strip button { display:block; padding:3px; border:2px solid transparent; background:var(--paper); flex:none; scroll-snap-align:start; font-size:12px }
+.strip img { display:block; width:93px; height:70px; border-radius:3px; margin-bottom:3px }
+.strip button[aria-pressed=true] { border-color:var(--teal); background:#e6f4ee; color:var(--ink) }
+.strip button:focus-visible { outline-offset:-3px }
+.chooser { margin-bottom:10px }
+.badge { border-radius:4px; background:#f6e8d2; color:#87411c; padding:3px 6px; font-size:11px; font-weight:700 }
+#road { margin-top:5px; min-height:18px }
+footer { padding:5px 26px 18px; font-size:12px }
+#archive { max-width:min(920px,94vw); border:1px solid var(--line); padding:18px; border-radius:14px; color:var(--ink) }
+dialog::backdrop { background:#0b2427a1 }
+#photos { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:14px 0 }
+#photos img { width:100%; aspect-ratio:4/3; display:block; margin-bottom:4px }
+#photos a { font-size:13px; font-weight:500; text-decoration:none }
+#photos a:hover { text-decoration:underline }
+#archive nav { margin-top:12px }
+#archive input { flex:1 1 190px }
+@media(min-width:981px) and (max-height:950px) {
+  header { padding-block:12px }
+  main { gap:18px; padding-block:14px 6px }
+  .images { margin-block:8px }
+  .strip { padding-bottom:6px; margin-top:5px }
+  .strip img { width:82px; height:62px }
+  .panel { padding:13px }
+  .hint { margin-top:3px }
+}
+@media(max-width:980px) {
+  main { grid-template-columns:minmax(0,1fr); gap:14px; padding:14px }
+  .map { min-height:clamp(280px,44vh,540px) }
+  header,footer { padding:14px }
+  .meter { gap:14px }
+  #photos { grid-template-columns:repeat(3,minmax(0,1fr)) }
+}
+@media(max-width:550px) {
+  h1 { font-size:27px }
+  .meter { font-size:12px }
+  .meter b { font-size:16px }
+  .search { flex-basis:100% }
+  #filter { flex:1 }
+  .panel { padding:12px }
+  .legend { gap:8px; font-size:12px }
+  #show { margin-left:0 }
+  .images { gap:6px }
+  .images b { font-size:12px }
+  #photos { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
+      <rect width="48" height="48" rx="11" fill="#11584f"/>
+      <path d="M7 15l11-4 12 4 11-4v23l-11 4-12-4-11 4z" fill="#d9e7c5"/>
+      <path d="M18 11l12 4v23l-12-4z" fill="#83b49f"/>
+      <path d="M8 28l10-4 12 4 10-4" stroke="white" fill="none" stroke-width="2"/>
+      <path d="M17 20l7-7 7 7v9h-5v-6h-4v6h-5z" fill="#c85a31" stroke="#fff4d8" stroke-width="1.5"/>
+    </svg>
+    <div><small>Poodoo Prairie &nbsp; / &nbsp; Private study</small><h1>Kaplan building atlas</h1></div>
+  </div>
+  <div class="meter" id="totals"></div>
+</header>
+<p id="startup" class="panel" role="status">Open <code>references/kaplan/index.html</code> in a browser with JavaScript enabled. If the file is missing, run <code>npm run references</code> from the project folder.</p>
+<main hidden>
+  <section aria-label="City map">
+    <nav>
+      <div class="search">
+        <input type="search" id="query" placeholder="Find a street or building ID" aria-label="Find a street or building ID" autocomplete="off">
+        <div id="hits" hidden></div>
+      </div>
+      <select id="filter" aria-label="Coverage">
+        <option value="all">All buildings</option><option value="both">Both sources</option>
+        <option value="aerial">Missing aerial</option><option value="street">No street candidate</option>
+        <option value="neither">Neither source</option>
+      </select>
+      <button id="fit">Whole town</button>
+    </nav>
+    <div class="map">
+      <canvas id="map" aria-label="North-up footprint map. Drag to pan, scroll to zoom, or use building controls."></canvas>
+      <div class="north">N</div>
+      <div class="tools">
+        <button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button>
+        <button id="focus">Fit lot</button>
+      </div>
+      <div id="scale"></div>
+    </div>
+    <div class="legend">
+      <span><i style="background:#327a70"></i>Aerial</span><span><i style="background:#808893"></i>No aerial</span>
+      <span><i style="background:#ce5829"></i>Selected</span><span><i style="background:#24589e;border-radius:99px"></i>Camera</span>
+      <button id="show" aria-pressed="true">Aerial on map</button>
+    </div>
+  </section>
+  <aside>
+    <div class="panel">
+      <div class="pair">
+        <div><small id="coverage"></small><h2 id="key"></h2></div>
+        <div class="row"><button id="back" class="step" aria-label="Previous building">←</button><button id="next" class="step" aria-label="Next building">→</button></div>
+      </div>
+      <p id="road"></p>
+      <div class="images">
+        <div><b>North-up aerial</b><a class="image" id="overhead" target="_blank" rel="noopener">
+          <img id="crop" alt="Overhead crop" hidden>
+          <svg id="outline" viewBox="0 0 512 512"><polygon fill="#ffd75324" stroke="white" stroke-width="9"/><polygon fill="none" stroke="#c74a19" stroke-width="5"/></svg>
+          <span hidden>Outside aerial coverage</span>
+        </a></div>
+        <div><b>Street view</b> <span class="badge">Candidate</span><a class="image wide" id="street" target="_blank" rel="noopener">
+          <img id="photo" alt="Possible street view" hidden><span hidden>No clear sight line found</span>
+        </a></div>
+      </div>
+      <div class="pair chooser">
+        <button id="trace" aria-pressed="true">Footprint</button>
+        <div class="row"><span id="counter"></span><button class="step" id="prevView" aria-label="Previous view">‹</button><button class="step" id="nextView" aria-label="Next view">›</button></div>
+      </div>
+      <div id="meta"></div>
+      <div id="strip" class="strip" aria-label="Possible street views"></div>
+      <div class="pair caption">
+        <a id="googleMap" target="_blank" rel="noopener noreferrer">Google Maps ↗</a>
+        <a id="googleStreet" target="_blank" rel="noopener noreferrer">Street View ↗</a>
+      </div>
+      <div class="pair caption">
+        <a id="record" target="_blank" rel="noopener">Building record</a>
+        <a id="details" target="_blank" rel="noopener">Photo metadata</a>
+        <button id="allPhotos" class="dark">Browse all photos</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="pair"><span class="kicker">House study</span><button id="save">Save reference brief ↓</button></div>
+      <p class="hint">The blue line connects the camera to the footprint. Compare angles before identifying a building. The brief saves the ID and image links for review.</p>
+    </div>
+  </aside>
+</main>
+<footer><span>Map © OpenStreetMap contributors · Overture Maps Foundation &nbsp; / &nbsp; Aerials USGS NAIP &nbsp; / &nbsp; Street imagery © Google</span><a href="README.md" target="_blank" rel="noopener">Library guide</a></footer>
+<dialog id="archive">
+  <div class="pair"><h2>Street photographs</h2><button id="close">Close</button></div>
+  <nav><input type="search" id="findPhoto" placeholder="Road, photo ID or capture month" aria-label="Find a photo">
+    <label><input id="unused" type="checkbox" style="width:auto;min-height:auto"> Without a candidate</label></nav>
+  <div id="photos"></div>
+  <div class="pair"><span id="page"></span><div class="row"><button id="earlier">Previous</button><button id="later">Next</button></div></div>
+</dialog>
+<script id="data" type="application/json"><!--CATALOG--></script>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const catalog = el('data').textContent.trim();
+if (catalog.startsWith('<!--')) {
+  // The source template has no catalog. Only follow the local checkout path.
+  if (location.protocol === 'file:' && location.pathname.endsWith('/pipeline/references.html')) {
+    location.replace('../references/kaplan/index.html' + location.hash);
+  }
+} else {
+  startAtlas(JSON.parse(catalog));
+}
+
+function startAtlas(data) {
+const { counts, buildings, views, bounds, roads } = data;
+const roadNames = new Map(roads.map(r => [r.id, r.name || 'Unnamed road']));
+const byView = new Map(views.map(v => [v.id, v]));
+const used = new Set(buildings.flatMap(b => b.possible_views.map(v => v.view)));
+const format = n => n.toLocaleString('en-US');
+const streets = b => [...new Set([b.aerial?.estimated_road_id, ...b.possible_views.map(m => byView.get(m.view).road)]
+  .map(id => roadNames.get(id)).filter(Boolean))];
+const labels = new Map(buildings.map(b => [b, streets(b)]));
+const button = (text, fn) => {
+  const item = document.createElement('button');
+  item.textContent = text;
+  item.onclick = fn;
+  return item;
+};
+for (const [label, n] of [['Buildings',counts.buildings],['Aerials',counts.aerials],['Street photos',counts.street_photos],['No candidate',counts.without_possible_views]]) {
+  const cell = document.createElement('span'), number = document.createElement('b');
+  number.textContent = format(n);
+  cell.append(number,label);
+  el('totals').append(cell);
+}
+
+const canvas = el('map'), ctx = canvas.getContext('2d');
+const townW = bounds.max_x - bounds.min_x, townH = bounds.max_y - bounds.min_y;
+const middle = [bounds.min_x + townW/2, bounds.min_y + townH/2];
+const distance = (a,b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
+const order = [...buildings].sort((a,b) => b.center[1]-a.center[1] || a.center[0]-b.center[0]);
+let selected = buildings.find(b => b.key === location.hash.slice(1).toUpperCase()) ||
+  buildings.filter(b => b.aerial && b.possible_views.length >= 3)
+    .sort((a,b) => distance(a.center,middle)-distance(b.center,middle))[0] || buildings[0];
+let w,h,scale,cx,cy,viewIndex=0,active=order,shown=new Set(order),drag;
+const match = () => selected.possible_views[viewIndex];
+const view = () => byView.get(match()?.view);
+const screen = ([x,y]) => [w/2 + (x-cx)*scale, h/2 + (cy-y)*scale];
+const world = ([x,y]) => [cx+(x-w/2)/scale, cy-(y-h/2)/scale];
+const path = points => {
+  const p = new Path2D();
+  for (const [x,y] of points) p.lineTo(x,y);
+  return p;
+};
+const shapes = buildings.map(b => [b,path(b.footprint)]);
+const lines = roads.map(r => [r,path(r.points)]);
+const pressed = id => el(id).getAttribute('aria-pressed') === 'true';
+function draw() {
+  if (!w) return;
+  ctx.clearRect(0,0,w,h);
+  ctx.save();
+  ctx.translate(w/2,h/2);
+  ctx.scale(scale,-scale);
+  ctx.translate(-cx,-cy);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.fillStyle = '#e9edde';
+  ctx.fillRect(bounds.min_x,bounds.min_y,townW,townH);
+  for (const outline of [true,false]) {
+    ctx.strokeStyle = outline ? '#cbd2c4' : '#fffdf5';
+    for (const [road,line] of lines) {
+      ctx.lineWidth = Math.max(road.width_m, 1.4/scale) + (outline ? 1.4/scale : 0);
+      ctx.stroke(line);
+    }
+  }
+  for (const [b,polygon] of shapes) {
+    ctx.fillStyle = !shown.has(b) ? '#c9d0c4' : b.aerial ? '#327a70' : '#808893';
+    ctx.fill(polygon);
+  }
+  const crop = el('crop');
+  const overlay = pressed('show') && selected.aerial && crop.complete && crop.naturalWidth;
+  if (overlay) {
+    const [left,bottom,right,top] = selected.aerial.bounds_m;
+    ctx.save();
+    ctx.scale(1,-1);
+    ctx.drawImage(crop,left,-top,right-left,top-bottom);
+    ctx.restore();
+  }
+  const focus = path(selected.footprint);
+  focus.closePath();
+  ctx.lineWidth = 5/scale;
+  ctx.strokeStyle = '#fff8dd';
+  ctx.stroke(focus);
+  ctx.fillStyle = overlay ? '#f8943626' : '#e36a32';
+  ctx.fill(focus);
+  ctx.strokeStyle = '#b14216';
+  ctx.lineWidth = 2/scale;
+  ctx.stroke(focus);
+  ctx.restore();
+  const [x,y] = screen(selected.center);
+  if (view()) {
+    const [a,b] = screen(view().camera_m);
+    const heading = (view().heading-90)*Math.PI/180, half = view().fov*Math.PI/360;
+    ctx.beginPath();
+    ctx.moveTo(a,b);
+    ctx.arc(a,b,Math.min(260,scale*45),heading-half,heading+half);
+    ctx.fillStyle = '#24589e25';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(a,b);
+    ctx.lineTo(x,y);
+    ctx.setLineDash([5,4]);
+    ctx.strokeStyle = '#173f7e';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.arc(a,b,5,0,Math.PI*2);
+    ctx.fillStyle = '#24589e';
+    ctx.fill();
+    ctx.strokeStyle = 'white';
+    ctx.stroke();
+  }
+  if (scale < 0.9) {
+    ctx.beginPath();
+    ctx.arc(x,y,11,0,Math.PI*2);
+    ctx.strokeStyle='#bd461a';
+    ctx.lineWidth=2;
+    ctx.stroke();
+  }
+  if (scale > 0.55) {
+    const seen = new Set(), boxes = [];
+    ctx.font = '600 12px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#fffdf5';
+    ctx.fillStyle = '#455f57';
+    for (const road of roads) {
+      if (!road.name || seen.has(road.name)) continue;
+      const p = road.points;
+      const [a,b] = screen(p[0]), [c,d] = screen(p.at(-1));
+      const len = Math.hypot(c-a,d-b), size = ctx.measureText(road.name).width;
+      const tx=(a+c)/2, ty=(b+d)/2;
+      if (len < size+14 || tx<28 || tx>w-28 || ty<20 || ty>h-20 || Math.hypot(tx-x,ty-y)<65 ||
+          boxes.some(([u,v]) => Math.hypot(u-tx,v-ty) < size+15)) continue;
+      ctx.save();
+      ctx.translate(tx,ty);
+      ctx.rotate(Math.atan2(d-b,c-a)+(c<a ? Math.PI : 0));
+      ctx.strokeText(road.name,0,4);
+      ctx.fillText(road.name,0,4);
+      ctx.restore();
+      boxes.push([tx,ty]);
+      seen.add(road.name);
+    }
+  }
+  const meters = [1,2,5,10,20,50,100,200,500,1000].filter(m => m*scale<110).at(-1) || 1;
+  const ruler = document.createElement('span');
+  ruler.style.width = meters*scale+'px';
+  el('scale').replaceChildren(meters+' m',ruler);
+}
+const minScale = () => Math.min((w-22)/townW,(h-22)/townH);
+function fit() {
+  [cx,cy] = middle;
+  scale = minScale();
+  draw();
+}
+function focusLot() {
+  [cx,cy] = selected.center;
+  scale = Math.min(w,h)/Math.max(108, (match()?.distance_m || 0)*2.5,
+    selected.aerial ? (selected.aerial.bounds_m[2]-selected.aerial.bounds_m[0])*1.4 : 0);
+  draw();
+}
+function resize() {
+  const first = !w;
+  w = canvas.clientWidth;
+  h = canvas.clientHeight;
+  const dpr = devicePixelRatio;
+  canvas.width = w*dpr;
+  canvas.height = h*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  if (first) focusLot();
+  else draw();
+}
+function zoom(factor, point=[w/2,h/2]) {
+  const [x,y] = world(point);
+  scale = Math.min(20,Math.max(minScale(),scale*factor));
+  const [a,b] = world(point);
+  cx += x-a;
+  cy += y-b;
+  draw();
+}
+el('plus').onclick = () => zoom(1.6);
+el('minus').onclick = () => zoom(1/1.6);
+el('focus').onclick = focusLot;
+el('fit').onclick = fit;
+canvas.onwheel = e => {
+  e.preventDefault();
+  zoom(e.deltaY < 0 ? 1.2 : 1/1.2,[e.offsetX,e.offsetY]);
+};
+canvas.onpointerdown = e => {
+  drag = {x:e.clientX, y:e.clientY, cx, cy};
+  canvas.setPointerCapture(e.pointerId);
+};
+canvas.onpointermove = e => {
+  if (!drag) return;
+  cx = drag.cx - (e.clientX-drag.x)/scale;
+  cy = drag.cy + (e.clientY-drag.y)/scale;
+  draw();
+};
+canvas.onpointercancel = () => drag = null;
+canvas.onpointerup = e => {
+  if (drag && Math.hypot(e.clientX-drag.x,e.clientY-drag.y) < 5) {
+    const point = world([e.offsetX,e.offsetY]);
+    ctx.save();
+    ctx.resetTransform();
+    const found = shapes.find(([b,p]) => shown.has(b) && ctx.isPointInPath(p,...point));
+    ctx.restore();
+    const closest = found?.[0] || active.reduce((best,b) =>
+      distance(b.center,point) < distance(best.center,point) ? b : best);
+    if (found || distance(closest.center,point)*scale < 18) choose(closest,scale<1);
+  }
+  drag = null;
+};
+
+function showImage(link, image, src) {
+  const box = el(link);
+  el(image).hidden = !src;
+  box.querySelector('span').hidden = !!src;
+  if (src) {
+    box.href = src;
+    el(image).src = src;
+  } else {
+    box.removeAttribute('href');
+    el(image).removeAttribute('src');
+  }
+}
+// Invert the Kaplan map projection used in street_index.
+function coordinates([x,y]) {
+  return (30.003188 + y/110852.73).toFixed(7)+','+(-92.286015 + x/96482.85).toFixed(7);
+}
+function mapLinks(center, photo) {
+  const [x,y] = center;
+  const root = 'https://www.google.com/maps/';
+  el('googleMap').href = root+'search/?api=1&query='+coordinates(center);
+  let camera = photo?.camera_m;
+  if (!camera) {
+    let best = Infinity;
+    for (const {camera_m:point} of views) {
+      const distance = Math.hypot(x-point[0],y-point[1]);
+      if (distance < best) { best = distance; camera = point; }
+    }
+  }
+  const [cx,cy] = camera ?? center;
+  const heading = (Math.atan2(x-cx,y-cy)*180/Math.PI+360)%360;
+  const street = el('googleStreet');
+  street.href = root+'@?api=1&map_action=pano&viewpoint='+coordinates([cx,cy])+'&heading='+heading.toFixed(2)+'&pitch=0&fov=90';
+  street.textContent = photo ? 'Street View ↗' : 'Street View (nearby) ↗';
+}
+function selectView(index) {
+  viewIndex = index;
+  const count = selected.possible_views.length, photo = view();
+  mapLinks(selected.center,photo);
+  showImage('street','photo',photo?.image);
+  el('details').hidden = !photo;
+  el('counter').textContent = count ? (index+1)+' / '+count : '0 / 0';
+  el('prevView').disabled = index === 0;
+  el('nextView').disabled = index+1 >= count;
+  if (photo) {
+    el('details').href = photo.image.replace(/\.jpg$/,'.json');
+    el('meta').textContent = 'Captured '+(photo.date || 'date unknown')+'  ·  '+match().distance_m+
+      ' m to center  ·  Heading '+photo.heading+'°  ·  '+photo.id;
+  } else {
+    el('details').removeAttribute('href');
+    el('meta').textContent = 'No candidate within 65 m. Check the full photo archive.';
+  }
+  const strip = el('strip');
+  [...strip.children].forEach((item,i) => item.setAttribute('aria-pressed',i===index));
+  if (photo) strip.scrollLeft = strip.children[index].offsetLeft - strip.children[0].offsetLeft - strip.clientWidth/2 + 55;
+  draw();
+}
+function choose(b,recenter=true) {
+  selected = b;
+  const i = active.indexOf(b);
+  el('coverage').textContent = 'Building '+format(i+1)+' of '+format(active.length);
+  el('key').textContent = b.key;
+  el('road').textContent = labels.get(b).length ? 'Nearby · '+labels.get(b).slice(0,3).join(' / ') : 'No nearby street label';
+  el('record').href = b.folder+'/record.json';
+  el('back').disabled = i===0;
+  el('next').disabled = i+1===active.length;
+  el('trace').disabled = el('show').disabled = !b.aerial;
+  showImage('overhead','crop',b.aerial?.image);
+  el('outline').toggleAttribute('hidden',!b.aerial || !pressed('trace'));
+  if (b.aerial) {
+    for (const p of el('outline').children) p.setAttribute('points',b.aerial.footprint_px.join(' '));
+  }
+  el('strip').replaceChildren(...b.possible_views.map((m,i) => {
+    const photo=byView.get(m.view);
+    const item = button(photo.date || photo.id,() => selectView(i));
+    const img = new Image();
+    img.alt = 'Angle '+(i+1);
+    img.loading = 'lazy';
+    img.src = photo.image;
+    item.prepend(img);
+    return item;
+  }));
+  selectView(0);
+  if (recenter && w) focusLot();
+  if (location.hash !== '#'+b.key) location.replace('#'+b.key);
+}
+el('crop').onload = draw;
+el('back').onclick = () => choose(active[active.indexOf(selected)-1]);
+el('next').onclick = () => choose(active[active.indexOf(selected)+1]);
+el('nextView').onclick = () => selectView(viewIndex+1);
+el('prevView').onclick = () => selectView(viewIndex-1);
+el('trace').onclick = () => {
+  el('trace').setAttribute('aria-pressed',!pressed('trace'));
+  el('outline').toggleAttribute('hidden',!pressed('trace'));
+};
+el('show').onclick = () => {
+  el('show').setAttribute('aria-pressed',!pressed('show'));
+  if (pressed('show')) focusLot();
+  else draw();
+};
+el('filter').onchange = () => {
+  const option = el('filter').value;
+  active = order.filter(b => option==='all' || (option==='both' && b.aerial && b.possible_views.length) ||
+    (option==='aerial' && !b.aerial) || (option==='street' && !b.possible_views.length) ||
+    (option==='neither' && !b.aerial && !b.possible_views.length));
+  if (!active.length) { el('filter').value='all'; active=order; }
+  shown = new Set(active);
+  el('query').value='';
+  el('hits').hidden=true;
+  choose(shown.has(selected) ? selected : active[0]);
+  fit();
+};
+const normalize = value => value.trim().toLowerCase().replace(/[^a-z0-9]+/g,' ');
+el('query').oninput = () => {
+  const term = normalize(el('query').value);
+  const hits = el('hits');
+  hits.hidden = !term;
+  if (!term) return;
+  const results = active.filter(b => normalize(b.id).includes(term) || labels.get(b).some(s => normalize(s).includes(term)));
+  const items = results.slice(0,80).map(b => button(b.key+'  ·  '+(labels.get(b)[0] || 'Building'),() => {
+    hits.hidden = true;
+    el('query').value = '';
+    choose(b);
+  }));
+  hits.replaceChildren(results.length ? format(results.length)+' found' : 'No hits in this filter',...items);
+};
+el('query').onkeydown = e => {
+  if (e.key==='Escape') el('hits').hidden=true;
+  if (e.key==='Enter' && !el('hits').hidden) el('hits').querySelector('button')?.click();
+};
+document.addEventListener('click',e => { if (!e.target.closest('.search')) el('hits').hidden=true; });
+el('save').onclick = () => {
+  const brief = { version:1, status:'needs review', feature:selected.id, map_sha256:data.map_sha256,
+    record:selected.folder+'/record.json', aerial:selected.aerial?.image ?? null,
+    possible_views:selected.possible_views.map(m => byView.get(m.view).image),
+    roof:null, openings:null, entrance:null, parking:null };
+  const link=document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(brief,null,2)+'\n'],{type:'application/json'}));
+  link.download=selected.key+'-brief.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href),1000);
+};
+
+let photos=views, start=0;
+function browse(offset=0) {
+  start=offset;
+  el('photos').replaceChildren(...photos.slice(start,start+12).map(v => {
+    const link=document.createElement('a'), img=new Image();
+    link.href=v.image;
+    link.target='_blank';
+    link.rel='noopener';
+    img.src=v.image;
+    img.alt=v.id;
+    link.append(img,v.id+' · '+(v.date || 'Undated'),document.createElement('br'),roadNames.get(v.road));
+    return link;
+  }));
+  el('page').textContent=photos.length ? (start+1)+'–'+Math.min(start+12,photos.length)+' of '+format(photos.length) : 'No photos found';
+  el('earlier').disabled=start===0;
+  el('later').disabled=start+12>=photos.length;
+  el('archive').scrollTop=0;
+}
+el('unused').onchange = el('findPhoto').oninput = () => {
+  const term=normalize(el('findPhoto').value);
+  photos=views.filter(v => (!el('unused').checked || !used.has(v.id)) &&
+    normalize([v.id, v.date, roadNames.get(v.road)].join(' ')).includes(term));
+  browse();
+};
+el('allPhotos').onclick = () => { el('archive').showModal(); browse(start); };
+el('close').onclick = () => el('archive').close();
+el('earlier').onclick = () => browse(start-12);
+el('later').onclick = () => browse(start+12);
+document.querySelector('main').hidden = false;
+choose(selected,false);
+el('startup').hidden = true;
+new ResizeObserver(resize).observe(canvas);
+}
+</script>
+</body>
+</html>

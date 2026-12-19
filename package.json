@@ -12,6 +12,7 @@
     "map": "node scripts/python.mjs -m pipeline.map && node scripts/credits.mjs",
     "tiles": "node scripts/python.mjs -m pipeline.tiles",
     "inbox": "node scripts/python.mjs -m pipeline.inbox",
+    "references": "npm run map && node scripts/python.mjs -m pipeline.references",
     "houses": "node tools/houses/batch.mjs",
     "dev": "npm run map && npm run tiles && vite",
     "build": "npm run map && npm run tiles && tsc --noEmit && vite build && node scripts/build-sw.mjs",
