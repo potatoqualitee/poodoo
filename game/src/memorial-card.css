@@ -1,31 +1,129 @@
+/* The hover card: the same cream paper, gold rule and ink as the report and reader dialogs. */
 #memorial-card {
+  --paper: #fff9eb;
+  --paper-deep: #f7eedc;
+  --rule: #e3d1aa;
+  --ink: #24233a;
+  --muted: #625743;
+  --accent: #815525;
   position: fixed;
   z-index: 20;
-  width: min(268px, 94vw);
-  max-height: 46vh;
+  width: min(336px, 94vw);
+  max-height: 52vh;
   overflow: auto;
-  padding: 12px 14px;
-  background: var(--night);
-  color: var(--cream);
-  border: 2px solid var(--gold);
-  box-shadow: 0 4px 14px #13122755;
+  scrollbar-width: thin;
+  scrollbar-color: #d5af65 transparent;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid #d5af65;
+  border-radius: 14px;
+  box-shadow: 0 14px 40px #08091d66, 0 2px 6px #08091d33;
+  color-scheme: light;
   text-align: left;
-  font: 15px/1.35 system-ui, sans-serif;
+  font: 15px/1.4 system-ui, sans-serif;
   overflow-wrap: anywhere;
 }
-#memorial-card small { display: block; color: #eadfcf; }
-#memorial-card strong { display: block; font: 21px/1.3 Georgia, serif; }
-#memorial-card button {
+#memorial-card small { display: block; color: var(--muted); }
+#memorial-card strong { display: block; font: 400 22px/1.2 Georgia, serif; text-wrap: balance; }
+#memorial-card .card-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 2px 0 16px;
+  background: var(--paper-deep);
+  border-bottom: 1px solid var(--rule);
+}
+#memorial-card .card-place {
+  color: var(--accent);
+  font: 700 11px/1.3 system-ui, sans-serif;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+#memorial-card .card-person { padding: 12px 16px 14px; }
+#memorial-card .card-person + .card-person { border-top: 1px solid var(--rule); }
+#memorial-card .card-empty { padding: 16px; font-style: italic; }
+#memorial-card .survey-note { font: italic 17px/1.3 Georgia, serif; color: var(--muted); }
+#memorial-card .recorded-as, #memorial-card .nickname { margin-top: 4px; font-size: 13.5px; font-style: italic; }
+#memorial-card .survey-date {
+  margin: 0 0 10px;
+  padding: 2px 0 2px 10px;
+  border-left: 2px solid #d5af65;
+  font-size: 13px;
+  font-style: italic;
+}
+#memorial-card .unconfirmed {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f3e2bd;
+  color: var(--accent);
+  font: 700 11px/1.6 system-ui, sans-serif;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+/* Public records as pills: the label and dots only help the plain text line elsewhere. */
+#memorial-card .name-sources { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+#memorial-card :is(.sources-label, .sources-separator) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#memorial-card .name-sources a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid #d5af65;
+  border-radius: 999px;
+  background: #fffdf6;
+  color: var(--ink);
+  font: 600 13px/1.2 system-ui, sans-serif;
+  text-decoration: none;
+  overflow-wrap: normal;
+}
+#memorial-card .name-sources a::after { content: '↗' / ''; color: var(--accent); font-weight: 400; }
+#memorial-card .name-sources a:hover { background: #f6e7c6; border-color: #bd944c; }
+#memorial-card .name-sources a:focus-visible { outline: 3px solid #966526; outline-offset: 2px; }
+@media (pointer: coarse) { #memorial-card .name-sources a { min-height: 44px; } }
+
+/* Reader buttons match the reader's primary action; a portrait sits at the left. */
+#memorial-card button.card-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   gap: 12px;
   width: 100%;
-  margin: 8px 0;
-  padding: 6px 10px;
-  color: var(--gold);
+  min-height: 44px;
+  margin: 12px 0 0;
+  padding: 8px 14px;
+  border: 1px solid #25325b;
+  border-radius: 8px;
+  background: #25325b;
+  box-shadow: 0 2px 0 #151d3a;
+  color: #fff4d2;
   font: 600 15px/1.3 system-ui, sans-serif;
 }
-#memorial-card img { object-fit: contain; flex: none; }
+#memorial-card button.card-action.with-photo { justify-content: flex-start; padding: 6px 14px 6px 6px; }
+#memorial-card button.card-action:focus-visible { outline: 3px solid #966526; outline-offset: 2px; }
+#memorial-card button.card-action::after { content: '→' / ''; color: #f0cd72; }
+#memorial-card button.card-action.with-photo::after { margin-left: auto; }
+#memorial-card img { flex: none; object-fit: cover; object-position: center 30%; border-radius: 5px; background: #fff9eb; }
+#memorial-card .card-foot { padding: 0 16px 16px; }
+#memorial-card .card-foot .card-action { margin-top: 0; }
 
 .life-dates {
   display: flex;
@@ -37,8 +135,15 @@
 .life-dates div + div { border-left: 1px solid #ae935c88; }
 .life-dates dt { font: 700 11px/1.5 system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
 .life-dates dd { margin: 3px 0 0; }
-#memorial-card .life-dates { margin: 10px 0; font-size: 13px; }
-#memorial-card dt { color: var(--gold); }
+#memorial-card .life-dates {
+  margin: 10px 0 8px;
+  padding: 7px 0;
+  border-radius: 10px;
+  background: var(--paper-deep);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  font: 15px/1.3 Georgia, serif;
+}
+#memorial-card dt { color: var(--accent); }
 
 #arrival {
   --inset: clamp(16px, 5vw, 40px);
@@ -135,7 +240,7 @@ body:has(#arrival[open]) { overflow: hidden; }
 #arrival .stone-caption strong { color: #24233a; font: 18px/1.3 Georgia, serif; }
 #arrival .stone-caption .name-sources { margin-top: 4px; font-size: 14px; }
 #arrival .stone-caption .survey-date { margin-top: 4px; font-size: 14px; font-style: italic; }
-#memorial-card .survey-date { margin-top: -4px; font-style: italic; }
+#arrival header .name-sources { margin-top: 10px; color: #625743; font: 14px/1.4 system-ui, sans-serif; }
 #arrival .headstone {
   display: block;
   position: relative;
@@ -225,19 +330,8 @@ body:has(#arrival[open]) { overflow: hidden; }
   #arrival :is(.headstone, .stone-view) + .reader-actions > button { padding-inline: 8px; }
 }
 
-#memorial-card > small:first-child,
-#memorial-card section:first-child > :first-child { padding-right: 36px; min-height: 32px; }
-#memorial-card section + section {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid #ae935c88;
-}
-#memorial-card section small { margin-top: 4px; }
 #arrival .reader-actions small { position: relative; padding-inline: 22px; }
 #arrival button.report, #memorial-card button.report {
-  position: absolute;
-  top: 0;
-  right: 0;
   display: grid;
   place-items: center;
   width: 44px;
@@ -247,11 +341,13 @@ body:has(#arrival[open]) { overflow: hidden; }
   background: transparent;
   border: none;
   box-shadow: none;
-  color: #decba1;
+  color: #806541;
   font: 20px/1 "Segoe UI Symbol", sans-serif;
 }
-#arrival button.report { top: -10px; right: calc(4px - var(--inset)); color: #806541; }
+#arrival button.report { position: absolute; top: -10px; right: calc(4px - var(--inset)); }
+#memorial-card button.report { flex: none; border-radius: 50%; }
 #arrival button.report:hover, #memorial-card button.report:hover { background: #b9935226; }
+#memorial-card button.report:focus-visible { outline: 3px solid #966526; outline-offset: -3px; }
 #correction {
   color-scheme: light;
   width: min(440px, 96vw);
@@ -287,7 +383,6 @@ body:has(#arrival[open]) { overflow: hidden; }
 
 /* Obituary and newspaper sources for one person. */
 #memorial-card { overscroll-behavior: contain; }
-.card-person + .card-person, #memorial-card strong + small + .card-person { margin-top: 2px; }
 .obituary-sources h3 {
   margin: 12px 0 2px;
   font: 700 11px/1.5 system-ui, sans-serif;
@@ -326,21 +421,25 @@ body:has(#arrival[open]) { overflow: hidden; }
   outline-offset: 1px;
 }
 
-#memorial-card .obituary-sources { margin-top: 4px; border-top: 1px solid #ae935c66; }
-#memorial-card .obituary-sources h3 { color: var(--gold); }
-#memorial-card .source-link, #memorial-card .source-continued { color: var(--cream); }
-#memorial-card .source-meta { color: #eadfcf; }
-#memorial-card .source-arrow { color: var(--gold); }
-#memorial-card .source-link:hover .source-title { color: var(--gold); }
+#memorial-card .obituary-sources { margin-top: 12px; border-top: 1px solid var(--rule); }
+#memorial-card .obituary-sources h3 { color: var(--accent); }
+#memorial-card .source-link, #memorial-card .source-continued { color: var(--ink); }
+#memorial-card .source-meta { color: var(--muted); }
+#memorial-card .source-arrow { color: var(--accent); }
+#memorial-card .source-link:hover .source-title { color: var(--accent); }
 #memorial-card .source-link:focus-visible, #memorial-card .source-continued:focus-visible,
-#memorial-card .sources-toggle:focus-visible { outline-color: var(--gold); }
+#memorial-card .sources-toggle:focus-visible { outline-color: #966526; }
 #memorial-card .sources-toggle {
   display: block;
   width: 100%;
   min-height: 44px;
   margin: 6px 0 2px;
   padding: 6px 10px;
-  color: var(--gold);
+  border: 1px solid #d5af65;
+  border-radius: 8px;
+  background: #fffdf6;
+  box-shadow: none;
+  color: var(--ink);
   font: 600 14px/1.3 system-ui, sans-serif;
 }
 

@@ -1,9 +1,11 @@
 import {
-  longDate, ownName, recordedAs, reportName, sourceLinks, surveyDateNote, surveyLabel, textLine, type OwnName,
+  longDate, ownName, recordedAs, recordLinks, reportName, sourceLinks, surveyDateNote, surveyLabel, textLine,
+  type OwnName, type RecordLinks,
 } from './survey-label';
 import directory from '../../world/holy-rosary-memorials.json';
 import ownNames from '../../world/holy-rosary-own-names.json';
 import newspapers from '../../world/holy-rosary-newspapers.json';
+import links from '../../world/holy-rosary-record-links.json';
 import { stoneAt } from './cemetery';
 import { carvedStone, fitCarving, headstone, headstones, inscriptions, type Inscription } from './inscription';
 import { renderSources, type Source } from './obituary-sources';
@@ -65,7 +67,8 @@ const published = directory as Cards;
 export const cards: Cards = Object.fromEntries(
   [...new Set([...Object.keys(published), ...Object.keys(papers)])].map(key => [
     key, withNewspapers(key, published[key] ?? [])
-      .map(entry => ({ ...entry, ...surveyLabel(entry.text), ...ownName(entry, ownNames as OwnName[]) })),
+      .map(entry => ({ ...entry, ...surveyLabel(entry.text), ...recordLinks(entry, links as RecordLinks[]),
+        ...ownName(entry, ownNames as OwnName[]) })),
   ]),
 );
 for (const [key, inscription] of Object.entries(inscriptions)) {
@@ -88,74 +91,74 @@ function carvedPeople(key: string) {
   });
 }
 
+// A button that closes the card and opens the reader for one person.
+function readButton(label: string, open: () => void, close: () => void) {
+  const button = document.createElement('button');
+  button.className = 'card-action';
+  button.textContent = label;
+  button.setAttribute('aria-haspopup', 'dialog');
+  button.onclick = () => {
+    close();
+    open();
+  };
+  return button;
+}
+
+// One person on the stone: name, how the survey or stone records them, dates,
+// public records, then obituaries and the reader.
+function personRecord(entry: Entry, marker: number[], close: () => void, read: ReadEntry) {
+  const record = document.createElement('section');
+  record.className = 'card-person';
+  const label = document.createElement(entry.surveyNote ? 'small' : 'strong');
+  if (entry.surveyNote) label.className = 'survey-note';
+  label.textContent = entry.text;
+  record.append(label);
+  if (entry.survey) record.append(textLine('recorded-as', recordedAs(entry, true)));
+  if (entry.inscription) record.append(textLine('nickname', '(' + entry.inscription.nickname + ')'));
+  if (entry.inscription || (entry.birth && entry.death && !entry.matches.length)) record.append(lifeDates(entry));
+  if (entry.surveyDates && !entry.matches.length) record.append(textLine('survey-date', surveyDateNote(entry)));
+  if (entry.sources?.length) record.append(sourceLinks(entry));
+  if (!entry.reported) record.append(textLine('unconfirmed', 'Burial unconfirmed'));
+  if (entry.inscription) {
+    record.append(readButton('View headstone', () => read(entry, marker), close));
+    return record;
+  }
+  for (const match of entry.matches) {
+    const action = readButton(match.obituary ? 'Read obituary' : 'View memorial',
+      () => read({ ...entry, matches: [match] }, marker), close);
+    if (match.photo) {
+      const image = new Image(60, 74);
+      image.alt = '';
+      image.src = 'data:image/jpeg;base64,' + match.photo;
+      action.prepend(image);
+      action.classList.add('with-photo');
+    }
+    record.append(lifeDates(match), action);
+  }
+  const sources = renderSources(entry, personName(entry));
+  if (sources) record.append(sources);
+  return record;
+}
+
 export function renderCard(panel: HTMLElement, key: string, close: () => void, read: ReadEntry) {
-  panel.replaceChildren();
-  if (!cards[key]?.length) {
-    const empty = document.createElement('small');
-    empty.textContent = 'No names available for this stone';
-    panel.append(empty);
-  }
-  for (const entry of cards[key] ?? []) {
-    const record = document.createElement('section');
-    panel.append(record);
-    const label = document.createElement(entry.surveyNote ? 'small' : 'strong');
-    label.textContent = entry.text;
-    record.append(label);
-    if (entry.survey) record.append(textLine('recorded-as', recordedAs(entry)), sourceLinks(entry));
-    if (entry.inscription) {
-      const nickname = document.createElement('small');
-      nickname.textContent = '(' + entry.inscription.nickname + ')';
-      const view = document.createElement('button');
-      view.textContent = 'View headstone';
-      view.setAttribute('aria-haspopup', 'dialog');
-      view.onclick = () => {
-        close();
-        read(entry, key.split(',').map(Number));
-      };
-      record.append(nickname, lifeDates(entry), view);
-      continue;
-    }
-    if (entry.birth && entry.death && !entry.matches.length) record.append(lifeDates(entry));
-    if (entry.surveyDates && !entry.matches.length) record.append(textLine('survey-date', surveyDateNote(entry)));
-    if (!entry.reported) {
-      const note = document.createElement('small');
-      note.textContent = 'Burial unconfirmed';
-      record.append(note);
-    }
-    for (const match of entry.matches) {
-      const action = document.createElement('button');
-      action.textContent = match.obituary ? 'Read obituary' : 'View memorial';
-      action.setAttribute('aria-haspopup', 'dialog');
-      action.onclick = () => {
-        close();
-        read({ ...entry, matches: [match] }, key.split(',').map(Number));
-      };
-      record.append(lifeDates(match));
-      if (match.photo) {
-        const image = new Image(60, 74);
-        image.alt = '';
-        image.src = 'data:image/jpeg;base64,' + match.photo;
-        action.prepend(image);
-      }
-      record.append(action);
-    }
-    const sources = renderSources(entry, personName(entry));
-    if (sources) record.append(sources);
-  }
   const entries = cards[key] ?? [];
+  const marker = key.split(',').map(Number);
+  const head = document.createElement('header');
+  head.className = 'card-head';
+  head.append(textLine('card-place', 'Holy Rosary · Stone ' + key, 'span'),
+    reportButton(key, reportNames(key), -1, close));
+  panel.replaceChildren(head);
+  if (!entries.length) panel.append(textLine('card-empty', 'No names available for this stone'));
+  for (const entry of entries) panel.append(personRecord(entry, marker, close, read));
   if (headstones[key] && !entries.some(entry => entry.inscription)) {
-    const view = document.createElement('button');
-    view.textContent = 'View headstone';
-    view.setAttribute('aria-haspopup', 'dialog');
-    view.onclick = () => {
-      close();
+    const footer = document.createElement('footer');
+    footer.className = 'card-foot';
+    footer.append(readButton('View headstone', () => {
       const first = entries.find(entry => reportName(entry)) ?? entries[0];
-      read(first ? { ...first, matches: [] } : { text: 'Headstone', reported: true, matches: [] },
-        key.split(',').map(Number));
-    };
-    panel.append(view);
+      read(first ? { ...first, matches: [] } : { text: 'Headstone', reported: true, matches: [] }, marker);
+    }, close));
+    panel.append(footer);
   }
-  panel.append(reportButton(key, reportNames(key), -1, close));
 }
 
 export function setupCards(canvas: HTMLCanvasElement, origin: () => number[] | undefined,
@@ -266,9 +269,10 @@ export function setupArrival() {
         title.textContent = entry.text;
         dialog.append(title);
       }
-      // Under the carved "Mrs. …", name each woman whose own name is known.
+      // Under the carved "Mrs. …", name each woman whose own name is known, and
+      // link the public records of anyone else on the stone.
       for (const person of cards[key] ?? []) {
-        if (!person.survey) continue;
+        if (!person.survey && !person.sources?.length) continue;
         const caption = textLine('recorded-as stone-caption', recordedAs(person), 'div');
         const name = document.createElement('strong');
         name.textContent = person.text;
@@ -287,6 +291,7 @@ export function setupArrival() {
       heading.textContent = entry.text;
       header.append(heading);
       if (entry.birth && entry.death) header.append(lifeDates(entry));
+      if (entry.sources?.length) header.append(sourceLinks(entry, 'div'));
       section.append(header);
       dialog.append(section);
     }

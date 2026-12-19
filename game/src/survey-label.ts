@@ -36,14 +36,30 @@ export type OwnName = {
 };
 type Recorded = { survey?: string; unmarked?: boolean };
 type SurveyDates = { birth?: string | null; death?: string | null };
+type SurveyEntry = { text: string; birth?: string | null; death?: string | null };
+type SurveyRecord = { survey: string; birth: string | null; death: string | null };
 
-export function ownName(entry: {text: string; birth?: string | null; death?: string | null}, names: OwnName[]) {
+// The record for exactly this survey line: same wording and the same survey dates.
+function recordFor<T extends SurveyRecord>(entry: SurveyEntry, records: T[]) {
   const survey = entry.text.trim().replace(/\s+/g, ' ');
-  const own = names.find(name => name.survey === survey &&
-    name.birth === (entry.birth ?? null) && name.death === (entry.death ?? null));
+  return records.find(record => record.survey === survey &&
+    record.birth === (entry.birth ?? null) && record.death === (entry.death ?? null));
+}
+
+// Public records for someone who shares a stone with a restored own name, from
+// world/holy-rosary-record-links.json: her Find a Grave memorial lists them as family
+// and their own memorial gives the survey's dates.
+export type RecordLinks = SurveyRecord & { sources: string[] };
+export function recordLinks(entry: SurveyEntry, links: RecordLinks[]) {
+  const found = recordFor(entry, links);
+  return found ? { sources: found.sources } : {};
+}
+
+export function ownName(entry: SurveyEntry, names: OwnName[]) {
+  const own = recordFor(entry, names);
   if (!own) return {};
   const fixed = own.fixed && { ...own.fixed, surveyDates: { birth: own.birth, death: own.death } };
-  return { text: own.name, survey, unmarked: own.unmarked, also: own.also, sources: own.sources, ...fixed };
+  return { text: own.name, survey: own.survey, unmarked: own.unmarked, also: own.also, sources: own.sources, ...fixed };
 }
 
 export const longDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
@@ -84,20 +100,29 @@ export function textLine(className: string, text: string, tag = 'small') {
 }
 
 // "Sources: Find a Grave · Vincent obituary", each opening the record in a new tab.
-export function sourceLinks(entry: {sources?: string[]}, tag = 'small') {
-  const line = textLine('name-sources', 'Sources: ', tag);
+// The memorial card hides the label and separators and draws each link as a pill.
+export function sourceLinks(entry: {text?: string; sources?: string[]}, tag = 'small') {
+  const line = textLine('name-sources', '', tag);
+  line.append(textLine('sources-label', 'Sources: ', 'span'));
   for (const [index, {url, label}] of sourceLabels(entry.sources ?? []).entries()) {
     const link = document.createElement('a');
     link.href = url;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
+    link.referrerPolicy = 'no-referrer';
     link.textContent = label;
-    line.append(...index ? [' · ', link] : [link]);
+    link.title = label + ' (opens in a new tab)';
+    // Two people on one card can both have "Find a Grave"; the name tells them apart.
+    if (entry.text) link.setAttribute('aria-label', `${label} for ${entry.text} (opens in a new tab)`);
+    if (index) line.append(textLine('sources-separator', ' · ', 'span'));
+    line.append(link);
   }
   return line;
 }
 
-export function recordedAs(entry: Recorded) {
+// "(noted on the tombstone as Mrs. …)", or without parentheses as a sentence.
+export function recordedAs(entry: Recorded, sentence = false) {
   if (!entry.survey) return '';
-  return `(${entry.unmarked ? 'listed in the 1997 survey' : 'noted on the tombstone'} as ${entry.survey})`;
+  const text = `${entry.unmarked ? 'listed in the 1997 survey' : 'noted on the tombstone'} as ${entry.survey}`;
+  return sentence ? text[0].toUpperCase() + text.slice(1) : `(${text})`;
 }

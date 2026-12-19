@@ -118,6 +118,10 @@ plot assignment. Keep the study files, raw records and aerial out of the game.
 ## Memorial cards in the cemetery walk
 
 Hover over a stone or hold it for about half a second on a touch screen.
+The card uses the cream paper of the report and reader dialogs. Its header
+names the stone and holds the flag for **Report a mistake**. Each person
+follows with their dates, any survey reading the records correct and their
+public records as links that open in a new tab.
 Choose **Read obituary** to open the full text in the walk. Press Escape
 or choose **Close** to dismiss. A short tap on the ground still walks.
 
@@ -139,9 +143,10 @@ approved restoring 73 of their own names in the game, and they are listed in
 `world/holy-rosary-own-names.json`. Each record keeps the survey wording and
 dates it matches, her name as given, maiden and married surname in the survey's
 spelling, other spellings for search, whether the grave was unmarked and links
-to the public records that name her. The directory and card show her name, then
+to the public records that name her. The directory shows her name, then
 "(noted on the tombstone as Mrs. …)", or "(listed in the 1997 survey as …)" for
-an unmarked grave, then those source links. A reviewed stone keeps
+an unmarked grave, then those source links. The card gives the same note as a
+sentence under her name and the links beneath her dates. A reviewed stone keeps
 the carved wording with her name beneath. The Vincent refresh never edits this
 file. A test fails if a record stops matching exactly one survey entry. The
 evidence for each name stays in the private research under `review/`.
@@ -153,6 +158,14 @@ agree on another, `fixed` holds that date and her sources cite the index. The
 game shows and carves the fixed date and notes the survey's reading beneath it.
 Add a fix only when both sources agree. The index covers deaths through 1975 and
 its ages can be a year or two off.
+
+The other people on those stones link to their own Find a Grave memorials,
+listed in `world/holy-rosary-record-links.json` with the survey wording and
+dates they match. A link is added only when her memorial lists the person as
+family, the first name and surname agree, and their memorial gives the survey's
+full death date, and birth date where it has one, with burial in Kaplan. The card,
+directory and reader show these links like hers. A test fails if one stops
+matching exactly one survey entry beside a restored name.
 
 The game imports the approved directory from `world/holy-rosary-memorials.json`
 on every build. The Site workflow tests the directory and offline reader before

@@ -30,7 +30,10 @@ test('inspect a stone offline and dismiss the card', async ({page,context}, info
   }
   await inspectStone();
   await expect(panel).not.toContainText('Estimated location');
-  await panel.getByRole('button', {name:'Report a mistake'}).click();
+  // The stone and the report flag head the card, as in the report dialog.
+  const head = panel.locator('.card-head');
+  await expect(head).toHaveText(/Holy Rosary · Stone 1253,647/);
+  await head.getByRole('button', {name:'Report a mistake'}).click();
   const report = page.locator('#correction');
   await expect(report).toContainText('1253,647');
   await expect(report).toContainText('Sending is unavailable');
@@ -195,6 +198,43 @@ test('every restored own name belongs to exactly one survey entry', () => {
       expect(person.sources.some(url => url.includes('vitalrecords.sos.la.gov')), person.survey).toBe(true);
     }
   }
+});
+
+type Linked = {survey: string; birth: string | null; death: string | null; sources: string[]};
+type Line = {text: string; birth?: string | null; death?: string | null};
+const sameLine = (entry: Line, record: {survey: string; birth: string | null; death: string | null}) =>
+  entry.text.trim().replace(/\s+/g, ' ') === record.survey &&
+  (entry.birth ?? null) === record.birth && (entry.death ?? null) === record.death;
+
+test('every linked record belongs to one survey entry beside a restored own name', () => {
+  const directory: Record<string, Line[]> = JSON.parse(readFileSync('world/holy-rosary-memorials.json', 'utf8'));
+  const own: Recorded[] = JSON.parse(readFileSync('world/holy-rosary-own-names.json', 'utf8'));
+  const linked: Linked[] = JSON.parse(readFileSync('world/holy-rosary-record-links.json', 'utf8'));
+  expect(linked.length).toBeGreaterThan(0);
+  for (const person of linked) {
+    const stones = Object.values(directory).filter(entries => entries.some(entry => sameLine(entry, person)));
+    expect(stones.flat().filter(entry => sameLine(entry, person)), person.survey).toHaveLength(1);
+    // Her Find a Grave memorial is where the link came from, so she shares the stone.
+    expect(own.some(woman => stones[0].some(entry => sameLine(entry, woman))), person.survey).toBe(true);
+    expect(own.some(woman => sameLine({text: person.survey, birth: person.birth, death: person.death}, woman)), person.survey).toBe(false);
+    expect(person.sources.length && person.sources.every(url => /^https:\/\/www\.findagrave\.com\/memorial\/\d+$/.test(url)),
+      person.survey).toBeTruthy();
+  }
+});
+
+test('a linked stone-mate shows their record in the directory', async ({page}) => {
+  const directory: Record<string, Line[]> = JSON.parse(readFileSync('world/holy-rosary-memorials.json', 'utf8'));
+  const linked: Linked[] = JSON.parse(readFileSync('world/holy-rosary-record-links.json', 'utf8'));
+  // Someone whose name appears only once, so the search finds this person alone.
+  const person = linked.find(person => Object.values(directory).flat()
+    .filter(entry => entry.text.trim().replace(/\s+/g, ' ') === person.survey).length === 1)!;
+  await page.goto('/#holy-rosary');
+  await page.locator('#find-person').click();
+  await page.locator('#directory input[type=search]').fill(person.survey);
+  const row = page.locator('#matches > div', {has: page.locator('.walk-to', {hasText: 'Walk to ' + person.survey})});
+  await expect(row.locator('.name-sources a')).toHaveCount(person.sources.length);
+  await expect(row.locator('.name-sources a').first()).toHaveAttribute('href', person.sources[0]);
+  await expect(row.locator('.name-sources a').first()).toHaveAttribute('target', '_blank');
 });
 
 test('a woman recorded as Mrs. shows her own name and keeps the tombstone wording', async ({page}) => {

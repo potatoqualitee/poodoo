@@ -107,7 +107,7 @@ export function setupDirectory(cards: Survey, preview: (entry: Entry, marker: nu
         visit(person);
       };
       row.append(match);
-      // Links can't sit inside the walk button, so her sources get their own line.
+      // Links can't sit inside the walk button, so their sources get their own line.
       if (person.entry.sources?.length) row.append(sourceLinks(person.entry));
       results.append(row);
     }
