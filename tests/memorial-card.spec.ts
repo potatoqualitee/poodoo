@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 
 test('inspect a stone offline and dismiss the card', async ({page,context}, info) => {
   await page.goto('/');
@@ -26,51 +26,48 @@ test('inspect a stone offline and dismiss the card', async ({page,context}, info
     await page.mouse.move(point.x,point.y);
   }
   await panel.waitFor({state:'visible', timeout:3000});
-  if (existsSync('world/generated/memorial-cards.json')) {
-    await expect.poll(() => panel.evaluate(el => {
-      const img = el.querySelector('img');
-      return Boolean(img?.naturalWidth && el.querySelector('button')
-        && el.querySelector('strong')?.textContent);
-    })).toBe(true);
-    const read = panel.getByRole('button', {name:'Read obituary'}).first();
-    if (!info.project.use.hasTouch) await read.hover();
-    await page.waitForTimeout(350);
-    expect(await panel.isVisible()).toBe(true);
-    // Keep private data out of visual test artifacts.
-    await panel.evaluate(el => {
-      for (const time of el.querySelectorAll('time')) time.textContent = 'January 1, 1900';
-      for (const name of el.querySelectorAll('strong')) name.textContent = 'Sample Name';
-      for (const line of el.querySelectorAll('small')) {
-        if (line.textContent?.startsWith('Possible match')) line.textContent = 'Possible match · Sample Name';
-      }
-      for (const img of el.querySelectorAll('img')) img.style.filter = 'brightness(0.0)';
-    });
-    await page.screenshot({path:info.outputPath('memorial.png')});
-    const before = await canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
-    if (info.project.use.hasTouch) await read.tap();
-    else await read.click();
-    const reader = page.locator('#arrival');
-    await reader.waitFor();
-    const entries = JSON.parse(readFileSync('world/generated/memorial-cards.json','utf8'))['1253,647'];
-    const expected = entries.flatMap((entry: {matches: unknown[]}) => entry.matches)[0];
-    expect(await reader.locator('p').textContent() === expected.obituary && !!expected.obituary).toBe(true);
-    await expect(reader.locator('a')).toHaveCount(0);
-    expect(await reader.locator('h2').textContent() === expected.name).toBe(true);
-    const dates = await reader.locator('time').evaluateAll(nodes => nodes.map(n => n.getAttribute('datetime')));
-    expect(dates.length === 2 && dates[0] === expected.birth && dates[1] === expected.death).toBe(true);
-    await page.keyboard.press('End');
-    if (info.project.use.hasTouch) await reader.getByRole('button', {name:'Close'}).tap();
-    else await page.keyboard.press('Escape');
-    expect(await reader.isVisible()).toBe(false);
-    expect(await canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL()) === before).toBe(true);
-    expect(context.pages().length).toBe(1);
-  }
+  await expect.poll(() => panel.evaluate(el => {
+    const img = el.querySelector('img');
+    return Boolean(img?.naturalWidth && el.querySelector('button')
+      && el.querySelector('strong')?.textContent);
+  })).toBe(true);
+  const read = panel.getByRole('button', {name:'Read obituary'}).first();
+  if (!info.project.use.hasTouch) await read.hover();
+  await page.waitForTimeout(350);
+  expect(await panel.isVisible()).toBe(true);
+  // Keep private data out of visual test artifacts.
+  await panel.evaluate(el => {
+    for (const time of el.querySelectorAll('time')) time.textContent = 'January 1, 1900';
+    for (const name of el.querySelectorAll('strong')) name.textContent = 'Sample Name';
+    for (const line of el.querySelectorAll('small')) {
+      if (line.textContent?.startsWith('Possible match')) line.textContent = 'Possible match · Sample Name';
+    }
+    for (const img of el.querySelectorAll('img')) img.style.filter = 'brightness(0.0)';
+  });
+  await page.screenshot({path:info.outputPath('memorial.png')});
+  const before = await canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+  if (info.project.use.hasTouch) await read.tap();
+  else await read.click();
+  const reader = page.locator('#arrival');
+  await reader.waitFor();
+  const entries = JSON.parse(readFileSync('world/holy-rosary-memorials.json','utf8'))['1253,647'];
+  const expected = entries.flatMap((entry: {matches: unknown[]}) => entry.matches)[0];
+  expect(await reader.locator('p').textContent() === expected.obituary && !!expected.obituary).toBe(true);
+  await expect(reader.locator('a')).toHaveCount(0);
+  expect(await reader.locator('h2').textContent() === expected.name).toBe(true);
+  const dates = await reader.locator('time').evaluateAll(nodes => nodes.map(n => n.getAttribute('datetime')));
+  expect(dates.length === 2 && dates[0] === expected.birth && dates[1] === expected.death).toBe(true);
+  await page.keyboard.press('End');
+  if (info.project.use.hasTouch) await reader.getByRole('button', {name:'Close'}).tap();
+  else await page.keyboard.press('Escape');
+  expect(await reader.isVisible()).toBe(false);
+  expect(await canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL()) === before).toBe(true);
+  expect(context.pages().length).toBe(1);
   await page.keyboard.press('Escape');
   expect(await panel.isVisible()).toBe(false);
 });
 
 test('thumbnail previews offline and Walk to them visits the same person', async ({page,context}, info) => {
-  test.skip(!existsSync('world/generated/memorial-cards.json'), 'Local survey export absent');
   await page.goto('/#holy-rosary');
   await page.locator('#find-person').click();
   await context.setOffline(true);

@@ -1,3 +1,4 @@
+import directory from '../../world/holy-rosary-memorials.json';
 import { stoneAt } from './cemetery';
 import './memorial-card.css';
 
@@ -30,9 +31,8 @@ function lifeDates(record: LifeDates) {
   return dates;
 }
 type Cards = Record<string, Entry[]>;
-// Optional local export. The PWA already precaches the versioned walk bundle.
-const files = import.meta.glob<Cards>('../../world/generated/memorial-cards.json', { eager: true, import: 'default' });
-export const cards = Object.values(files)[0] ?? {};
+// Release data is required in clean builds, including the offline bundle.
+export const cards: Cards = directory;
 
 export function setupCards(canvas: HTMLCanvasElement, origin: () => number[] | undefined,
                            read: (entry: Entry, marker: number[]) => void) {

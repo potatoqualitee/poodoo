@@ -369,7 +369,7 @@ test('find a person, walk there and interrupt a second visit', async ({page}) =>
   await page.goto('/#holy-rosary');
   const find = page.locator('#find-person');
   await expect(page.locator('#walk-canvas')).toBeVisible();
-  test.skip(await find.isHidden(), 'Local survey export absent');
+  await expect(find).toBeVisible();
   const search = page.getByRole('searchbox');
   const status = page.locator('#visit-status');
   const results = page.locator('#matches .walk-to');

@@ -125,27 +125,26 @@ In **Find a person**, select a portrait to preview the obituary or select
 the name to walk. **Walk to them** also starts a visit from the preview.
 The photo filter requires a portrait and obituary text on the same record.
 
-After refreshing the database, run these from the project root for the
-approved PWA export. The first command needs ImageMagick and network access.
+The game imports the approved directory from `world/holy-rosary-memorials.json`
+on every build. The Site workflow tests the directory and offline reader before
+publishing to both hosts. Ordinary pushes need no manual export or deployment.
+
+## Refreshing the public directory
+
+After refreshing the private database, generate a candidate locally. The first
+command needs ImageMagick and network access to cache portraits in
+`review/portraits/`. The second writes `world/generated/memorial-cards.json`.
+Both outputs are ignored by Git and do not change the game.
 
 ```sh
 node scripts/python.mjs -m scripts.cache_portraits
 node scripts/python.mjs -m scripts.survey_cards
-npm run build
 ```
 
-Only the first command fetches portraits. It caches small JPEGs from the
-Vincent export’s Tukios CDN under `review/portraits/`. Missing photos are
-optional. The second writes `world/generated/memorial-cards.json`. While
-present, this ignored file puts display names, reported status, possible
-obituary text, links and thumbnails in the walk bundle for every subsequent build.
-The installed PWA caches that bundle. The reader displays the obituary and life dates offline.
-Without the export, the directory is hidden and stones show the missing-match message.
-
-The export stays outside Git. A clean checkout, including the automatic
-main-branch deployment, omits it. To publish the directory, wait for the Site
-workflow to finish, then run `npm run deploy` from the checkout containing
-the approved export. Check **Find a person** on both hosts afterward.
+Review the candidate privately. Only after approval for public Git history
+and the game, replace `world/holy-rosary-memorials.json` with that candidate.
+Run `npm run check` and commit the reviewed snapshot. Keep the database,
+source exports, portrait cache and reconstruction files out of Git.
 
 The paired layout groups aerial centres by axis within 1.5 m. The exporter
 maps each survey entry’s fractional position in the row to the corresponding
