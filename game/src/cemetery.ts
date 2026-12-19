@@ -3,11 +3,23 @@ import relief from '../../world/holy-rosary-relief.json' with { type: 'json' };
 import detail from '../../world/holy-rosary-detail.json' with { type: 'json' };
 import grid from '../../world/generated/holy-rosary-tiles.json' with { type: 'json' };
 import { trees, fences } from './scenery';
+import landmarks from '../../world/holy-rosary-landmarks.json' with { type: 'json' };
+import { building, culvert, drainage, flag, grate, pairedCrosses, sign } from './landmarks';
+import { drawRelief } from './devotional';
 
 const [west, north] = grid.origin_northwest_m;
 const scale = 16 / grid.cell_metres;
 const eastPx = (x: number) => Math.round((x - west) * scale);
 const southPx = (y: number) => Math.round((north - y) * scale);
+function landmark([east,northing]: number[], draw: typeof flag, halfWidth: number, halfDepth: number) {
+  return { x: eastPx(east), y: southPx(northing), draw, halfWidth, halfDepth };
+}
+
+export const fixtures = [
+  landmark(landmarks.flag, flag, 7, 5),
+  landmark(landmarks.pairedCrosses, pairedCrosses, 13, 7),
+  ...landmarks.signs.map(point => landmark(point, sign, 11, 3)),
+];
 const bouquets = {
   red: '#ed5540', orange: '#ff9046', pink: '#ff91af', yellow: '#ffc641', purple: '#af78ca', white: '#fff9e6'
 };
@@ -32,6 +44,8 @@ const edits = estimates ? draft : scene;
 export const roadsideCross = edits?.cross && {
   x: eastPx(edits.cross[0]), y: southPx(edits.cross[1]),
 };
+// June 2022 views from both sides of the north–south walk.
+export const walkwayCross = { x: eastPx(222), y: southPx(849) };
 declare const __STREET_FORMS__: Record<string, StreetForm> | null;
 const streetForms = typeof __STREET_FORMS__ === 'undefined' ? null : __STREET_FORMS__;
 type Stone = {
@@ -107,6 +121,10 @@ function tilt(stone: Stone, dx: number) {
 
 export function clearOfMemorials(col: number, row: number) {
   const x = col*16, y = row*16;
+  if (Math.abs(x-walkwayCross.x)<11 && Math.abs(y-walkwayCross.y)<9) return false;
+  for (const f of fixtures) {
+    if (Math.abs(x-f.x)<f.halfWidth && Math.abs(y-f.y)<f.halfDepth) return false;
+  }
   if (roadsideCross && Math.abs(x-roadsideCross.x)<11 && Math.abs(y-roadsideCross.y)<9) return false;
   const nearby = footprints[Math.floor(row)*grid.width+Math.floor(col)];
   if (nearby) for (const p of nearby) {
@@ -176,6 +194,12 @@ export function cemeteryGround(ctx: CanvasRenderingContext2D, left: number, top:
         Math.round(l.y+(d*l.dy+offset*l.dx)/length), 3+d%6, 2);
     }
   }
+  const [start,bank,end] = landmarks.southDitch;
+  culvert(ctx,eastPx(landmarks.culvert[0]),southPx(landmarks.culvert[1]));
+  grate(ctx,eastPx(landmarks.grate[0]),southPx(landmarks.grate[1]));
+  if (southPx(bank) >= top-22 && southPx(bank) <= top+ctx.canvas.height+22) {
+    drainage(ctx,eastPx(start),southPx(bank),eastPx(end)-eastPx(start));
+  }
   ctx.restore();
 }
 
@@ -203,9 +227,16 @@ function stoneSprite(stone: Stone) {
 
 type Layer = { depth: number; draw: () => void };
 export function cemeteryObjects(ctx: CanvasRenderingContext2D, left: number, top: number, objects: Layer[]) {
-  if (roadsideCross) {
-    const x = Math.round(roadsideCross.x-left), y = Math.round(roadsideCross.y-top);
-    objects.push({ depth: roadsideCross.y+7, draw: () => stoneCross(ctx,x,y) });
+  for (const f of fixtures) {
+    const x = f.x-left, y = f.y-top;
+    if (x < -16 || x > ctx.canvas.width+26 || y < -6 || y > ctx.canvas.height+70) continue;
+    objects.push({ depth: f.y+f.halfDepth-2, draw: () => f.draw(ctx,x,y) });
+  }
+  for (const cross of [roadsideCross, walkwayCross]) {
+    if (!cross) continue;
+    const x = Math.round(cross.x-left), y = Math.round(cross.y-top);
+    if (x < -16 || x > ctx.canvas.width+16 || y < -10 || y > ctx.canvas.height+48) continue;
+    objects.push({ depth: cross.y+7, draw: () => stoneCross(ctx,x,y,cross === roadsideCross) });
   }
   for (const p of stones) {
     const x = p.x-left-anchorX, y = p.y-top-anchorY;
@@ -217,26 +248,13 @@ export function cemeteryObjects(ctx: CanvasRenderingContext2D, left: number, top
   for (const [w,s,e,n] of [...detail.roofs, ...mappedRoofs]) {
     const x = Math.round(eastPx(w)-left), y = Math.round(southPx(s)-top);
     const width = eastPx(e)-eastPx(w), height = southPx(s)-southPx(n);
-    if (x+width <= 0 || x >= ctx.canvas.width || y <= 0 || y-height-25 >= ctx.canvas.height) continue;
-    objects.push({depth:southPx(s), draw: () => {
-      ctx.fillStyle = '#533c45'; ctx.fillRect(x,y-height-25,width,height+25);
-      ctx.fillStyle = '#ac7560'; ctx.fillRect(x+2,y-24,width-4,22);
-      ctx.fillStyle = '#ead9bc'; ctx.fillRect(x+2,y-height-23,width-4,height-4);
-      ctx.fillStyle = '#beaa99'; ctx.fillRect(x+width/2,y-height-23,width/2-2,height-4);
-      ctx.fillStyle = '#fff0cc'; ctx.fillRect(x+2,y-height-23,width-4,4);
-      ctx.fillRect(x+2,y-31,width-4,4);
-      ctx.fillRect(x+width/2-3,y-height-23,5,height-4);
-      ctx.fillStyle = '#88645f'; ctx.fillRect(x,y-26,width,4);
-      for (let i=4; i<width-12; i+=20) {
-        ctx.fillStyle = '#69494a'; ctx.fillRect(x+i,y-21,15,19);
-        ctx.fillStyle = '#efcda3'; ctx.fillRect(x+i,y-22,3,21);
-      }
-    }});
+    if (x+width+8 <= 0 || x-8 >= ctx.canvas.width || y+8 <= 0 || y-height-52 >= ctx.canvas.height) continue;
+    objects.push({depth:southPx(s), draw: () => building(ctx,w,n,x,y,width,height)});
   }
 }
 
-// The freestanding white cross sits on two square steps beside the western bend.
-function stoneCross(ctx: CanvasRenderingContext2D, x: number, y: number) {
+// White stepped bases, with shallow figure detail at the western bend.
+function stoneCross(ctx: CanvasRenderingContext2D, x: number, y: number, crucifix: boolean) {
   const box = (color: string, a: number, b: number, w: number, h: number) => {
     ctx.fillStyle = color;
     ctx.fillRect(x+a, y+b, w, h);
@@ -250,12 +268,14 @@ function stoneCross(ctx: CanvasRenderingContext2D, x: number, y: number) {
   box('#757484',-7,-11,14,12);
   box('#b7b6be',-6,-2,12,2);
   box('#f5f2e9',-6,-10,12,8);
-  box('#555061',-2,-33,5,28);
-  box('#555061',-7,-28,15,5);
-  box('#b1b2bc',-1,-32,3,26);
-  box('#b1b2bc',-6,-27,13,3);
-  box('#fffbea',-1,-32,2,25);
-  box('#fffbea',-6,-27,12,2);
+  const top = crucifix ? -39 : -46;
+  box('#555061',-2,top,5,-top-6);
+  box('#555061',-9,top+8,19,5);
+  box('#aaaab6',-1,top+1,3,-top-8);
+  box('#aaaab6',-8,top+9,17,3);
+  box('#fffbea',-1,top+1,2,-top-9);
+  box('#fffbea',-8,top+9,16,2);
+  if (crucifix) drawRelief(ctx,'corpus',x,y+top+8);
 }
 
 // Sunlit bevel, horizontal stone, front face, recessed side and outline.
@@ -342,6 +362,12 @@ function monument(ctx: CanvasRenderingContext2D, x: number, y: number, stone: St
       box(rim,a,topY-1,1,1);
       box(bevel,a-1,topY+1,2,1);
     } else if (form.marker === 'double') {
+      // A shared granite base and two separately bevelled tablets.
+      box(border,a-5,foot,11,3);
+      box(rim,a-4,foot,9,1);
+      box(border,a-4,topY-1,4,high+1);
+      box(panel,a-3,topY,2,high);
+      box(rim,a-3,topY-1,2,1);
       box(border,a,topY,4,high+1);
       box(panel,a+1,topY+1,2,high-1);
       box(rim,a+1,topY,2,1);
@@ -366,6 +392,8 @@ function monument(ctx: CanvasRenderingContext2D, x: number, y: number, stone: St
     box('#254e3e',u-3,v-5,6,3);
     box('#34553b',u+1,v-7,2,3);
     box('#728842',u-4,v-4,3,2);
+    box('#547639',u-4,v-8,2,3);
+    box('#97ac4f',u+2,v-5,2,2);
     box(bouquets[form.flowers],u-2,v-7,3,4);
     box(bouquets[form.flowers],u+1,v-6,2,2);
     box(bouquets[form.flowers],u-1,v-3,2,1);

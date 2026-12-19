@@ -1,5 +1,5 @@
 import { route, walkable } from '../game/src/route';
-import { clearOfMemorials, roadsideCross, stones } from '../game/src/cemetery';
+import { clearOfMemorials, fixtures, roadsideCross, stones, walkwayCross } from '../game/src/cemetery';
 import { expect, test, type Page } from '@playwright/test';
 import { canStand } from '../game/src/collision';
 import grid from '../world/generated/holy-rosary-tiles.json' with { type: 'json' };
@@ -199,6 +199,25 @@ test('the published walk includes individual memorials without private survey re
   expect(forms.every(f => Object.keys(f).every(k => allowed.has(k)))).toBe(true);
   expect(roadsideCross).toBeTruthy();
   expect(walkable(roadsideCross!.x/16, roadsideCross!.y/16)).toBe(false);
+});
+
+test('the flag, paired monument and section boards leave room for visitors', () => {
+  expect(fixtures.length).toBeGreaterThan(2);
+  for (const {x,y} of fixtures) {
+    expect(walkable(x/16,y/16)).toBe(false);
+    expect([[16,0],[-16,0],[0,12],[0,-12]].some(([dx,dy]) =>
+      walkable((x+dx)/16,(y+dy)/16)), [x,y].join(',')).toBe(true);
+  }
+});
+
+test('the central walk passes around the cross in both directions', () => {
+  const x = walkwayCross.x/16, y = walkwayCross.y/16;
+  expect(walkable(x,y)).toBe(false);
+  for (const sign of [-1,1]) {
+    const steps = route(x,y-sign*2,x,y+sign*2);
+    expect(steps[0]).toEqual([x,y+sign*2]);
+    expect(steps.every(([u,v]) => walkable(u,v))).toBe(true);
+  }
 });
 
 test('memorials block feet and leave every mapped lane open', () => {

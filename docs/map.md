@@ -75,6 +75,15 @@ Grass, highlights and shadows can bias the estimated shade. The shade trees,
 fences and building finishes are illustrative. The scene cannot establish a
 plot identity, grave count, material or inscription.
 
+The [walking landmarks](../world/holy-rosary-landmarks.json) use east and north
+in local metres. The ditch uses start east, north and end east. June 2022
+Google Street View angles and aerial features guide the flag, sign groups,
+paired monument, drainage and crosses. These are approximate anchors. The
+section boards omit lettering. The hall's east-facing entrances appear on
+the screen-facing wall to keep them visible. The northern terrace and the
+smaller mausoleum each have a pale figure. Robe details, vault divisions and
+flower groupings are illustrative. No individual burial is identified.
+
 ### Interior height estimates
 
 The [relief file](../world/holy-rosary-relief.json) pairs walking pixel centres
