@@ -16,6 +16,8 @@ test-results/
 .env.*
 !.env.example
 .DS_Store
+# Local links to .agents/skills, made by npm run skills:link
+/.claude/skills/
 Thumbs.db
 
 # Local references and derivatives. Only track the empty folder layout.

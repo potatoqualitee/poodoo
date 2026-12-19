@@ -134,13 +134,15 @@ The [PNG checker](.agents/skills/kaplan-art/SKILL.md#before-delivery) also accep
 | [generated-assets/](generated-assets/), [review/](review/), [approved-assets/](approved-assets/) | Separate candidate, review and approved material |
 | [tests/](tests/) | Python and Playwright checks |
 | [.devcontainer/](.devcontainer/) | Reproducible Linux development environment |
-| [.agents/skills/](.agents/skills/) | Project workflows for Codex |
+| [.agents/skills/](.agents/skills/) | Project workflows for Codex and Claude Code |
 
 Use the [Poodoo Prairie visual standard](.agents/skills/kaplan-art/references/style.md) for new art. The Liberty Rice Mill title sets the level of detail for the game. Keep the elevated camera and a clear walking surface in playable scenes.
 
 Use `$kaplan-import` to index references, `$kaplan-map` to rebuild geography and `$kaplan-test` to verify changes. `$kaplan-art` and `$kaplan-review` guide local candidate preparation and comparison. Automatic artwork generation, approval controls and scheduled processing are still on the [roadmap](TASKS.md).
 
 Codex and Claude Code share a [prompt hook](scripts/kaplan-skills.mjs). In the Codex CLI, open `/hooks` and review the project's `npm run --silent guide:skills` command before trusting it. It matches phrases locally and suggests relevant skill files to the assistant. For example, “turn this storefront photo into a sprite” suggests art and street skills. “Place the street study on the town map” suggests placement alone.
+
+Claude Code reads the same skills without a copy. When a session starts, a [link script](scripts/link-skills.mjs) points each `.claude/skills/<name>` at `.agents/skills/<name>` with a junction on Windows or a symlink elsewhere. The links are local and ignored by Git. `npm run setup` makes them too. Claude Code lists skills before that hook runs, so in a fresh checkout the first session reads the skill files directly and later sessions load them as skills. Edit the skills in `.agents/skills/`. After adding or renaming one, run `npm run skills:link` and start a new session.
 
 The hook never logs or repeats prompt text, reads private files, or runs the suggested workflows. It stays silent on unmatched prompts. Short follow-ups can miss a match, so you can still name a skill directly. When adding a project skill, give it a rule and a [synthetic example](tests/kaplan-skills.mjs) in `npm test`.
 
