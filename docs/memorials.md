@@ -205,14 +205,12 @@ source exports, portrait cache and reconstruction files out of Git.
 
 To add verified newspaper links, build
 `review/holy-rosary-db/memorial-research.sqlite` first (see below). The same
-command then writes two files. `world/generated/newspaper-sources.json` is
-ignored by Git and holds every verified citation, including people known only
-from the survey and newspapers. `world/holy-rosary-newspapers.json` is tracked
-and published. It holds citations only for people that
-`world/holy-rosary-memorials.json` already names, joined by stone and name.
-Review its diff before committing. Neither file joins the directory itself, so
-the daily Vincent refresh is unchanged. Local builds use the ignored file when
-it is present.
+command then writes `world/holy-rosary-newspapers.json`, which is tracked and
+published. A person `world/holy-rosary-memorials.json` already names, joined by
+stone and name, carries only citations. A survey person known only through
+newspapers also carries the survey name, reported status and dates, and the
+walk adds them to their stone. Review the diff before committing. The file
+never joins the directory itself, so the daily Vincent refresh is unchanged.
 
 The paired layout groups aerial centres by axis within 1.5 m. The exporter
 maps each survey entry’s fractional position in the row to the corresponding

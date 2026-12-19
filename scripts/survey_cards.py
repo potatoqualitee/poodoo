@@ -159,10 +159,10 @@ def newspaper_directory(folder):
 
 
 def published_newspapers(papers, published):
-    """Citations for people already in the published directory, joined by stone and name."""
-    return {key: people for key, group in papers.items()
-            if (people := [dict(text=e['text'], newspapers=e['newspapers']) for e in group
-                           if e['text'] in {p['text'] for p in published.get(key, [])}])}
+    """Citations joined by stone and name. People the directory lacks keep their survey fields."""
+    return {key: [dict(text=e['text'], newspapers=e['newspapers'])
+                  if e['text'] in {p['text'] for p in published.get(key, [])} else e for e in group]
+            for key, group in papers.items()}
 
 
 if __name__ == '__main__':
@@ -178,11 +178,8 @@ if __name__ == '__main__':
           sum('photo' in m for m in matches), 'portraits')
     papers = newspaper_directory(folder)
     if papers:
-        # Every person with citations, for local builds. Ignored by git.
-        (ROOT/'world/generated/newspaper-sources.json').write_text(json.dumps(papers, separators=(',', ':')), encoding='utf8')
-        # Only people the published directory already names go public.
         public = published_newspapers(papers, json.loads((ROOT/'world/holy-rosary-memorials.json').read_text(encoding='utf8')))
         (ROOT/'world/holy-rosary-newspapers.json').write_text(json.dumps(public, indent=1) + '\n', encoding='utf8')
-        for label, data in (('local', papers), ('published', public)):
-            people = [entry for group in data.values() for entry in group]
-            print(label + ':', sum(len(e['newspapers']) for e in people), 'newspaper sources for', len(people), 'people')
+        people = [entry for group in public.values() for entry in group]
+        print(sum(len(e['newspapers']) for e in people), 'newspaper sources for', len(people), 'people,',
+              sum('reported' in e for e in people), 'not yet in the directory')

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 
 test('inspect a stone offline and dismiss the card', async ({page,context}, info) => {
   await page.goto('/');
@@ -346,22 +346,21 @@ test('a reviewed stone opens its drawn headstone with the directory name carved 
   await expect(dialog.getByRole('button', {name: 'Walk to them'})).toBeInViewport({ratio: 1});
 });
 
-test('published newspaper citations join people the directory already names', () => {
+test('newspaper citations join directory people, or add survey people with their own fields', () => {
   const published = JSON.parse(readFileSync('world/holy-rosary-memorials.json', 'utf8')) as Record<string, {text: string}[]>;
   const papers = JSON.parse(readFileSync('world/holy-rosary-newspapers.json', 'utf8')) as
     Record<string, {text: string; newspapers: {url: string}[]}[]>;
   for (const [key, group] of Object.entries(papers)) for (const person of group) {
-    expect(Object.keys(person).sort()).toEqual(['newspapers', 'text']);
-    expect(published[key]?.some(entry => entry.text === person.text)).toBe(true);
+    const named = published[key]?.some(entry => entry.text === person.text);
+    if (named) expect(Object.keys(person).sort()).toEqual(['newspapers', 'text']);
+    else expect('reported' in person).toBe(true);
     for (const source of person.newspapers) expect(source.url.startsWith('https://vermilion.advantage-preservation.com/viewer/?fn=')).toBe(true);
   }
 });
 
 test('source links open in a new tab without moving the visitor', async ({page, context}, info) => {
   test.setTimeout(150000);
-  // The local research export, when present, replaces the published citations.
-  const file = existsSync('world/generated/newspaper-sources.json') ? 'world/generated/newspaper-sources.json' : 'world/holy-rosary-newspapers.json';
-  const papers = JSON.parse(readFileSync(file, 'utf8')) as Record<string, {text: string}[]>;
+  const papers = JSON.parse(readFileSync('world/holy-rosary-newspapers.json', 'utf8')) as Record<string, {text: string}[]>;
   test.skip(!Object.keys(papers).length, 'No newspaper sources in the export');
   await context.route(/vincentfuneralhome|advantage-preservation/, route => route.fulfill({ body: 'external' }));
   await page.goto('/#holy-rosary');

@@ -3,7 +3,7 @@ import {
 } from './survey-label';
 import directory from '../../world/holy-rosary-memorials.json';
 import ownNames from '../../world/holy-rosary-own-names.json';
-import publishedPapers from '../../world/holy-rosary-newspapers.json';
+import newspapers from '../../world/holy-rosary-newspapers.json';
 import { stoneAt } from './cemetery';
 import { carvedStone, fitCarving, headstone, headstones, inscriptions, type Inscription } from './inscription';
 import { renderSources, type Source } from './obituary-sources';
@@ -47,10 +47,8 @@ function lifeDates(record: LifeDates) {
 }
 type Cards = Record<string, Entry[]>;
 type Papers = Record<string, (Pick<Entry, 'text' | 'newspapers'> & Partial<Omit<Entry, 'matches'>>)[]>;
-// Published citations cover people the directory already names. A local research
-// export, ignored by git, replaces them with every verified citation.
-const papers: Papers = Object.values(import.meta.glob<Papers>('../../world/generated/newspaper-sources.json',
-  { eager: true, import: 'default' }))[0] ?? publishedPapers;
+// Verified newspaper citations, joined to the directory by stone and survey name.
+const papers = newspapers as Papers;
 
 // Each survey line's citations join the same person on the stone; people known only
 // from the survey and newspapers are added to it.
