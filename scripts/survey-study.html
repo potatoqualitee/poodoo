@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:">
+<title>Holy Rosary Â· Survey study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#173b35;background:#f6f5ee;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1450px;margin:auto;padding:20px 3vw}h1,h2,p{margin:0}h1{font:normal clamp(25px,3vw,38px) Georgia,serif}
+h2{font-size:20px}header,.line,.controls,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,label,summary,.legend{font-size:14px}small{color:#43605b}.tag{color:#82410d;background:#fce6c6;padding:6px 12px;border-radius:4px;font-weight:650;font-size:14px}
+.controls{justify-content:flex-start;background:#fff;margin:16px 0;padding:12px;border:1px solid #d5dad1;border-radius:8px}
+label{font-weight:600;display:grid;gap:4px}select,button{font:inherit;color:inherit;background:white;border:1px solid #aebfb7;border-radius:5px;padding:8px;cursor:pointer}
+button{background:#154c44;color:white;align-self:end;font-size:14px}select{max-width:100%;min-width:65px}
+.layout{display:grid;grid-template-columns: minmax(0,1.92fr) minmax(300px,1fr);gap:18px}
+.panel{padding:16px;background:#fff;border:1px solid #d5dad1;border-radius:8px}
+figure{margin:0}svg{display:block;width:100%;background:#213630;border-radius:6px}svg text{font:700 4.9px system-ui;paint-order:stroke;stroke:#12372f;stroke-width:1.3px;fill:white}
+svg .axis{cursor:pointer}svg .axis:hover{fill:#fff78c;opacity:.65}.legend{justify-content:flex-start;gap:14px;padding-top:10px}
+i{display:inline-block;width:14px;height:12px;vertical-align:middle;border:2px solid #284840;background:#ffdd62;margin-right:5px}
+i.out{background:#b3ece0}i.alt{background:#f39aac;border-style:dashed}
+#zoom{margin:12px 0}.coords{font-size:18px;font-weight:650;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+#detail,#modeInfo,details p{font-size:14px;margin-top:8px}#detail{color:#3f5652}
+details{margin-top:14px}summary{cursor:pointer;font-weight:650}table{width:100%;margin-top:10px;font-size:14px;border-collapse:collapse}
+th,td{text-align:left;padding:6px;border-bottom:1px solid #dee5df}tr.active{background:#fff2b6}footer{margin-top:12px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.controls{gap:9px}header{gap:6px}main{padding:12px}.panel{padding:12px}.scroll{overflow-x:auto}.legend{gap:8px}select{padding:7px}.tag{font-size:12px}}
+</style>
+<main>
+<header><div><small>KAPLAN, LOUISIANA &nbsp; / &nbsp; JANUARY 1997 SURVEY</small><h1>Holy Rosary Cemetery</h1></div>
+<span class="tag">Private study Â· All placements are estimates</span></header>
+<div class="controls">
+<label>Section<select id="section"></select></label>
+<label>Row<select id="row"></select></label>
+<label>Entry in row<select id="ordinal"></select></label>
+<label>Layout<select id="model"><option value="paired">Paired sections</option><option value="length">Row lengths, no pairs</option><option value="counts">Counts only</option><option value="swap">Exchange K and L</option></select></label>
+<label>Reading direction<select id="direction"><option value="forward">Left to right</option><option value="reverse">Reverse</option></select></label>
+<button id="reset">Reset</button>
+</div>
+<div class="layout">
+<figure><svg id="map" viewBox="0 0 380 260" role="img" aria-label="North-up overview of candidate ground sections and numbered rows"></svg>
+<div class="legend"><span><i></i>Search area</span><span><i class="out"></i>Possible section</span><span><i class="alt"></i>Other layout</span><span>North â†‘</span></div>
+<p id="modeInfo"></p><small>Choose a row on the map or use the controls. Blank areas have no assigned survey rows.</small>
+</figure>
+<section class="panel" aria-live="polite">
+<div class="line"><h2 id="heading"></h2><small id="position"></small></div>
+<svg id="zoom" role="img" aria-label="Selected search interval on the aerial, north up"></svg>
+<small>Search area centre Â· approximate latitude, longitude</small>
+<p class="coords" id="coords"></p><p id="detail"></p>
+<p id="stability" style="border-top:1px solid #d5dad1;margin-top:12px;padding-top:10px;font-size:14px"></p>
+</section>
+</div>
+<details class="panel"><summary>Compare the 12 ground sections and 131 possible row axes</summary>
+<p>Near and across refer to opposite sides of the narrow central footpath in the eastern grounds. Far means beyond the next vehicle lane. The western inner areas are closest to the main road. Eâ€“H were mausoleums west of Irving. The survey gives no ordinary rows for those 719 entries.</p>
+<div class="scroll"><table><thead><tr><th>Section</th><th>Survey rows</th><th>Entries</th><th>Selected area</th><th>Counts only</th><th>Length, no pairs</th></tr></thead><tbody id="comparison"></tbody></table></div>
+</details>
+<details class="panel"><summary>Evidence, assumptions and limits</summary>
+<p>The surveyor described each section from the side nearest Irving and read left to right. We treat the central road as that historical divider and start each section on the side closest to it. This means north to south on the east side and south to north on the west. Neither modern road names nor a sign confirms that interpretation.</p>
+<p>The preferred layout keeps consecutive eastern letters in pairs and compares row counts, relative marker density and lengths. The model tests all 24 western and 40,320 eastern assignments to the proposed regions. The axes were selected from apparent rows using the survey as a guide. They are hypotheses. I/J and M/N are close calls. Short, merged or interrupted runs can be mistaken for rows.</p>
+<p>The yellow interval combines uniform spacing and the order of the estimated stone centres. It varies the ordinal by two entries in each direction and adds two metres, clipped to the candidate extent. This is a search aid, not a confidence interval. Pink outlines show competing layouts for the same ordinal. Reversing the direction tests the other end. One stone may represent several people. Later changes, omitted lots and aerial offsets can move the actual location outside every outline.</p>
+</details>
+<footer><small>Sources Â· Edwin Hebert, Holy Rosary survey (1997) Â· USGS NAIP local aerial, date and positional accuracy unknown Â· Poodoo Prairie scene estimates Â· Â© OpenStreetMap contributors and Overture Maps Foundation, ODbL. No plot identities verified.</small></footer>
+</main>
+<script>
+const data=__STUDY__;
+const el=id=>document.getElementById(id);
+const {regions,layouts,rows}=data;
+const options=(id,list,value)=>{el(id).replaceChildren(...list.map(x=>new Option(x,x)));el(id).value=value};
+const seq=n=>Array.from({length:n},(_,i)=>i+1);
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const rect=(x,y,w,h,attrs)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" '+attrs+'/>';
+const path=(x,s,n,style)=>'<path d="M'+x+' '+(990-s)+' V'+(990-n)+'" '+style+'/>';
+function locate(block,index,num,total,reverse){
+ const {s,n,axes,sample}=regions[block],ys=sample[index],x=axes[index];
+ function estimate(k){
+  const q=(k-.5)/total,j=Math.max(0,Math.min(ys.length-1,q*ys.length-.5));
+  const first=n-(n-s)*q;
+  return ys.length?[first,ys[Math.floor(j)]+(j%1)*(ys[Math.ceil(j)]-ys[Math.floor(j)])]:[first];
+ }
+ const k=reverse?total+1-num:num,ends=[...estimate(Math.max(1,k-2)),...estimate(Math.min(total,k+2))];
+ return {x,y:avg(estimate(k)),lo:Math.max(s,Math.min(...ends)-2),hi:Math.min(n,Math.max(...ends)+2),ys,s,n};
+}
+function draw(){
+ const label=el('section').value,idx=+el('row').value-1,num=+el('ordinal').value,total=rows[label][idx];
+ const key=el('model').value,plan=layouts[key],block=plan[label],rev=(label<'I')!==(el('direction').value==='reverse');
+ const pos=b=>locate(b,idx,num,total,rev);
+ const z=pos(block);
+ const photo='<image href="../site8.jpg" width="380" height="260"/>';
+ let map=photo+rect(0,0,380,260,'fill="#002921" opacity=".23"');
+ let labels='';
+ for(const [letter,area] of Object.entries(plan)){
+  const {s,n,axes}=regions[area],list=axes.slice(0,rows[letter].length),a=Math.min(...list)-1.5,b=Math.max(...list)+1.5;
+  const active=letter===label,color=active?'#ffe063':'#b0fff1';
+  map+=rect(a,990-n,b-a,n-s,'stroke="'+color+'" stroke-width=".6" fill="'+color+'" fill-opacity=".09"');
+  list.forEach((x,i)=>{
+   map+=path(x,s,n,'stroke="#effffb" opacity=".57" stroke-width=".23"');
+   const left=i? (list[i-1]+x)/2 : x+(x<list[1]?-1.5:1.5);
+   const right=i<list.length-1? (list[i+1]+x)/2 : x+(x<list[i-1]?-1.5:1.5);
+   map+=rect(Math.min(left,right),990-n,Math.abs(left-right),n-s,'class="axis" data-section="'+letter+'" data-row="'+(i+1)+'" fill="transparent"');
+  });
+  const cx=(a+b)/2,cy=990-(n+s)/2;
+  labels+='<g pointer-events="none"><circle cx="'+cx+'" cy="'+cy+'" r="5.1" fill="#103834" stroke="'+color+'" stroke-width=".7"/><text x="'+cx+'" y="'+(cy+1.8)+'" text-anchor="middle">'+letter+'</text></g>';
+ }
+ map+=labels+path(z.x,z.s,z.n,'stroke="#ffdd5e" stroke-width="1.1" pointer-events="none"');
+ const alts=new Set(Object.values(layouts).map(p=>p[label]));
+ alts.delete(block);
+ for(const other of alts){
+  const a=pos(other);
+  map+='<g pointer-events="none">'+rect(a.x-2,990-a.hi,4,a.hi-a.lo,'fill="#fe7196" fill-opacity=".45" stroke="#74183f" stroke-width="1.4"')+rect(a.x-2,990-a.hi,4,a.hi-a.lo,'fill="none" stroke="#ffb5d3" stroke-width=".85" stroke-dasharray="2 1"')+'</g>';
+ }
+ map+=rect(z.x-2,990-z.hi,4,z.hi-z.lo,'fill="#ffe063" stroke="#372f10" stroke-width="1" pointer-events="none"');
+ map+='<path d="M14 245h50" stroke="white" stroke-width="1.1"/><text x="14" y="241">50 m</text>';
+ el('map').innerHTML=map;
+ el('zoom').setAttribute('viewBox',[z.x-19,990-z.y-11,38,22].join(' '));
+ el('zoom').innerHTML=photo+path(z.x,z.s,z.n,'stroke="#ffe063" stroke-width=".18" stroke-dasharray=".6 .3"')+
+ rect(z.x-1.6,990-z.hi,3.2,z.hi-z.lo,'stroke="#473a10" stroke-width=".48" fill="#ffda40" fill-opacity=".23"')+
+ rect(z.x-1.6,990-z.hi,3.2,z.hi-z.lo,'stroke="#ffdf53" stroke-width=".28" fill="none"')+
+ '<path d="M'+(z.x-17)+' '+(990-z.y+9)+'h5" stroke="white" stroke-width=".2"/><text style="font-size:1.2px;stroke-width:.35px" x="'+(z.x-17)+'" y="'+(990-z.y+8.3)+'">5 m</text>';
+ el('heading').textContent='Section '+label+' Â· Row '+(idx+1);
+ el('position').textContent='Entry '+num+' of '+total;
+ el('coords').textContent=(30.003188+z.y/110852.73).toFixed(5)+', '+(-92.286015+z.x/96482.85).toFixed(5);
+ el('detail').textContent='Read '+(rev?'south to north':'north to south')+'. Search about '+Math.round(z.hi-z.lo)+' m of this row. The scene has '+z.ys.length+' estimated centres for '+total+' survey entries. Entry order is not a plot number.';
+ const votes=data.stability[label];
+ el('stability').textContent=votes? (votes[block]||0)+' of 24 paired tests put '+label+' in this area. These tests vary the same model assumptions. They do not measure burial probability.':'Western layouts use four areas. Confirm the letter and row at the site before relying on the map.';
+ el('modeInfo').textContent=({paired:'Consecutive eastern letters stay together. The score includes section length.',length:'The score includes section length. Consecutive letters can separate.',counts:'The score uses row counts and marker patterns alone.',swap:'This tests the opposite identification of the two middle sections.'})[key];
+ el('comparison').innerHTML=Object.keys(rows).map(s=>'<tr class="'+(s===label?'active':'')+'">'+[s,rows[s].length,rows[s].reduce((a,b)=>a+b),plan[s],layouts.counts[s],layouts.length[s]].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+}
+function select(label,row,num){
+ options('section',Object.keys(rows),label);options('row',seq(rows[label].length),row);
+ options('ordinal',seq(rows[label][row-1]),num);draw();
+}
+function reset(){el('direction').value='forward';el('model').value='paired';select(...data.focus)}
+el('reset').onclick=reset;
+el('map').onclick=({target:t})=>{if(t.dataset.row)select(t.dataset.section,+t.dataset.row,1)};
+el('section').onchange=e=>select(e.target.value,1,1);
+el('row').onchange=e=>select(el('section').value,+e.target.value,1);
+for(const id of ['ordinal','model','direction'])el(id).onchange=draw;
+reset();
+</script>
+</html>

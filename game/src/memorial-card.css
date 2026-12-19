@@ -1,0 +1,110 @@
+#memorial-card {
+  position: fixed;
+  z-index: 20;
+  width: min(268px, 94vw);
+  max-height: 46vh;
+  overflow: auto;
+  padding: 12px 14px;
+  background: var(--night);
+  color: var(--cream);
+  border: 2px solid var(--gold);
+  box-shadow: 0 4px 14px #13122755;
+  text-align: left;
+  font: 15px/1.35 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+#memorial-card small { display: block; color: #eadfcf; }
+#memorial-card strong { display: block; margin-top: 6px; font: 21px/1.2 Georgia, serif; }
+#memorial-card button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 8px 0;
+  padding: 6px 10px;
+  color: var(--gold);
+  font: 600 15px/1.3 system-ui, sans-serif;
+}
+#memorial-card img { object-fit: contain; flex: none; }
+
+.life-dates {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  text-align: center;
+}
+.life-dates div { flex: 1; padding-inline: 5px; }
+.life-dates div + div { border-left: 1px solid #ae935c88; }
+.life-dates dt { font: 700 11px/1.5 system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.life-dates dd { margin: 3px 0 0; }
+#memorial-card .life-dates { margin: 10px 0; font-size: 13px; }
+#memorial-card dt { color: var(--gold); }
+
+#arrival {
+  --inset: clamp(16px, 5vw, 40px);
+  width: min(580px, 94vw);
+  max-height: 90svh;
+  padding: 0;
+  background: #fff9eb;
+  color: #24233a;
+  border: 2px solid #d5af65;
+  border-radius: 14px;
+  box-shadow: 0 18px 70px #08091d88;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  font: 18px/1.62 Georgia, serif;
+}
+#arrival::backdrop { background: #080c22bc; }
+body:has(#arrival[open]) { overflow: hidden; }
+#arrival section { padding: clamp(22px, 4svh, 36px) var(--inset) 0; }
+#arrival header { text-align: center; }
+#arrival img {
+  display: block;
+  width: clamp(90px, 15svh, 132px);
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center 30%;
+  margin: 0 auto 18px;
+  border: 4px solid #fff9eb;
+  outline: 1px solid #bd944c;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px #50300926;
+}
+#arrival h2 { margin: 0 auto 18px; font: 400 clamp(26px, 6vw, 36px)/1.12 Georgia, serif; text-wrap: balance; }
+#arrival .life-dates { max-width: 420px; margin: auto; font-size: clamp(15px, 4.2vw, 19px); line-height: 1.3; }
+#arrival dt { color: #815525; }
+#arrival p {
+  margin: 22px 0 0;
+  border-top: 1px solid #d8c49c;
+  padding: 20px 0 24px;
+  white-space: pre-line;
+  text-align: left;
+}
+#arrival .reader-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px var(--inset) 14px;
+  background: #f7eedc;
+  border-top: 1px solid #dac9a8;
+}
+#arrival small { width: 100%; text-align: center; color: #625743; font: 13px/1.4 system-ui, sans-serif; }
+#arrival button {
+  min-height: 44px;
+  padding: 8px 16px;
+  font: 600 15px/1.2 system-ui, sans-serif;
+  border-radius: 7px;
+  border: 1px solid #b2a488;
+  box-shadow: none;
+  color: #24233a;
+  background: #fffaf0;
+}
+#arrival button:not(:last-child) { background: #25325b; color: #fff4d2; border-color: #25325b; flex: 1; }
+#arrival button:focus-visible { outline: 3px solid #966526; outline-offset: 2px; }
+@media (max-height: 480px) {
+  #arrival .reader-actions { position: static; }
+}

@@ -1,6 +1,8 @@
 import { cemeteryGround, cemeteryObjects } from './cemetery';
+import { cards, setupCards, setupArrival } from './memorial-card';
 import grid from '../../world/generated/holy-rosary-tiles.json';
 import visitor from './visitor-walk.png';
+import { setupDirectory, type Memorial } from './directory';
 import { route, walkable } from './route';
 import { createHeights } from './heights';
 import { oaksLoaded, tree } from './oak-art';
@@ -22,6 +24,12 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
   let previous = 0, pending = 0;
   const held = new Map<string, string>();
   const cell = 16;
+  const closeCard = setupCards(canvas, () => active === 'rosary'
+    ? [Math.round(x*cell) - canvas.width/2, Math.round(y*cell) - canvas.height/2] : undefined,
+    (entry, marker) => {
+      stopWalking();
+      arrival.show(entry, () => visit({entry, name: entry.text, marker, stop: marker.map(n => n/cell)}));
+    });
   const out = document.querySelector<HTMLButtonElement>('#zoom-out')!;
   const closer = document.querySelector<HTMLButtonElement>('#zoom-in')!;
   const scale = document.querySelector<HTMLElement>('#scale')!;
@@ -31,6 +39,7 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
   // Show the surrounding rows on a direct visit, even at the open crossroads.
   let level = startWide ? 2 : 0;
   function zoom(delta: number) {
+    closeCard();
     if (active !== 'rosary') return;
     level = Math.max(0, Math.min(spans.length-1, level+delta));
     if (canvas.width !== spans[level]) canvas.width = canvas.height = spans[level];
@@ -51,8 +60,44 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     zoom(Math.sign(event.deltaY));
   }, { passive: false });
   let path: ReturnType<typeof route> = [];
+  const status = document.querySelector<HTMLOutputElement>('#visit-status')!;
+  const arrival = setupArrival();
+  let arrived = false;
+  let destination: Memorial | undefined;
+  function stopVisit() {
+    arrival.dialog.close();
+    arrived = false;
+    destination = undefined;
+    status.value = '';
+  }
+  function stopWalking() {
+    held.clear();
+    if (arrival.dialog.open) return;
+    path = [];
+    stopVisit();
+    wake();
+  }
+  const directory = setupDirectory(cards, arrival.show, () => {
+    stopWalking();
+    return [x,y];
+  }, visit);
+  function visit(person: Memorial) {
+    const [u,v] = person.stop;
+    // Search beyond the viewport with room to detour around rows.
+    const span = Math.max(640, 32 * (Math.max(Math.abs(x-u), Math.abs(y-v)) + 12));
+    path = route(x,y,u,v,span);
+    const [endX,endY] = path[0] ?? [x,y];
+    if (Math.hypot(endX-u,endY-v) > 1.5) {
+      path = [];
+      status.value = 'No clear route from here';
+      return;
+    }
+    destination = person;
+    wake();
+  }
   canvas.addEventListener('click', event => {
     if (active !== 'rosary') return;
+    stopVisit();
     const dx = (event.offsetX/canvas.clientWidth-.5)*canvas.width;
     const dy = (event.offsetY/canvas.clientHeight-.5)*canvas.height;
     path = route(x,y,x+dx/cell,y+dy/cell,canvas.width);
@@ -136,7 +181,7 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
   }
   function rosary(dx: number, dy: number, budget: number) {
     const oldX = x, oldY = y;
-    if (held.size) path = [];
+    if (held.size) { path = []; if (status.value) stopVisit(); }
     if (dx && walkable(x+dx,y)) x += dx;
     if (dy && walkable(x,y+dy)) y += dy;
     while (path.length && budget>0) {
@@ -172,6 +217,30 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     }
     objects.push({ depth: y * cell, draw: () => drawVisitor(canvas.width / 2, canvas.height / 2, (x-oldX)*cell, (y-oldY)*cell) });
     objects.sort((a, b) => a.depth - b.depth).forEach(object => object.draw());
+    if (destination) {
+      const [px,py] = destination.marker;
+      const radius = Math.max(12, canvas.width / 40);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(px-left,py-top,radius,0,Math.PI*2);
+      ctx.lineWidth = radius/4;
+      ctx.strokeStyle = '#171532';
+      ctx.stroke();
+      ctx.lineWidth = radius/7;
+      ctx.strokeStyle = '#ffcd60';
+      ctx.stroke();
+      ctx.restore();
+      const message = (path.length ? 'Walking to ' : 'Near ') + destination.name;
+      if (status.value !== message) status.value = message;
+      if (!path.length && !arrived) {
+        arrived = true;
+        if (destination.entry.matches.length) {
+          closeCard();
+          arrival.show(destination.entry);
+        }
+      }
+    }
+    if (x !== oldX || y !== oldY) closeCard();
     return x !== oldX || y !== oldY;
   }
   const keys: Record<string, string> = {
@@ -179,6 +248,7 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
   };
   document.addEventListener('keydown', e => {
+    if (directory.dialog.open || arrival.dialog.open) return;
     if (active === 'rosary' && !e.ctrlKey && !e.metaKey && !e.altKey &&
         ['-', '+', '=', '0'].includes(e.key)) {
       e.preventDefault();
@@ -194,8 +264,8 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     }
   });
   document.addEventListener('keyup', e => held.delete(e.code));
-  window.addEventListener('blur', () => { held.clear(); path = []; });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { held.clear(); path = []; } });
+  window.addEventListener('blur', stopWalking);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopWalking(); });
   document.querySelectorAll<HTMLButtonElement>('[data-direction]').forEach(button => {
     button.addEventListener('pointerdown', e => {
       e.preventDefault();
@@ -211,8 +281,12 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
   return (scene: typeof active) => {
     held.clear();
     path = [];
-    if (active === scene) return;
+    stopVisit();
+    directory.dialog.close();
+    directory.button.hidden = scene !== 'rosary' || !Object.keys(cards).length;
+    if (active === scene) { wake(); return; }
     if (active) directions[active] = facing;
+    closeCard();
     active = scene;
     facing = scene ? directions[scene] : 0;
     distance = 0;

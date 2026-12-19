@@ -113,6 +113,7 @@ function followCemeteryLink() {
 window.addEventListener('hashchange', followCemeteryLink);
 followCemeteryLink();
 document.addEventListener('keydown', (event) => {
+  if (document.querySelector('dialog[open]')) return;
   if (event.key === 'Escape' && !atlas.hidden) back.click();
   if (event.key === 'Enter' && document.activeElement === document.body && !cover.hidden) open.click();
 });

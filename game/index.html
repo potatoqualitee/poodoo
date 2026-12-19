@@ -78,11 +78,22 @@
             <li>Buildings</li>
             <li>Cemetery</li>
           </ul>
+          <button id="find-person" hidden>Find a person</button>
           <button id="back">Back to title</button>
         </div>
         <figure>
           <div id="map" role="img" aria-label="North-up map of Kaplan"></div>
-          <div id="walking" hidden></div>
+          <div id="walking" hidden>
+            <output id="visit-status" aria-live="polite"></output>
+          </div>
+          <dialog id="directory" aria-labelledby="directory-title">
+            <h2 id="directory-title">Find a person</h2>
+            <p>Nearest matches appear first. Locations are approximate.</p>
+            <input type="search" aria-label="Search by name" placeholder="Search by name" autocomplete="off" autofocus>
+            <label><input id="with-media" type="checkbox"> Only with a photo and obituary</label>
+            <div id="matches"></div>
+            <button id="close-directory">Close</button>
+          </dialog>
           <figcaption>
             <span><span id="scale" aria-live="polite"></span> ·
               <a href="/generated/kaplan.json" download>Map data</a> ·

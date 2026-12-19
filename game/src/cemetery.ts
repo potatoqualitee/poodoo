@@ -225,8 +225,21 @@ function stoneSprite(stone: Stone) {
   return sprite;
 }
 
+// Test opaque sprite pixels in the same depth order used for painting.
+const visibleStones: Stone[] = [];
+export function stoneAt(px: number, py: number) {
+  for (let i = visibleStones.length - 1; i >= 0; i--) {
+    const stone = visibleStones[i];
+    const x = px - stone.x + anchorX, y = py - stone.y + anchorY;
+    if (x < 0 || y < 0 || x >= spriteWidth || y >= spriteHeight) continue;
+    const sprite = sprites.get(stone)!;
+    if (sprite.sheet.getContext('2d')!.getImageData(sprite.x+x, sprite.y+y, 1, 1).data[3]) return stone;
+  }
+}
+
 type Layer = { depth: number; draw: () => void };
 export function cemeteryObjects(ctx: CanvasRenderingContext2D, left: number, top: number, objects: Layer[]) {
+  visibleStones.length = 0;
   for (const f of fixtures) {
     const x = f.x-left, y = f.y-top;
     if (x < -16 || x > ctx.canvas.width+26 || y < -6 || y > ctx.canvas.height+70) continue;
@@ -242,8 +255,10 @@ export function cemeteryObjects(ctx: CanvasRenderingContext2D, left: number, top
     const x = p.x-left-anchorX, y = p.y-top-anchorY;
     if (x+spriteWidth <= 0 || x >= ctx.canvas.width || y+spriteHeight <= 0 || y >= ctx.canvas.height) continue;
     const sprite = stoneSprite(p);
-    objects.push({depth:p.y+p.width/2, draw: () => ctx.drawImage(sprite.sheet,
-      sprite.x, sprite.y, spriteWidth, spriteHeight, x, y, spriteWidth, spriteHeight)});
+    objects.push({depth:p.y+p.width/2, draw: () => {
+      visibleStones.push(p);
+      ctx.drawImage(sprite.sheet, sprite.x, sprite.y, spriteWidth, spriteHeight, x, y, spriteWidth, spriteHeight);
+    }});
   }
   for (const [w,s,e,n] of [...detail.roofs, ...mappedRoofs]) {
     const x = Math.round(eastPx(w)-left), y = Math.round(southPx(s)-top);

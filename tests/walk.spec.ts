@@ -343,3 +343,58 @@ test('diagonal facing stays steady and the newest opposite key wins', async ({ p
   await check(3);
   await page.keyboard.up('w');
 });
+
+import { hasPhotoAndObituary, surveyDirectory } from '../game/src/directory';
+
+test('photo and obituary must belong to the same match', () => {
+  const match = {name: 'Sample', url: ''};
+  const entry = {text: 'Sample', reported: true};
+  expect(hasPhotoAndObituary({...entry, matches: [
+    {...match, photo: 'image', obituary: ' '}, {...match, obituary: 'text'},
+  ]})).toBe(false);
+  expect(hasPhotoAndObituary({...entry, matches: [
+    {...match, photo: 'image', obituary: 'text'},
+  ]})).toBe(true);
+});
+
+test('survey search uses reported entries and converts marker pixels to cells', () => {
+  const people = surveyDirectory({'128,224': [
+    {text: 'Example One', reported: true, matches: []}, {text: 'Example Two', reported: false, matches: []},
+  ]});
+  expect(people).toHaveLength(1);
+  expect(people[0]).toMatchObject({name: 'Example One', marker: [128,224], stop: [8,14]});
+});
+
+test('find a person, walk there and interrupt a second visit', async ({page}) => {
+  await page.goto('/#holy-rosary');
+  const find = page.locator('#find-person');
+  await expect(page.locator('#walk-canvas')).toBeVisible();
+  test.skip(await find.isHidden(), 'Local survey export absent');
+  const search = page.getByRole('searchbox');
+  const status = page.locator('#visit-status');
+  const results = page.locator('#matches .walk-to');
+  await find.click();
+  await search.pressSequentially('wasdxyz');
+  await expect(page.locator('#matches')).toHaveText('No matching names');
+  // Exercise an actual name without copying it to logs or snapshots.
+  await search.fill('');
+  await results.first().evaluate(button => {
+    const input = document.querySelector<HTMLInputElement>('#directory input')!;
+    input.value = button.firstChild!.textContent!.slice(8).toUpperCase();
+    input.dispatchEvent(new Event('input'));
+  });
+  await results.first().click();
+  await expect.poll(async () => (await status.innerText()).startsWith('Walking to ')).toBe(true);
+  await expect.poll(async () => (await status.innerText()).startsWith('Near '), {timeout: 15000}).toBe(true);
+  if (await page.locator('#arrival').isVisible()) await page.keyboard.press('Escape');
+  await find.click();
+  await results.nth(38).click();
+  await expect.poll(async () => (await status.innerText()).startsWith('Walking to ')).toBe(true);
+  await page.keyboard.down('ArrowLeft');
+  await expect(status).toBeEmpty();
+  await page.keyboard.up('ArrowLeft');
+  await find.click();
+  await page.keyboard.press('Escape');
+  await expect(find).toBeVisible();
+  await expect(search).toBeHidden();
+});
