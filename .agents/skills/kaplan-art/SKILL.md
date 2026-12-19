@@ -23,6 +23,8 @@ For image generation, use the public v03 artwork as a visual style reference whe
 
 ## Choose the production path
 
+For a cottage-style house or PixelLab study, use the [private cottage workflow](../kaplan-houses/references/cottage.md). Keep the building separate from the background, landscaping and foreground. Check the native sprite before composing.
+
 | Request | First useful result | Reject and repair |
 | --- | --- | --- |
 | Cover, card or illustration | A composition with a recognizable subject, focal contrast and space for any exact wording | If the title crowds the silhouette at thumbnail size, change framing or lettering before adding effects. |

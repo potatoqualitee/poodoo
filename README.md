@@ -72,6 +72,8 @@ Start with the [private building atlas](docs/references.md) for aerials, street 
 
 Open [House factory](tools/houses/index.html) from disk to edit a fictional house, compare local photos and export a grouped SVG or transparent PNG. Choose Dawn, Day, Evening or Night for the whole street. Run `npm run houses` for the daylight sample or `npm run houses -- --time night` to see it after dark. The [developer guide](tools/houses/README.md) covers private batches, the recipe format and adding new parts. The editor runs offline and stays outside the game.
 
+For a cottage-style study, follow the [Cottage Reference Kit guide](.agents/skills/kaplan-houses/references/cottage.md). With the private kit extracted, run `npm run cottage` to check the native reference and palette. Run `npm run cottage -- proof` to export the reference at 1× and 5×. The same tool can check a transparent house and combine four PNG layers offline.
+
 ### Make street art from a photo, video or folder
 
 In a Codex chat for this project, run [`$kaplan-street`](.agents/skills/kaplan-street/SKILL.md) with a local path. For example, use `$kaplan-street videos/` for a folder or `$kaplan-street "inbox/buildings/front view.jpg"` for one photo. This uses the local House factory, FFmpeg and ffprobe.

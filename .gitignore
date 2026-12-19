@@ -21,6 +21,9 @@ Thumbs.db
 # Local references and derivatives. Only track the empty folder layout.
 /references/
 /world/reference-data/kaplan-all-buildings-aerial/
+/Cottage-Reference-Kit.zip
+/Cottage-Reference-Kit/
+/house-reference/
 /inbox/**
 !/inbox/*/
 !/inbox/*/.gitkeep

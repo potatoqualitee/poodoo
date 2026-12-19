@@ -26,7 +26,7 @@ export function skillContext(event) {
   }
 
   const media = matches(/\b(?:photos?|footage|videos?|clips?|dashcam|jpe?g|mp4|mov|png)\b/)
-  const home = matches(/\b(?:houses?|carports?|lawns?|yards?|residential blocks?|neighborhoods?)\b/) ||
+  const home = matches(/\b(?:houses?|cottages?|carports?|lawns?|yards?|residential blocks?|neighborhoods?)\b/) ||
     matches(/\bhomes?\b(?! (?:page|directory|screen|folder))/)
   const study = matches(/\b(?:street stud(?:y|ies)|street gallery|street recipes?|street checkpoint|review[\\/]streets|placement evidence)\b/)
   const review = matches(/\b(?:compare|review|critique|evaluate|approvals?)\b(?![\\/])/)
@@ -85,10 +85,10 @@ export function skillContext(event) {
     selected.add('kaplan-test')
   }
 
-  const residential = home && (review || matches(/\b(?:design|revise|sketch|redesign|draw|render|make|create)\b/))
+  const residential = home && (review || matches(/\b(?:design|revise|sketch|redesign|draw|render|make|create|generate)\b/))
   const art = scene || isArtRequest(prompt) || residential || conversion ||
     selected.has('stardew-art') || selected.has('art-restraint')
-  if (home && (art || matches(/\b(?:recipes?|house factory)\b/))) selected.add('kaplan-houses')
+  if (home && (art || matches(/\b(?:recipes?|house factory|pixellab|cottage[- ]reference|npm run cottage)\b/))) selected.add('kaplan-houses')
   if (!art && !selected.size) return
 
   const lines = []

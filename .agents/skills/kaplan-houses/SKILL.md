@@ -1,6 +1,6 @@
 ---
 name: kaplan-houses
-description: Design and review Kaplan homes, yards, carports and residential blocks. Choose a House factory recipe or layered facade and check approach, local character and variation.
+description: Design and review Kaplan homes, yards, carports and residential blocks. Use House factory recipes, layered facades or the Cottage Reference Kit for pixel checks and optional PixelLab trials.
 ---
 
 # Houses on a Kaplan street
@@ -13,6 +13,7 @@ Use the [local examples and block study](references/streets.md) to choose forms 
 
 ## Choose the deliverable
 
+- **Cottage-style sprite or scene** — Follow the [cottage workflow](references/cottage.md) for the private reference kit, PixelLab planning and four-layer composition. Check the architecture against the source before adding landscaping. Run `npm run cottage` locally. Keep remote trials separate and opt-in.
 - **Brief or critique** — Describe the roof span, openings from left to right, route from the street and a cue for upkeep. For a brief-only review stop before rendering.
 - **Editable house** — Start with the [complete v1 recipe and options](../../../tools/houses/README.md#version-1-recipe). Keep the ID and seed through revisions. In v1 a pair of awnings and a door on the right becomes `["Awning","Awning","Door"]`. A porch adds steps, rails and height. Check those additions against the view.
 - **Local photo or video** — Use [$kaplan-street](../kaplan-street/SKILL.md) to preserve views, anonymous IDs and the cursor. If a tree hides the entry, compare another authorized angle. Leave it unresolved if still hidden. A guessed door or a `Wall` bay would both assert unseen geometry.
