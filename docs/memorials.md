@@ -129,7 +129,42 @@ The game imports the approved directory from `world/holy-rosary-memorials.json`
 on every build. The Site workflow tests the directory and offline reader before
 publishing to both hosts. Ordinary pushes need no manual export or deployment.
 
-## Refreshing the public directory
+## Automatic Vincent updates
+
+The Windows task **Poodoo Prairie - Vincent memorials** runs hourly while
+the configured PC is available and the user is signed in. It checks the
+local JSON export and downloads Vincent’s feed once per local calendar day.
+A missed start runs when available. Run history and the next start are in
+Task Scheduler. The latest result is in `review/vincent-status.json`.
+Disable the task in Task Scheduler to pause automatic publishing.
+
+The task runs `pythonw.exe -m scripts.refresh_vincent --online --publish`
+from this checkout with Python 3.11+, Git, ImageMagick and the existing
+GitHub sign-in. It reads `review/holros.txt` and an ignored
+`review/vincent-config.json` with three fields. `export` points to the
+local raw JSON, `extractor` points to the existing Vincent Python script
+with its `fetch_json(page)` function, and `extractor_sha256` pins the
+reviewed script. Keep the extractor and its credentials out of Git.
+Changing the extractor requires checking it and updating its hash locally.
+
+To check manually without publishing, run
+`node scripts/python.mjs -m scripts.refresh_vincent --online --force`.
+The updater combines records by ID, preferring the newer file on overlap.
+It builds a disposable database, downloads missing matched thumbnails and
+saves changes privately in `review/vincent-candidate.json`. An unavailable
+feed falls back to the last complete download and retries next hour.
+A failed portrait download preserves an existing photo and retries the next day.
+
+Only published obituary matches for mapped entries are eligible for automatic
+publication. An obituary alone cannot establish a burial location. A missing
+existing match or a changed survey identity stops the update. The publisher
+requires main at the same commit as the remote and a clean directory file.
+It commits only the directory and pushes that commit to main, triggering the
+normal Site checks and deployments. An interrupted push retries on the next
+run unless the branches have diverged. Inspect nonzero task results locally
+before resolving a conflict. Do not force-push.
+
+## Manual research export
 
 After refreshing the private database, generate a candidate locally. The first
 command needs ImageMagick and network access to cache portraits in

@@ -1,4 +1,4 @@
-"""Read only the fields needed by the optional, offline survey cards."""
+"""Build the offline survey cards from a local research database."""
 import base64
 from html import unescape
 import json
@@ -20,7 +20,8 @@ def trusted(url, host):
         return False
 
 
-def cards(folder):
+def cards(folder, portraits=None):
+    portraits = portraits or folder / "portraits"
     result = {}
     with closing(sqlite3.connect((folder / 'memorials.sqlite').as_uri() + '?mode=ro', uri=True)) as db:
         for section, row, pos, reported, raw, birth, death, name, url, image, born, died, obituary in db.execute("""
@@ -56,9 +57,9 @@ def cards(folder):
                 text = unescape(re.sub(r'<[^>]+>', ' ', body))
                 match['obituary'] = '\n\n'.join(' '.join(line.split()) for line in text.splitlines() if line.strip())
             if trusted(image, 'cdn.tukioswebsites.com'):
-                local = 'portraits/' + hashlib.sha256(image.encode()).hexdigest() + '.jpg'
-                if (folder / local).is_file():
-                    match['photo'] = base64.b64encode((folder / local).read_bytes()).decode()
+                local = portraits / (hashlib.sha256(image.encode()).hexdigest() + '.jpg')
+                if local.is_file():
+                    match['photo'] = base64.b64encode(local.read_bytes()).decode()
             entry['matches'].append(match)
     return result
 
@@ -89,19 +90,23 @@ def associate(info, stones, entries):
     return output
 
 
-if __name__ == '__main__':
+def directory(folder, portraits=None):
     from scripts.reconstruct import ROOT, reconstruct, read_rows
     import csv
-    folder = ROOT / 'review'
     with (folder/'survey_rows.csv').open(encoding='utf8') as f:
         rows = read_rows(csv.DictReader(f))
     grid = json.loads((ROOT/'world/holy-rosary-survey-grid.json').read_text())
     stones = json.loads((ROOT/'world/holy-rosary-scene.json').read_text())['stones']
     info, _, _ = reconstruct(grid, rows, stones)
-    output = associate(info, stones, cards(folder))
+    return associate(info, stones, cards(folder, portraits))
+
+
+if __name__ == '__main__':
+    ROOT = Path(__file__).resolve().parents[1]
+    output = directory(ROOT / 'review')
     path = ROOT/'world/generated/memorial-cards.json'
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(output, separators=(',', ':')), encoding='utf8')
     matches = [m for group in output.values() for entry in group for m in entry['matches']]
-    print(len(stones), 'stones,', len(output), 'with estimates,', len(matches), 'links,',
+    print(len(output), 'with estimates,', len(matches), 'links,',
           sum('photo' in m for m in matches), 'portraits')
