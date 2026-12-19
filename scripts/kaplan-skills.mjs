@@ -74,7 +74,7 @@ export function skillContext(event) {
     selected.add('kaplan-map')
   }
 
-  if (cemetery || matches(/\b(?:graves?|headstones?|tombs?|burials?|funerals?|la toussaint)\b/)) selected.add('kaplan-cemetery')
+  if (cemetery || matches(/\b(?:graves?|gravestones?|headstones?|tombs?|burials?|funerals?|la toussaint)\b/)) selected.add('kaplan-cemetery')
   if (matches(/\b(?:cajun|dialogue|local (?:accuracy|customs|culture)|gumbo|rice dressing|dirty rice|rice and gravy|pirogues?|crawfish|crayfish|kaplan slang)\b/)) selected.add('kaplan-culture')
   if (walk || matches(/\bstardew(?: valley)?\b/)) selected.add('stardew-art')
   if (matches(/\b(?:too busy|too detailed|overdecorated|overworked|simplify|less detail)\b/) &&

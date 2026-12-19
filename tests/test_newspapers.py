@@ -260,18 +260,18 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(db.execute("SELECT page_label, status FROM continuations").fetchall(), [('6', 'fetched')])
         with (self.paths['reports'] / 'uncertain-matches.csv').open(encoding='utf-8') as f:
             self.assertGreaterEqual(len(list(csv.DictReader(f))), 2)
-        exported = cards(self.root, self.paths['target'])
-        self.assertEqual([s['published'] for s in exported['A-1-2']['sources']], ['1961-06-10', '1961-06-14'])
-        self.assertEqual({s['publisher'] for s in exported['A-1-2']['sources']}, {'Kaplan Herald', 'Abbeville Meridional'})
+        exported = cards(self.root, research=self.paths['target'])
+        self.assertEqual([s['published'] for s in exported['A-1-2']['newspapers']], ['1961-06-10', '1961-06-14'])
+        self.assertEqual({s['publisher'] for s in exported['A-1-2']['newspapers']}, {'Kaplan Herald', 'Abbeville Meridional'})
         # The second printing in the same issue stays linked under the first.
-        self.assertEqual(exported['A-1-2']['sources'][1]['page'], '2')
-        self.assertEqual(exported['A-1-2']['sources'][1]['continued'], [dict(page='10', url=newspapers.viewer_url(KH.format('19610614', '10')), repeat=True)])
-        self.assertEqual(exported['A-1-1']['sources'][0]['category'], 'death_notice')
-        self.assertNotIn('sources', exported['A-2-1'])
-        self.assertNotIn('sources', exported['A-2-2'])
-        self.assertEqual([s['published'] for s in exported['A-4-1']['sources']], ['1999-03-10'])
+        self.assertEqual(exported['A-1-2']['newspapers'][1]['page'], '2')
+        self.assertEqual(exported['A-1-2']['newspapers'][1]['continued'], [dict(page='10', url=newspapers.viewer_url(KH.format('19610614', '10')), repeat=True)])
+        self.assertEqual(exported['A-1-1']['newspapers'][0]['category'], 'death_notice')
+        self.assertNotIn('newspapers', exported['A-2-1'])
+        self.assertNotIn('newspapers', exported['A-2-2'])
+        self.assertEqual([s['published'] for s in exported['A-4-1']['newspapers']], ['1999-03-10'])
         for entry in exported.values():
-            for source in entry.get('sources', []):
+            for source in entry.get('newspapers', []):
                 self.assertTrue(source['url'].startswith('https://vermilion.advantage-preservation.com/viewer/?fn='))
                 self.assertEqual(set(source) - {'continued'}, {'id', 'type', 'category', 'publisher', 'published', 'page', 'url'})
 
@@ -286,7 +286,8 @@ class BuildTests(unittest.TestCase):
         with closing(self.run_build()) as db:
             self.assertEqual(db.execute("SELECT target, status, decided_by FROM matches WHERE article_id=? ORDER BY 1", (article,)).fetchall(),
                              [('survey:3', 'verified', 'manual'), ('survey:4', 'rejected', 'manual')])
-        self.assertIn('sources', cards(self.root, self.paths['target'])['A-2-1'])
+        self.assertIn('newspapers', cards(self.root, research=self.paths['target'])['A-2-1'])
+        self.assertNotIn('newspapers', cards(self.root)['A-2-1'], 'the published directory never carries newspapers')
 
 
 if __name__ == '__main__':

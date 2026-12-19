@@ -1,6 +1,7 @@
 name: Site
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
@@ -33,7 +34,7 @@ jobs:
       - run: npm run check
       - run: node scripts/check-site.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         with:
           name: site
           path: game/dist/
@@ -41,7 +42,7 @@ jobs:
           retention-days: 1
 
   production:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -51,6 +52,9 @@ jobs:
     env:
       WRANGLER_SEND_METRICS: 'false'
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -76,8 +80,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKER_TOKEN }}
         run: |
-          "$RUNNER_TEMP/cli/node_modules/.bin/wrangler" deploy \
-            --name poodoo-town --assets game/dist --compatibility-date 2026-12-18
+          "$RUNNER_TEMP/cli/node_modules/.bin/wrangler" deploy --config wrangler.town.jsonc --keep-vars
       - name: Verify the deployed build on both hosts
         run: |
           for host in poodoo.town poodoo-9ar.pages.dev; do

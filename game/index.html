@@ -115,5 +115,23 @@
         </div>
       </section>
     </main>
+    <dialog id="correction" aria-labelledby="correction-title">
+      <form method="post" action="/api/correction">
+        <h2 id="correction-title">Report a mistake</h2>
+        <small>Holy Rosary · Stone <span></span></small>
+        <input type="hidden" name="stone">
+        <label id="correction-person" hidden>Who is this about?
+          <select name="person"></select>
+        </label>
+        <label for="correction-message">What should we correct?</label>
+        <textarea id="correction-message" name="message" rows="4" maxlength="1000" required autofocus></textarea>
+        <div class="cf-turnstile" data-sitekey="runtime" data-action="correction" data-size="flexible"></div>
+        <p role="status"></p>
+        <button type="submit" hidden>Send correction</button>
+        <button type="button" id="copy-report">Copy report</button>
+        <button type="button" id="close-report">Close</button>
+      </form>
+    </dialog>
+    <script id="verification-script" type="text/plain" src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>
   </body>
 </html>

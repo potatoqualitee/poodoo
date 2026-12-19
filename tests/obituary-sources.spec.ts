@@ -13,21 +13,21 @@ const meridional = (date: string, n = '3', extra = {}) => ({ id: `am-${date}-${n
 
 const people = {
   vincentOnly: { text: 'Sample Vincent', matches: [{ url: vincent }] },
-  newspaperOnly: { text: 'Sample Herald', matches: [], sources: [herald('1952-03-12')] },
-  newspapers: { text: 'Sample Twice', matches: [], sources: [meridional('1961-06-10'), herald('1961-06-07')] },
-  vincentAndOne: { text: 'Sample Both', matches: [{ url: vincent }], sources: [herald('2014-06-11')] },
-  vincentAndMany: { text: 'Sample Many', matches: [{ url: vincent }], sources: [
+  newspaperOnly: { text: 'Sample Herald', matches: [], newspapers: [herald('1952-03-12')] },
+  newspapers: { text: 'Sample Twice', matches: [], newspapers: [meridional('1961-06-10'), herald('1961-06-07')] },
+  vincentAndOne: { text: 'Sample Both', matches: [{ url: vincent }], newspapers: [herald('2014-06-11')] },
+  vincentAndMany: { text: 'Sample Many', matches: [{ url: vincent }], newspapers: [
     meridional('2014-06-12'), herald('2014-06-11'), herald('2014-06-18', '6', { category: 'memorial' }),
     { ...herald('2014-06-25', '4'), category: 'funeral' }, meridional('2015-06-12', '5', { category: 'memorial' }),
     { ...herald('2014-06-11', '9'), category: 'death_notice' },
   ] },
   none: { text: 'Sample Unknown', matches: [] },
-  longName: { text: 'Sample', matches: [], sources: [{ ...herald('1931'), published: '1931', page: null,
+  longName: { text: 'Sample', matches: [], newspapers: [{ ...herald('1931'), published: '1931', page: null,
     publisher: 'The Very Long Historical Vermilion Parish Weekly Newspaper And Advertiser Of Record' }] },
-  partial: { text: 'Sample Partial', matches: [], sources: [herald('1974-05'), { ...meridional('1980-02-02'), published: null, page: '' }] },
-  duplicate: { text: 'Sample Duplicate', matches: [{ url: vincent }, { url: vincent }], sources: [
+  partial: { text: 'Sample Partial', matches: [], newspapers: [herald('1974-05'), { ...meridional('1980-02-02'), published: null, page: '' }] },
+  duplicate: { text: 'Sample Duplicate', matches: [{ url: vincent }, { url: vincent }], newspapers: [
     herald('1990-01-03'), herald('1990-01-03'), { ...herald('1990-01-03'), id: 'other-id' }] },
-  unsafe: { text: 'Sample Unsafe', matches: [{ url: 'javascript:alert(1)' }], sources: [
+  unsafe: { text: 'Sample Unsafe', matches: [{ url: 'javascript:alert(1)' }], newspapers: [
     { ...herald('1990-01-03'), url: 'http://vermilion.advantage-preservation.com/viewer/?fn=x' },
     { ...herald('1990-01-04'), url: 'https://evil.example/viewer' },
     { ...herald('1990-01-05'), url: 'https://user:pw@vermilion.advantage-preservation.com/viewer/' },
@@ -80,10 +80,10 @@ test('each source combination renders the right independent links', async ({ pag
   await render(target);
   await show(target, Object.values(people));
   expect(await links(target, 'Sample Vincent')).toEqual([vincent]);
-  expect(await links(target, 'Sample Herald')).toEqual([people.newspaperOnly.sources[0].url]);
+  expect(await links(target, 'Sample Herald')).toEqual([people.newspaperOnly.newspapers[0].url]);
   // Chronological within the category.
-  expect(await links(target, 'Sample Twice')).toEqual([people.newspapers.sources[1].url, people.newspapers.sources[0].url]);
-  expect(await links(target, 'Sample Both')).toEqual([vincent, people.vincentAndOne.sources[0].url]);
+  expect(await links(target, 'Sample Twice')).toEqual([people.newspapers.newspapers[1].url, people.newspapers.newspapers[0].url]);
+  expect(await links(target, 'Sample Both')).toEqual([vincent, people.vincentAndOne.newspapers[0].url]);
   await expect(target.locator('[data-person="Sample Unknown"] .obituary-sources')).toHaveCount(0);
   // Vincent stays first and visible; categories keep their own headings.
   const many = target.locator('[data-person="Sample Many"]');
@@ -100,10 +100,10 @@ test('each source combination renders the right independent links', async ({ pag
   await expect(target.locator('[data-person="Sample Partial"] .source-title')).toHaveText(['Kaplan Herald', 'Abbeville Meridional']);
   await expect(target.locator('[data-person="Sample"] .source-meta')).toHaveText(['1931']);
   // Duplicates collapse to one link per URL.
-  expect(await links(target, 'Sample Duplicate')).toEqual([vincent, people.duplicate.sources[0].url]);
+  expect(await links(target, 'Sample Duplicate')).toEqual([vincent, people.duplicate.newspapers[0].url]);
   // Unsafe links are dropped and text is never parsed as markup.
   const unsafe = await links(target, 'Sample Unsafe');
-  expect(unsafe).toEqual([people.unsafe.sources[3].url, people.unsafe.sources[4].url, page('kaplan_herald', '1990-01-10', '7'),
+  expect(unsafe).toEqual([people.unsafe.newspapers[3].url, people.unsafe.newspapers[4].url, page('kaplan_herald', '1990-01-10', '7'),
     page('kaplan_herald', '1990-01-10', '9')]);
   await expect(target.locator('[data-person="Sample Unsafe"] img')).toHaveCount(0);
   await expect(target.locator('[data-person="Sample Unsafe"] .source-continued')).toHaveText(['Continued on page 7 ↗', 'Also printed on page 9 ↗']);
@@ -119,8 +119,8 @@ test('shared memorials keep each person’s links under their own name', async (
   const groups = await target.locator('.card-person').evaluateAll(nodes => nodes.map(node =>
     [node.querySelector('strong')!.textContent, [...node.querySelectorAll('a')].map(a => a.getAttribute('href'))]));
   expect(groups).toEqual([
-    ['Sample Both', [vincent, people.vincentAndOne.sources[0].url]],
-    ['Sample Twice', [people.newspapers.sources[1].url, people.newspapers.sources[0].url]],
+    ['Sample Both', [vincent, people.vincentAndOne.newspapers[0].url]],
+    ['Sample Twice', [people.newspapers.newspapers[1].url, people.newspapers.newspapers[0].url]],
     ['Sample Unknown', []],
   ]);
 });

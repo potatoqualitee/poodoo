@@ -25,5 +25,10 @@ self.addEventListener('fetch', event => {
 
   const path = url.pathname === '/index.html' ? '/' : url.pathname;
   if (!paths.includes(path)) return;
+  // Load the page itself fresh when online, so links from email reach current code.
+  if (request.mode === 'navigate') {
+    event.respondWith(fetch(request).catch(() => caches.match(path, { cacheName })));
+    return;
+  }
   event.respondWith(caches.match(path, { cacheName }).then(hit => hit || fetch(request)));
 });

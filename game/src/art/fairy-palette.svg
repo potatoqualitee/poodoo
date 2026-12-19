@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="170" viewBox="0 0 240 170" shape-rendering="crispEdges">
+  <!-- The grassy rise behind the marker -->
+  <path fill="#79963b" d="M0 0h240v170H0z"/>
+  <path fill="#99b53f" d="M0 0h240v11h-15v3h-21v-2h-18v4h-12V9h-10v2h-14v2h-34v-3H94v3H71v4H54v-4h-9v-2H28v4H12v-2H0z"/>
+  <path fill="#b5c847" d="M0 0h54v3H40v2H21v2H8V5H0zM86 0h42v3h-17v2H92V3h-6zM172 0h68v5h-21v2h-14V4h-33z"/>
+  <path fill="#617f38" d="M0 27h7v4h4v-3h10v-7h14v83h175V23h14v-3h9v5h7v145H0z"/>
+  <path fill="#486638" d="M0 79h4v-9h3v7h2v5h7v-2h8v36h196V54h5v-6h5v8h4v-4h6v118H0z"/>
+  <g id="tuft">
+    <path fill="#405538" d="M0 2h3v2h2V0h3v4h4V2h2v4h-3v2H3V6H0z"/>
+    <path fill="#a8bd3e" d="M0 0h2v2h2v3H2V3H0zM5 5v-7h2v7zm4-1V1h2v-2h3v2h-2v2h-1v2H9z"/>
+    <path fill="#e1d956" d="M0 0h2v2H0zM5-2h2v3H5zm6 1h3v2h-3z"/>
+  </g>
+  <use href="#tuft" x="4" y="19"/><use href="#tuft" x="54" y="9"/>
+  <use href="#tuft" x="165" y="7"/><use href="#tuft" x="223" y="33"/>
+  <use href="#tuft" x="-4" y="53"/><use href="#tuft" x="7" y="65"/>
+  <use href="#tuft" x="230" y="74"/><use href="#tuft" x="3" y="97"/>
+  <use href="#tuft" x="224" y="114"/><use href="#tuft" x="233" y="129"/>
+  <path fill="#344638" d="M0 137h7v-8h8v-6h215v9h5v10h5v28H0z"/>
+
+  <!-- Plinth, with a warm front edge and a cool cast shadow -->
+  <path fill="#37354e" d="M0 170v-17h3v-4h3v-5h4v-5h3v-5h5v-5h204v4h4v5h4v4h4v5h3v5h3v18z"/>
+  <path fill="#ffefd4" d="M0 169v-12h3v-5h3v-5h3v-5h4v-5h4v-4h204v4h4v4h3v5h4v4h3v4h3v4h2v11z"/>
+  <path fill="#d2d7d9" d="M2 170v-12h4v-5h4v-5h3v-4h3v-5h207v4h3v4h4v5h3v4h4v4h3v10z"/>
+  <path fill="#abb8ca" d="M10 170v-11h4v-8h3v-9h205v3h3v4h3v5h4v5h3v4h5v7z"/>
+  <path fill="#868fa8" d="M15 144h208v4h-7v2h-53v4h-61v-4H25v-2H15z"/>
+
+  <!-- Serpentine crown, rough edges and the broad polished plane -->
+  <path fill="#383650" d="M15 146v-42h1V78h1V52h1V28h2v-4h3v-2h22v-1h12v-1h9v-2h9v-1h8v-2h10v-1h11v-1h32v1h12v1h9v2h9v1h9v2h10v1h13v1h19v2h4v4h1v23h1v28h1v25h1v42h-6v1H21v-1z"/>
+  <path fill="#7c849f" d="M17 144v-40h1V78h1V52h1V29h2v-3h26v-2h16v-2h12v-2h13v-2h65v2h11v1h8v2h10v2h22v1h12v2h3v24h1v27h1v25h1v40z"/>
+  <path fill="#fdf2d9" d="M20 31v-3h2v-3h3v-1h21v-1h13v-1h8v-2h9v-1h9v-2h10v-1h10v-1h30v1h12v1h9v2h9v1h9v2h10v1h13v1h18v2h3v3h-27v-1h-10v-1h-10v-2h-9v-1h-13v-2H93v2H78v2H67v2H53v2H29v1z"/>
+  <path fill="#c1ccda" d="M22 30h12v-2h10v1h8v-2h9v-1h7v-2h5v2h-4v2h-9v1H49v2H22zM80 22h7v-2h8v1h-5v2H80zM104 19h8v-2h14v2h9v2h-31zM153 20h6v1h6v2h-9v-1h-3zM191 26h11v2h10v2h-18z"/>
+  <path fill="#666c89" d="M218 32h2v19h-2v9h3v19h-2v8h3v22h-3v9h3v11h-3v8h-7V46h3V36h3zM19 140h201v4H19z"/>
+  <path fill="#e1e3df" d="M18 127v-23h1V79h1V54h1V31h4v80h-2v19h-3v5h-2z"/>
+  <path fill="#a4b1c8" d="M23 140V85h1V53h1V30h23v-1h12v-1h8v-2h10v-1h9v-2h9v-1h12v-1h25v1h13v1h9v2h9v1h9v2h9v1h13v1h20v19h1v30h1v24h1v37z"/>
+  <path fill="#c2d0dc" d="M25 121V80h1V52h1V31h23v-1h11v-1h8v-2h10v-1h9v-2h9v-1h11v-1h24v1h12v1h10v2h9v1h9v2h9v1h13v1h19v21h1v28h1v40H25z"/>
+  <path fill="#b8c8d8" d="M25 120V98h12v3h9v-2h8v3h14v2h41v-2h30v-3h24v-2h15v-4h18v-3h7v-5h12v35z"/>
+  <path fill="#8999b4" d="M18 85h3v-6h2v12h-2v6h-3zM19 115h4v4h-2v5h-3v-6h1zM21 43h3v7h-2v-3h-1zM216 53h3v8h-2v4h-2V55h1zM217 98h5v9h-2v-5h-3zM20 136h197v4H20z"/>
+  <path fill="#d8e0e2" d="M25 120h190v1H25zM24 134h192v1H24z"/>
+  <path fill="#6c7896" d="M25 121h190v1H25zM22 135h195v1H22z"/>
+
+  <!-- Cut border and its lower lip -->
+  <path fill="none" stroke="#f1ecdf" d="M30 37h21v-1h12v-1h9v-2h10v-1h9v-2h10v-1h38v1h10v2h9v1h10v2h9v1h12v1h21M29 117h182"/>
+  <path fill="none" stroke="#47536f" d="M30 36h21v-1h12v-1h9v-2h10v-1h9v-2h10v-1h38v1h10v2h9v1h10v2h9v1h12v1h21v42h1v38H29V78h1z"/>
+
+  <!-- Fairy turning right, open wings, ponytail and a star-tipped wand -->
+  <g fill="#292c43" transform="translate(32 39) scale(.5)">
+    <path fill="none" stroke="#292c43" stroke-width="2.3" stroke-linejoin="round"
+      d="M24 35Q13 24 28 3L33 13M28 34Q14 24 34 1Q38 11 37 19M25 35Q15 28 3 32L8 37M26 36Q13 30 1 36Q14 46 26 36"/>
+    <path d="M35 21q-4 0-3 5q-5 3-6-2q3 1 3-4q1-5 6-4q5 0 5 5l-3 1z"/>
+    <path d="M35 27q1-7 8-6q6 0 6 6l1 2h-2l-3 4h-3l-2-2l-2 2l1 5l-4 3l-5 1l-4 5l4 4l-4 1l-2 4l-5-2l-5 1l1-4l-5-1l4-3q1-6 7-8l7-4l5-6l3 1z"/>
+    <path d="M34 36l4-3l6 9l8-2l4-3h4v3l-6 2l-9 4h-3zM31 34l-14 6h-7v2h9l12-3z"/>
+    <path d="M15 50l10 2l1 9l-3 6l-7 6l-6 7H8v-4l3-7l3 1l5-10zM23 51l5 8v7l-4 9l-1 10h-2l-3-7l1-4l2-1l1-10l-2-5z"/>
+    <path d="M57 38l9-1v2l-9 1zM67 32l2 4h4l-3 3l1 4l-4-2l-4 2l1-4l-3-3h4z"/>
+  </g>
+  <!-- Three brushes behind the palette, with open paint wells -->
+  <g fill="none" stroke="#292c43" stroke-width="1.4" stroke-linejoin="round" transform="translate(175 41)">
+    <path d="M21 10q-3-2-4-8q5 2 6 7zM24 8q-2-3-2-8q4 4 4 8zM28 9q-1-4 1-9q2 5 1 9z"/>
+    <path stroke-width="2" d="M22 9l4 8m-1-9l2 8m2-7l-1 6m-4 13l-1 5m4-7l2 7m0-10l4 8"/>
+    <path d="M2 23Q5 16 15 13Q23 11 19 16Q16 20 21 18Q25 16 24 19Q28 19 28 15Q29 11 32 14Q36 20 26 27Q16 36 7 32Q0 29 2 23Z"/>
+    <g stroke-width="1.8">
+      <ellipse cx="12" cy="18" rx="1.9" ry="1.2"/><ellipse cx="7.5" cy="21.5" rx="1.6" ry="1.4"/>
+      <ellipse cx="6" cy="26" rx="1.6" ry="1.3"/><ellipse cx="11" cy="29" rx="2.2" ry="1.2"/>
+      <ellipse cx="18" cy="27.5" rx="2.3" ry="1.4"/><ellipse cx="24" cy="23" rx="1.9" ry="1.4"/>
+    </g>
+  </g>
+  <!-- Brick laid on the ledge -->
+  <path fill="#6a6880" d="M108 152h61v7h6v3h-66z"/>
+  <path fill="#473448" d="M105 159v-11h1v-4h2v-3h52v2h2v3h2v3h1v10z"/>
+  <path fill="#a75540" d="M107 150h56v7h-56z"/>
+  <path fill="#d5895e" d="M107 149v-2h2v-4h50v2h1v2h2v2z"/>
+  <path fill="#f5ba7b" d="M107 149h39v1h-35v1h-4zM109 143h22v1h-22z"/>
+  <path fill="#813d3a" d="M157 150h6v7h-6zM139 155h9v1h-9zM114 154h5v1h-5z"/>
+  <path fill="#b96643" d="M116 146h8v1h-8zM130 145h9v1h-9zM145 145h7v2h-7z"/>
+</svg>

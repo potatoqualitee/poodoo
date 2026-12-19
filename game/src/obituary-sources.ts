@@ -14,7 +14,7 @@ export type Source = {
   url: string;
   continued?: Continuation[];
 };
-type Person = { matches: { url?: string | null }[]; sources?: Source[] };
+type Person = { matches: { url?: string | null }[]; newspapers?: Source[] };
 
 // Only these original publishers are linked from the walk.
 const hosts = new Set(['www.vincentfuneralhome.net', 'vermilion.advantage-preservation.com']);
@@ -63,7 +63,7 @@ function clean(text: unknown, limit = 80) {
 
 /** Whether a person has any obituary to show: a Vincent match or a newspaper source. */
 export function hasSources(person: Person) {
-  return person.matches.length > 0 || (person.sources?.length ?? 0) > 0;
+  return person.matches.length > 0 || (person.newspapers?.length ?? 0) > 0;
 }
 
 /** Vincent links from this person's own matches, then their newspaper sources, deduplicated. */
@@ -77,7 +77,7 @@ export function personSources(person: Person): Source[] {
       list.push({ id: url, type: 'funeral_home', category: 'obituary', publisher: 'Vincent Funeral Home', url });
     }
   }
-  for (const source of person.sources ?? []) {
+  for (const source of person.newspapers ?? []) {
     const url = safeUrl(source?.url);
     const publisher = clean(source?.publisher, 160);
     if (!url || !publisher || seen.has(url)) continue;

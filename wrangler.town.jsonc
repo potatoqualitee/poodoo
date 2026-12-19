@@ -1,0 +1,11 @@
+{
+  "name": "poodoo-town",
+  "main": "server/worker.mjs",
+  "compatibility_date": "2026-12-18",
+  "assets": { "directory": "game/dist" },
+  "kv_namespaces": [{ "binding": "CORRECTIONS", "id": "ceb58853a834447cbcaf846506aea96a" }],
+  "vars": {
+    "TURNSTILE_HOSTNAME": "poodoo.town",
+    "TURNSTILE_SITEKEY": "0x4AAAAAAG3f4H6Pu9DrZl9j"
+  }
+}

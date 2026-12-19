@@ -134,29 +134,81 @@ In **Find a person**, select a portrait to preview the obituary or select
 the name to walk. **Walk to them** also starts a visit from the preview.
 The photo filter requires a portrait and obituary text on the same record.
 
-After refreshing the database, run these from the project root for the
-approved PWA export. The first command needs ImageMagick and network access.
+The survey records some women only as "Mrs." and a husband's name. The owner
+approved restoring 73 of their own names in the game, and they are listed in
+`world/holy-rosary-own-names.json`. Each record keeps the survey wording and
+dates it matches, her name as given, maiden and married surname in the survey's
+spelling, other spellings for search, whether the grave was unmarked and links
+to the public records that name her. The directory and card show her name, then
+"(noted on the tombstone as Mrs. …)", or "(listed in the 1997 survey as …)" for
+an unmarked grave, then those source links. A reviewed stone keeps
+the carved wording with her name beneath. The Vincent refresh never edits this
+file. A test fails if a record stops matching exactly one survey entry. The
+evidence for each name stays in the private research under `review/`.
+
+A record's `birth` and `death` stay as the survey copied them, because they
+identify her entry. Where the survey miscopied a date and Find a Grave and the
+[Louisiana death index](https://vitalrecords.sos.la.gov/Deaths/DataView.aspx?pid=57)
+agree on another, `fixed` holds that date and her sources cite the index. The
+game shows and carves the fixed date and notes the survey's reading beneath it.
+Add a fix only when both sources agree. The index covers deaths through 1975 and
+its ages can be a year or two off.
+
+The game imports the approved directory from `world/holy-rosary-memorials.json`
+on every build. The Site workflow tests the directory and offline reader before
+publishing to both hosts. Ordinary pushes need no manual export or deployment.
+
+## Automatic Vincent updates
+
+The **Vincent memorials** workflow runs daily at 10:23 UTC on GitHub.
+Use **Run workflow** on main to check the feed manually. The preview
+checkbox defaults to on. Clear it to publish changes. The workflow
+checks the entire Vincent feed, downloads new matched portraits and
+preserves the previous directory if an existing entry would be lost.
+Portrait keys identify cached CDN URLs. No raw survey, feed or database
+is included in the repository or uploaded as an artifact.
+
+The main-only `memorials` environment holds the existing Vincent API
+credential in `VINCENT_TOKEN`. The two survey secrets `SURVEY_A` and
+`SURVEY_B` are the first 44,000 characters and remainder of the base64
+encoding of the LZMA-compressed survey bytes. `SURVEY_SHA` checks the
+original bytes with SHA-256. Rotate these through environment secrets.
+Keep secret values out of logs, command arguments and source files.
+
+Only changed directories are committed. The job pushes the single
+directory file without forcing and explicitly starts the Site workflow
+on main to test and deploy both hosts. If deployment fails, check the
+Site run before retrying. An obituary alone cannot locate a grave.
+
+GitHub runners cannot see local exports. For a local-only comparison
+run `node scripts/python.mjs -m scripts.refresh_vincent --online --force`
+in the configured Windows checkout. This uses the ignored local extractor
+configuration and leaves any candidate under `review/`. Keep the old
+scheduled task disabled while GitHub handles automatic publication.
+
+## Manual research export
+
+After refreshing the private database, generate a candidate locally. The first
+command needs ImageMagick and network access to cache portraits in
+`review/portraits/`. The second writes `world/generated/memorial-cards.json`.
+Both outputs are ignored by Git and do not change the game.
 
 ```sh
 node scripts/python.mjs -m scripts.cache_portraits
 node scripts/python.mjs -m scripts.survey_cards
-npm run build
 ```
 
-Only the first command fetches portraits. To include verified newspaper
-links, build `review/holy-rosary-db/memorial-research.sqlite` first (see
-below). The second command reads it when present. It caches small JPEGs from the
-Vincent export’s Tukios CDN under `review/portraits/`. Missing photos are
-optional. The second writes `world/generated/memorial-cards.json`. While
-present, this ignored file puts display names, reported status, possible
-obituary text, links and thumbnails in the walk bundle for every subsequent build.
-The installed PWA caches that bundle. The reader displays the obituary and life dates offline.
-Without the export, the directory is hidden and stones show the missing-match message.
+Review the candidate privately. Only after approval for public Git history
+and the game, replace `world/holy-rosary-memorials.json` with that candidate.
+Run `npm run check` and commit the reviewed snapshot. Keep the database,
+source exports, portrait cache and reconstruction files out of Git.
 
-The export stays outside Git. A clean checkout, including the automatic
-main-branch deployment, omits it. To publish the directory, wait for the Site
-workflow to finish, then run `npm run deploy` from the checkout containing
-the approved export. Check **Find a person** on both hosts afterward.
+To add verified newspaper links locally, build
+`review/holy-rosary-db/memorial-research.sqlite` first (see below). The same
+command then also writes `world/generated/newspaper-sources.json`. That file is
+ignored by Git and never joins `world/holy-rosary-memorials.json`, so the daily
+Vincent refresh and published builds are unchanged. While it is present, local
+builds show each person's newspaper links.
 
 The paired layout groups aerial centres by axis within 1.5 m. The exporter
 maps each survey entry’s fractional position in the row to the corresponding
@@ -249,7 +301,7 @@ date only. A notice matches one of those when the full name, the birth year
 (printed or implied by the stated age) and a Kaplan or Holy Rosary burial
 statement all agree. Any conflicting date, printed life year, age or middle
 initial makes it a conflict. Maiden names count as middle names, so a stone
-for "Edna D." agrees with "Edna Marie Duplantis". A notice that shares only
+for "Edna D." agrees with "Edna Marie Doe". A notice that shares only
 a surname, or an initial, with a known person can still become a
 newspaper-only person; a full-name match awaiting review cannot. Two people meeting the
 standard make it uncertain. Probable and uncertain matches, conflicts and
@@ -260,7 +312,8 @@ A verified notice that places the burial in another cemetery is listed in
 `reports/burial-place-conflicts.csv` and kept off the card until reviewed,
 because the stone, the Vincent link or the notice may be wrong.
 
-`survey_cards` exports only citation metadata for verified notices:
+`survey_cards` writes only citation metadata for verified notices to
+`world/generated/newspaper-sources.json`:
 publication, date, page, notice type, an archive viewer URL and
 continuation pages present in the cache. A second printing in the same
 issue (`copies` relation `same page` or `same issue, another page`) is
@@ -268,6 +321,6 @@ exported under the first printing with `repeat: true`. No OCR text, images or pr
 notes enter the bundle. URLs must use HTTPS on the archive host, and the
 game checks them again before rendering a link.
 
-Without `memorial-research.sqlite`, the export is unchanged. Rebuilding
+Without `memorial-research.sqlite`, that file is empty. Rebuilding
 `memorials.sqlite` keeps the newspaper cache. Rerun `scripts.obituaries`
 afterward because survey and Vincent identifiers can change.

@@ -1,4 +1,4 @@
-"""Read only the fields needed by the optional, offline survey cards."""
+"""Build the offline survey cards from a local research database."""
 import base64
 from html import unescape
 import json
@@ -62,9 +62,11 @@ def newspaper_sources(database):
     return found
 
 
-def cards(folder, research=None):
+def cards(folder, portraits=None, research=None):
+    portraits = portraits or folder / "portraits"
     result = {}
-    sources = newspaper_sources(research or folder / 'holy-rosary-db' / 'memorial-research.sqlite')
+    # Newspaper citations join only when asked for: the published directory never carries them.
+    sources = newspaper_sources(research) if research else {}
     with closing(sqlite3.connect((folder / 'memorials.sqlite').as_uri() + '?mode=ro', uri=True)) as db:
         for line, section, row, pos, reported, raw, birth, death, name, url, image, born, died, obituary in db.execute("""
             SELECT s.line_id, s.section, s.row_number, s.transcript_position, s.reported, e.raw, e.birth, e.death,
@@ -92,7 +94,7 @@ def cards(folder, research=None):
             if birth and death:
                 entry.update(birth=birth, death=death)
             if line in sources:
-                entry['sources'] = sources[line]
+                entry['newspapers'] = sources[line]
             if not name or not trusted(url, 'www.vincentfuneralhome.net'):
                 continue
             match = dict(name=name, url=url, birth=born, death=died)
@@ -101,9 +103,10 @@ def cards(folder, research=None):
                 text = unescape(re.sub(r'<[^>]+>', ' ', body))
                 match['obituary'] = '\n\n'.join(' '.join(line.split()) for line in text.splitlines() if line.strip())
             if trusted(image, 'cdn.tukioswebsites.com'):
-                local = 'portraits/' + hashlib.sha256(image.encode()).hexdigest() + '.jpg'
-                if (folder / local).is_file():
-                    match['photo'] = base64.b64encode((folder / local).read_bytes()).decode()
+                local = portraits / (hashlib.sha256(image.encode()).hexdigest() + '.jpg')
+                if local.is_file():
+                    match['photoKey'] = local.stem
+                    match['photo'] = base64.b64encode(local.read_bytes()).decode()
             entry['matches'].append(match)
     return result
 
@@ -134,23 +137,40 @@ def associate(info, stones, entries):
     return output
 
 
-if __name__ == '__main__':
+def directory(folder, portraits=None, research=None):
     from scripts.reconstruct import ROOT, reconstruct, read_rows
     import csv
-    import os
-    folder = Path(os.environ.get('POODOO_REVIEW') or ROOT / 'review')
     with (folder/'survey_rows.csv').open(encoding='utf8') as f:
         rows = read_rows(csv.DictReader(f))
     grid = json.loads((ROOT/'world/holy-rosary-survey-grid.json').read_text())
     stones = json.loads((ROOT/'world/holy-rosary-scene.json').read_text())['stones']
     info, _, _ = reconstruct(grid, rows, stones)
-    output = associate(info, stones, cards(folder))
+    return associate(info, stones, cards(folder, portraits, research))
+
+
+def newspaper_directory(folder):
+    """Each stone's people with verified newspaper citations, for local builds only."""
+    research = folder / 'holy-rosary-db' / 'memorial-research.sqlite'
+    if not research.exists():
+        return {}
+    fields = ('text', 'reported', 'birth', 'death', 'newspapers')
+    return {key: people for key, group in directory(folder, research=research).items()
+            if (people := [{k: e[k] for k in fields if k in e} for e in group if e.get('newspapers')])}
+
+
+if __name__ == '__main__':
+    import os
+    ROOT = Path(__file__).resolve().parents[1]
+    folder = Path(os.environ.get('POODOO_REVIEW') or ROOT / 'review')
+    output = directory(folder)
     path = ROOT/'world/generated/memorial-cards.json'
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(output, separators=(',', ':')), encoding='utf8')
     matches = [m for group in output.values() for entry in group for m in entry['matches']]
-    entries = [entry for group in output.values() for entry in group]
-    print(len(stones), 'stones,', len(output), 'with estimates,', len(matches), 'links,',
-          sum('photo' in m for m in matches), 'portraits,',
-          sum(len(e.get('sources', [])) for e in entries), 'newspaper sources for',
-          sum(bool(e.get('sources')) for e in entries), 'people')
+    print(len(output), 'with estimates,', len(matches), 'links,',
+          sum('photo' in m for m in matches), 'portraits')
+    # Ignored by git, so newspaper links reach local builds only until publishing is approved.
+    papers = newspaper_directory(folder)
+    (ROOT/'world/generated/newspaper-sources.json').write_text(json.dumps(papers, separators=(',', ':')), encoding='utf8')
+    people = [entry for group in papers.values() for entry in group]
+    print(sum(len(e['newspapers']) for e in people), 'newspaper sources for', len(people), 'people')

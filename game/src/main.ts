@@ -18,8 +18,12 @@ const map = document.querySelector<HTMLElement>('#map')!;
 let walk: ReturnType<typeof createWalk> | undefined;
 let showView: ((zoom: boolean | null) => void) | undefined;
 
+function cemeteryLink() {
+  return /^#holy-rosary(?:\/(\d{1,5},\d{1,5})(?:\/(\d{1,3}))?)?$/.exec(location.hash);
+}
+
 function leaveCemetery() {
-  if (location.hash === visit.hash) history.replaceState(null, '', location.pathname + location.search);
+  if (cemeteryLink()) history.replaceState(null, '', location.pathname + location.search);
 }
 
 function selectView(zoom: boolean) {
@@ -50,7 +54,7 @@ open.onclick = async () => {
     }
     cover.hidden = true;
     atlas.hidden = false;
-    if (location.hash === visit.hash) {
+    if (cemeteryLink()) {
       enterWalk('rosary', true);
       walkButton.focus({ preventScroll: true });
     } else {
@@ -86,13 +90,14 @@ function enterWalk(scene: 'rosary' | 'heights', startWide = false) {
   rosary.setAttribute('aria-pressed', 'false');
   const home = scene === 'heights';
   if (home) leaveCemetery();
-  else if (location.hash !== visit.hash) history.replaceState(null, '', visit.hash);
+  else if (!cemeteryLink()) history.replaceState(null, '', visit.hash);
   walkButton.setAttribute('aria-pressed', String(!home));
   heights.setAttribute('aria-pressed', String(home));
   if (home) document.querySelector<HTMLElement>('#scale')!.textContent = 'Coastal Heights';
   document.querySelector<HTMLElement>('#walk-hint')!.textContent = home
     ? 'Walk up to the house or down the drive.' : 'Tap to walk · Estimated layout';
-  walk(scene);
+  const link = cemeteryLink();
+  walk(scene, link?.[1], Number(link?.[2]));
 }
 back.onclick = () => {
   leaveCemetery();
@@ -103,7 +108,7 @@ back.onclick = () => {
   open.focus({ preventScroll: true });
 };
 function followCemeteryLink() {
-  if (location.hash === visit.hash) {
+  if (cemeteryLink()) {
     if (atlas.hidden) open.click();
     else enterWalk('rosary');
   } else if (walkButton.getAttribute('aria-pressed') === 'true' && !atlas.hidden) {

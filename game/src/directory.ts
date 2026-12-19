@@ -1,5 +1,7 @@
 import type { Entry } from './memorial-card';
+import { headstones, headstoneThumbnail } from './inscription';
 import { hasSources } from './obituary-sources';
+import { recordedAs, sourceLinks, textLine } from './survey-label';
 
 export type Memorial = { name: string; marker: number[]; stop: number[]; entry: Entry };
 type Survey = Record<string, Entry[]>;
@@ -10,6 +12,7 @@ export function surveyDirectory(cards: Survey): Memorial[] {
     const marker = key.split(',').map(Number);
     if (marker.length !== 2 || !marker.every(Number.isFinite)) continue;
     for (const entry of entries) {
+      if (entry.surveyNote && !entry.matches.length) continue;
       const name = entry.text.trim();
       if ((!entry.reported && !hasSources(entry)) || !name || !/\p{L}/u.test(name)) continue;
       people.push({ entry, name, marker, stop: marker.map(n => n/16) });
@@ -26,7 +29,7 @@ function normalize(text: string) {
   return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
-export function setupDirectory(cards: Survey, preview: (entry: Entry, walk: () => void) => void, pause: () => number[], visit: (person: Memorial) => void) {
+export function setupDirectory(cards: Survey, preview: (entry: Entry, marker: number[], walk: () => void) => void, pause: () => number[], visit: (person: Memorial) => void) {
   const button = document.querySelector<HTMLButtonElement>('#find-person')!;
   const dialog = document.querySelector<HTMLDialogElement>('#directory')!;
   const input = dialog.querySelector<HTMLInputElement>('input[type="search"]')!;
@@ -34,7 +37,8 @@ export function setupDirectory(cards: Survey, preview: (entry: Entry, walk: () =
   const results = dialog.querySelector<HTMLElement>('#matches')!;
   const indexed = surveyDirectory(cards).map(person => ({
     person,
-    key: normalize([person.name, ...person.entry.matches.map(m => m.name)].join(' ')),
+    key: normalize([person.name, person.entry.inscription?.nickname, person.entry.survey, ...person.entry.also ?? [],
+      ...person.entry.matches.map(m => m.name)].join(' ')),
     hasMedia: hasPhotoAndObituary(person.entry),
     metres: 0,
   }));
@@ -50,8 +54,9 @@ export function setupDirectory(cards: Survey, preview: (entry: Entry, walk: () =
       const match = document.createElement('button');
       match.className = 'walk-to';
       match.textContent = 'Walk to ' + person.name;
+      if (person.entry.survey) match.append(textLine('recorded-as', recordedAs(person.entry)));
       const area = document.createElement('small');
-      area.textContent = metres + ' m away · Estimated location';
+      area.textContent = metres + ' m away';
       if (person.entry.matches.length) {
         area.textContent += ' · Obituary available';
         match.dataset.obituary = 'true';
@@ -60,25 +65,41 @@ export function setupDirectory(cards: Survey, preview: (entry: Entry, walk: () =
       match.append(area);
       const record = person.entry.matches.find(m => m.photo && m.obituary)
         ?? person.entry.matches.find(m => m.photo);
-      if (record?.photo) {
+      const stone = person.entry.inscription;
+      const key = person.marker.join(',');
+      const carved = headstones[key] ? key : undefined;
+      if (record?.photo || stone || carved) {
         const open = document.createElement('button');
         open.className = 'preview-person';
-        open.title = 'View photo and obituary';
+        open.title = stone || !record?.photo ? 'View headstone' : 'View photo and obituary';
         open.setAttribute('aria-label', open.title + ' for ' + person.name);
         open.setAttribute('aria-haspopup', 'dialog');
         open.onclick = () => {
-          const entry = { ...person.entry, matches: [record] };
-          preview(entry, () => {
+          const entry = record?.photo ? { ...person.entry, matches: [record] }
+            : carved ? { ...person.entry, matches: [] } : person.entry;
+          preview(entry, person.marker, () => {
             dialog.close();
             visit({ ...person, entry });
           });
         };
-        const portrait = new Image(48, 60);
-        portrait.alt = '';
-        portrait.loading = 'lazy';
-        portrait.onerror = () => open.remove();
-        portrait.src = 'data:image/jpeg;base64,' + record.photo;
-        open.append(portrait);
+        if (stone) {
+          const thumbnail = document.createElement('span');
+          thumbnail.className = 'headstone-preview ' + stone.design;
+          open.append(thumbnail);
+        } else if (record?.photo) {
+          const portrait = new Image(48, 60);
+          portrait.alt = '';
+          portrait.loading = 'lazy';
+          portrait.onerror = () => open.remove();
+          portrait.src = 'data:image/jpeg;base64,' + record.photo;
+          open.append(portrait);
+        } else if (carved) {
+          const thumbnail = new Image(66, 47);
+          thumbnail.alt = '';
+          thumbnail.className = 'headstone-preview';
+          thumbnail.src = headstoneThumbnail(carved);
+          open.append(thumbnail);
+        }
         row.append(open);
       }
       match.onclick = () => {
@@ -86,6 +107,8 @@ export function setupDirectory(cards: Survey, preview: (entry: Entry, walk: () =
         visit(person);
       };
       row.append(match);
+      // Links can't sit inside the walk button, so her sources get their own line.
+      if (person.entry.sources?.length) row.append(sourceLinks(person.entry));
       results.append(row);
     }
     if (matches.length > limit) {
