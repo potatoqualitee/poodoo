@@ -14,12 +14,16 @@ const bushes = [75, 133, 202];
 const road = 292;
 const backFence = -80;
 const backyardTree = { x: 69, y: 51 };
+const trampoline = { x: 192, y: -25, radius: 40, depth: 20 };
 
 function yardOpen(x: number, y: number) {
   if (x < -65 || x > 449 || y < backFence + 5 || y > road - 2) return false;
   if (x > 43 && x < 340 && y > 63 && y < front + 2) return false;
   if (y >= front && y < front + 9 && bushes.some(cx => Math.abs(cx - x) < 19)) return false;
   if (Math.abs(x - backyardTree.x) < 11 && Math.abs(y - backyardTree.y) < 6) return false;
+  const across = (x - trampoline.x) / (trampoline.radius + 5);
+  const along = (y - trampoline.y) / (trampoline.depth + 3);
+  if (across * across + along * along < 1) return false;
   return oaks.every(t => Math.abs(x - t.x) > 13 * t.scale || Math.abs(y - t.y) > 7);
 }
 
@@ -168,6 +172,51 @@ function roadside(ctx: Context) {
   }
 }
 
+// Draw a round mat on the same square pixel grid as the visitor.
+function drawTrampoline(ctx: Context) {
+  const { x, y, radius, depth } = trampoline;
+  const ink = '#191c37';
+  const box = (color: string, dx: number, dy: number, w: number, h: number) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x + dx, y + dy, w, h);
+  };
+  function oval(color: string, cy: number, rx: number, ry: number) {
+    for (let row = 1; row < ry; row += 2) {
+      const span = Math.round(rx * Math.sqrt(1 - (row / ry) ** 2));
+      box(color, -span, cy - row - 1, span * 2, 2);
+      box(color, -span, cy + row - 1, span * 2, 2);
+    }
+  }
+  // Bent steel legs sit in the mat's shade.
+  for (const [left, right, base] of [[-36,-26,11], [-13,13,19], [26,36,11]]) {
+    for (const post of [left, right]) {
+      box(ink, post-2, base-17, 4, 17);
+      box('#9aa3b5', post-1, base-12, 2, 12);
+      box('#efe0bf', post-1, base-9, 1, 6);
+    }
+    box(ink, left-1, base-1, right-left+2, 3);
+    box('#82879e', left, base-1, right-left, 1);
+  }
+  oval(ink, -12, radius, depth);
+  oval('#224885', -14, radius-1, depth);
+  oval(ink, -17, radius, depth);
+  oval('#2783ca', -17, radius-2, depth-2);
+  oval('#56b8e3', -18, radius-3, depth-2);
+  oval('#247ac0', -16, radius-4, depth-2);
+  oval(ink, -17, radius-9, depth-6);
+  oval('#282b43', -16, radius-11, depth-8);
+  // Silver spring ends just inside the back edge of the blue pad.
+  for (const [dx, dy] of [[3,-31],[9,-31],[15,-29],[21,-27],[26,-24],[29,-20]]) {
+    for (const side of [-1, 1]) box('#aaa8a2', side*dx-1, dy, 2, 2);
+  }
+  for (const side of [-1, 1]) {
+    box('#205595', side*17-1, -5, 2, 5);
+    box('#205595', side*34-2, -18, 5, 2);
+    box('#205595', side*17-1, -33, 2, 4);
+  }
+  box('#6ac5e9', -13, -3, 23, 2);
+}
+
 function backyard(ctx: Context) {
   // Open lawn up to a low chain-link fence.
   ctx.fillStyle = '#527e3c';
@@ -191,8 +240,13 @@ function backyard(ctx: Context) {
     ctx.fillRect(x+1, backFence-24, 2, 24);
     if (x % 5 !== 0) grass(ctx, x-6, backFence+2);
   }
-  for (const [x,y] of [[-25,-45],[32,-113],[102,-68],[149,-25],[173,-108],
-    [228,-49],[252,-54],[306,-11],[367,-116],[393,-27],[437,-67]]) grass(ctx, x, y);
+  for (const [x,y] of [[-25,-45],[32,-113],[102,-68],[173,-108],
+    [252,-54],[306,-11],[367,-116],[393,-27],[437,-67]]) grass(ctx, x, y);
+  ctx.fillStyle = '#42763f';
+  for (const [dy, halfWidth, height] of [[-14,22,4], [-10,33,4], [-6,38,12], [6,35,4], [10,27,4], [14,16,6]]) {
+    ctx.fillRect(trampoline.x + 4 - halfWidth, trampoline.y + dy, halfWidth * 2, height);
+  }
+  grass(ctx, trampoline.x - 45, trampoline.y + 12);
   const { x, y } = backyardTree;
   ctx.fillStyle = '#467a3f';
   ctx.fillRect(x-9,y-2,28,6);
@@ -279,8 +333,10 @@ export function createHeights() {
     ctx.drawImage(bareTree, root.x-58, root.y-114);
     grass(ctx, root.x-13, root.y+4);
     grass(ctx, root.x+4, root.y+2);
+    if (y >= trampoline.y) drawTrampoline(ctx);
     for (const t of oaks) if (t.y <= y) oak(t);
     visitor(Math.round(x), Math.round(y));
+    if (y < trampoline.y) drawTrampoline(ctx);
     if (y < root.y && Math.abs(x-root.x) < 68) {
       // Only soften branches where they actually cross the visitor.
       ctx.save();

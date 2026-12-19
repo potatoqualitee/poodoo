@@ -22,6 +22,17 @@ test('reach the backyard by either side and stop at the fence', async ({ page },
   await walk(west ? 'ArrowRight' : 'ArrowLeft', 2400);
   const behind = await frame();
   expect(behind === side).toBe(false);
+  // Approach the middle of the padded rim from the lawn. Check that it
+  // stops the visitor, then skirt the frame and cross behind it.
+  await walk(west ? 'ArrowRight' : 'ArrowLeft', 1000);
+  await walk('ArrowUp', 900);
+  const rim = await frame();
+  await walk('ArrowUp', 300);
+  expect(await frame() === rim).toBe(true);
+  await walk(west ? 'ArrowLeft' : 'ArrowRight', 1300);
+  await walk('ArrowUp', 1300);
+  await walk(west ? 'ArrowRight' : 'ArrowLeft', 1300);
+  expect(await frame() === rim).toBe(false);
   await walk('ArrowUp', 2400);
   const fence = await frame();
   expect(fence === behind).toBe(false);
