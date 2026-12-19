@@ -64,7 +64,13 @@ input[type=range] { width: 100%; margin-top: 5px }
 }
 #scene, #cards img { display: block; width: 100%; image-rendering: pixelated }
 #stage.sprite #scene { width: 82%; max-height: 100%; object-fit: contain }
-.under { margin-bottom: 24px }
+.under { margin-bottom: 24px; flex-wrap: wrap }
+#layer { text-transform: capitalize }
+#layoutHelp, #matches { margin: 8px 0 14px }
+#matches { color: #854022; padding: 10px; background: #fae7cd; border-radius: 6px }
+#cover { grid-column: span 2 }
+#bays > div { min-width: 0 }
+#bays label + label { margin-top: 6px }
 #cards { margin-top: 10px; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px }
 #cards button { display: grid; justify-items: center; padding: 5px; gap: 3px; border: 2px solid var(--line); min-width: 0 }
 #cards button[aria-pressed=true] { border-color: var(--pine); color: var(--pine); background: #e2edda }
@@ -94,6 +100,6 @@ footer { margin-top: 24px }
   #size { font-size: 12px }
   h1 { font-size: 30px }
 }
-@media (max-width: 640px), (min-width: 901px) and (max-width: 1120px) {
+@media (max-width: 700px), (min-width: 901px) and (max-width: 1220px) {
   #times { width: 100% }
 }

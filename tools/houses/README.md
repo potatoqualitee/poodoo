@@ -4,6 +4,8 @@ Make a collection of pixel houses from observations. A person or an assistant re
 
 The tool runs locally. It has no image recognition, API keys, paid services or publishing step. The three starter homes are fictional. The editor and its outputs live outside the game.
 
+For real homes, start with [One design per home](production.md). It covers what to reuse, how to measure a front and how to spot two designs that lost their differences.
+
 ## First run
 
 Open [index.html](index.html) directly in a browser. Keep the four editor files together. No server or install is needed for editing. The batch command uses the project's Node and Playwright setup. From the repository root, follow the [setup instructions](../../README.md#run-locally) once, then run this twice.
@@ -13,6 +15,16 @@ npm run houses
 ```
 
 Open the printed `index.html`. The first run creates three candidates in a fresh checkout. The next reuses all three. Each comparison row shows up to three houses in recipe order, with links to their SVG, PNG and record.
+
+## Compare layouts and export layers
+
+Start from the [building atlas](../../docs/references.md) when working from a real house. Keep an anonymous recipe ID in the private brief for that footprint. Multiple camera angles can belong to the same house.
+
+Adjust **Width** below each bay to set its span in native pixels. The door, windows, porch, approach and carport follow the new measurements. Choose a carport side to enable **Separate low parking roof**. Use **Layout** to compare up to three neighbors with common paint, window treatments and setbacks. Plants, trucks and repairs disappear in that view. Saved recipes and exports keep their finishes.
+
+The editor checks the selected house against the whole open collection, including other pages. It flags matching or mirrored widths, roof form, parking, porch and openings, even after a repaint. Check those views for a missed difference. The warning allows real lookalikes. It cannot catch every near match or compare separate collections.
+
+Use **Layer** under the preview to isolate a part. Each SVG or PNG export keeps the whole canvas and the same threshold. Stack the parts at (0, 0) in menu order, first at the back. The pickup is separate from the carport. Select **Whole house** or return to **House** for an assembled export. Switching layers never changes the recipe. For example, `Houses.house(recipe, 'day').layers` gives the ordered names and `Houses.house(recipe, 'day', 'entry')` returns the entry alone.
 
 ## Time of day
 
@@ -70,7 +82,7 @@ This complete fictional example has two views, two shaded windows and a screen d
 }
 ```
 
-The collection needs at least one house. Field names and option values are case sensitive. Only `refs` is optional.
+The collection needs at least one house. Field names and option values are case sensitive. Older v1 recipes work unchanged. The optional fields are `refs`, `widths` and `lowerCover`.
 
 | Field | Allowed values and meaning |
 | --- | --- |
@@ -81,6 +93,8 @@ The collection needs at least one house. Field names and option values are case 
 | `walls` | `Mint`, `Ivory`, `Butter`, `Brick`, `Sky`, `Peach` |
 | `accent` | `Coral`, `Cypress`, `Marine`, `Ochre` |
 | `bays` | 2–6 entries. Exactly one `Door`. Other entries may be `Window`, `Pair`, `Awning`, `Shutters` or `Wall`. |
+| `widths` | Optional array with one integer per bay. Use 36–60 in steps of four, for example `[40, 52, 36]`. Default 36 each. |
+| `lowerCover` | Optional boolean. True needs parking and gives it a separate low metal roof. By default parking shares the main roof. |
 | `porch` | `None`, `Left`, `Right`, `Full`. A porch raises the foundation. The two shorter versions cover the end two bays. |
 | `parking`, `truck` | `None`, `Left` or `Right`. The pickup boolean requires a carport when true. |
 | `garden`, `repair` | `None`, `Hedge` or `Pots`. The repair boolean adds a contrasting roof patch. |
@@ -98,7 +112,7 @@ Each `batch-…/` directory holds a comparison page. Changing the ordered list o
 
 ## Working on the renderer
 
-- [houses.js](houses.js) exposes `Houses` to both the editor and Playwright. `validate` checks the collection. `geometry` lays out 36-pixel bays plus 8 pixels of wall margin and an optional 60-pixel carport. `house` draws named groups. `street` adds ground, trees, approaches and an optional 24 × 32 scale figure. `png` rasterizes the same SVG.
+- [houses.js](houses.js) exposes `Houses` to both the editor and Playwright. `validate` checks the collection. `geometry` lays out the bay widths plus 8 pixels of wall margin and an optional 60-pixel carport. `house` draws named groups. `street` adds ground, trees, approaches and an optional 24 × 32 scale figure. `png` rasterizes the same SVG.
 - Coordinates start at the upper left and increase right and down. The local facade origin is the left wall at the eave. Translate by `(g.x, g.y)` for sprite coordinates. The manifest's `entry` is the threshold at `[g.x + g.door, g.y + 47]`. This is a visual anchor. Collision bounds and a walkable approach still need gameplay design.
 - Keep runs integral, leave at least one clear outer pixel, use a dark contour and keep seams quieter than the entry. The daylight colors are a working palette. Edit named groups in an SVG editor for one-off studies. Put reusable corrections into the renderer so the next run preserves them.
 - [studio.js](studio.js) is the local editor. It renders three thumbnails at a time, independently of collection length. It never writes into the game or scans the inbox.

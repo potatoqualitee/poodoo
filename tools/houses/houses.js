@@ -84,6 +84,8 @@ const Houses = (() => {
     garden: ['None', 'Hedge', 'Pots'],
     bay: ['Door', 'Window', 'Pair', 'Awning', 'Shutters', 'Wall'],
   };
+  const spans = [36, 40, 44, 48, 52, 56, 60];
+  const bayWidths = (h) => h.widths ?? h.bays.map(() => spans[0]);
 
   function validate(batch) {
     if (batch?.version !== 1 || !Array.isArray(batch.houses) || !batch.houses.length)
@@ -95,7 +97,8 @@ const Houses = (() => {
       };
       if (typeof h?.id !== 'string' || !/^h[0-9]{3,8}$/.test(h.id) || ids.has(h.id)) bad('or duplicate ID');
       ids.add(h.id);
-      if (Object.keys(h).some((k) => !Object.hasOwn(examples[0], k) && k !== 'refs')) bad('field');
+      if (Object.keys(h).some((k) => !Object.hasOwn(examples[0], k) && !['refs','widths','lowerCover'].includes(k)))
+        bad('field');
       if (
         h.refs !== undefined &&
         (!Array.isArray(h.refs) ||
@@ -112,6 +115,10 @@ const Houses = (() => {
         h.bays.filter((b) => b === 'Door').length !== 1
       )
         bad('front. Use 2–6 bays with one door');
+      if (h.widths !== undefined && (!Array.isArray(h.widths) || h.widths.length !== h.bays.length ||
+          !h.widths.every(width => spans.includes(width)))) bad('bay width');
+      if (h.lowerCover !== undefined && (typeof h.lowerCover !== 'boolean' || (h.lowerCover && h.parking === 'None')))
+        bad('carport roof');
       if (typeof h.repair !== 'boolean') bad('repair');
       if (typeof h.truck !== 'boolean' || (h.truck && h.parking === 'None')) bad('pickup location');
       if (!Number.isInteger(h.seed) || h.seed < 0 || h.seed > 99999) bad('seed');
@@ -224,26 +231,28 @@ const Houses = (() => {
     n = Math.imul(n ^ (n >>> 13), 1274126177);
     return (n ^ (n >>> 16)) >>> 0;
   }
-  const span = 36,
-    bayCenter = (i) => 22 + i * span,
-    port = 60;
+  const port = 60;
   function geometry(h) {
-    const count = h.bays.length,
-      w = count * span + 8;
+    const widths = bayWidths(h);
+    const edges = [4];
+    for (const width of widths) edges.push(edges.at(-1) + width);
+    const centers = widths.map((width, i) => edges[i] + width / 2);
+    const w = edges.at(-1) + 4;
     const left = h.parking === 'Left' ? -port : 0,
       right = w + (h.parking === 'Right' ? port : 0);
-    const door = bayCenter(h.bays.indexOf('Door'));
+    const door = centers[h.bays.indexOf('Door')];
     const raised = h.porch !== 'None';
-    const start = h.porch === 'Right' ? w - 76 : 0;
-    const end = h.porch === 'Left' ? 76 : w;
+    const start = h.porch === 'Right' ? edges.at(-3) : 0;
+    const end = h.porch === 'Left' ? edges[2] : w;
     const x = 8 - left,
       y = 62;
     return {
       w,
+      centers,
       left,
       right,
       door,
-      lampSide: raised && end - door === 18 ? -1 : 1,
+      lampSide: raised && end >= door && end - door < 22 ? -1 : 1,
       raised,
       start,
       end,
@@ -252,6 +261,27 @@ const Houses = (() => {
       width: right - left + 16,
       height: y + (raised ? 75 : 65),
     };
+  }
+
+  // Compare the built form even when paint, glazing treatments or lot details differ.
+  function structure(h) {
+    return { ...h, walls: 'Ivory', surface: 'Slate', accent: 'Marine', garden: 'None',
+      seed: 0, truck: false, repair: false, setback: 16,
+      bays: h.bays.map(b => ['Shutters', 'Awning'].includes(b) ? 'Window' : b) };
+  }
+  function layoutKey(h) {
+    const basic = structure(h);
+    const g = geometry(h);
+    const openings = basic.bays.flatMap((type,i) => type === 'Wall' ? [] : [[g.centers[i],type]]);
+    const roof = h.roof === 'Gable left' ? 40 : h.roof === 'Gable right' ? g.w - 40 : h.roof;
+    const porch = g.raised ? [g.start,g.end] : null;
+    const parking = h.parking === 'Left' ? -1 : h.parking === 'Right' ? 1 : 0;
+    const signature = (...parts) => JSON.stringify([g.w,!!h.lowerCover,...parts]);
+    return [
+      signature(roof,porch,parking,openings),
+      signature(typeof roof === 'number' ? g.w - roof : roof, porch && [g.w-g.end,g.w-g.start],
+        -parking,openings.reverse().map(([x,type]) => [g.w-x,type])),
+    ].sort()[0];
   }
 
   function facade(d, h, g) {
@@ -399,9 +429,15 @@ const Houses = (() => {
         // Move the lamp and its reflections together if a post blocks the latch side.
         const lamp = (x, y, w, h, color, opacity) =>
           paint(lampSide === 1 ? x : -x - w, y, w, h, color, opacity);
-        lamp(4, 11, 14, 19, '#ff7842', 0.18);
-        lamp(7, 13, 11, 13, '#ff7842', 0.28);
-        lamp(11, 16, 7, 7, '#ff962e', 0.44);
+        lamp(4, 11, 7, 19, '#ff7842', 0.18);
+        lamp(7, 13, 4, 13, '#ff7842', 0.28);
+        // A single translucent pass per wall pixel keeps a separate entry PNG
+        // identical to the assembled export after 8-bit alpha rounding.
+        lamp(11, 11, 7, 2, '#ff7842', 0.18);
+        lamp(11, 13, 7, 3, '#ff7842', 0.41);
+        lamp(11, 16, 7, 7, '#ff8b35', 0.67);
+        lamp(11, 23, 7, 3, '#ff7842', 0.41);
+        lamp(11, 26, 7, 4, '#ff7842', 0.18);
         r(lampSide === 1 ? 12 : -17, 14, 5, 2, ink);
         r(lampSide === 1 ? 13 : -16, 22, 3, 1, ink);
         lamp(13, 16, 3, 6, '#ffad45');
@@ -435,7 +471,22 @@ const Houses = (() => {
       r(post + 1, 4, 2, 50, trim);
       r(post + 1, 1, 4, 4, seam);
     }
-    if (h.truck) pickup(r, x + 10);
+    if (h.lowerCover) {
+      for (let i = 0; i < 20; i++) {
+        const overhang = Math.floor(i / 5);
+        r(x - overhang, -16 + i, port + 2 * overhang, 1, ink);
+        if (i < 2) continue;
+        r(x + 2 - overhang, -16 + i, port - 4 + 2 * overhang, 1, '#b4b4be');
+        for (let u = 6; u < port; u += 8) {
+          const rib = x + u + (u < port / 2 ? -overhang : overhang);
+          r(rib, i - 16, 1, 1, '#6b6b82');
+          r(rib + 1, i - 16, 1, 1, '#d5d1ce');
+        }
+      }
+      r(x - 4, 3, port + 8, 6, ink);
+      r(x - 2, 4, port + 4, 3, trim);
+      r(x - 2, 4, port + 4, 1, cream);
+    }
   }
 
   function pickup(r, u) {
@@ -469,8 +520,8 @@ const Houses = (() => {
     const { rect: r, group } = d,
       c = roofs[h.surface],
       hip = h.roof === 'Hip';
-    const l = g.left - 5,
-      end = g.right + 5,
+    const l = (h.lowerCover ? 0 : g.left) - 5,
+      end = (h.lowerCover ? g.w : g.right) + 5,
       w = end - l;
     const rise = hip ? 36 : 44;
     for (let i = 0; i < rise; i++) {
@@ -651,19 +702,24 @@ const Houses = (() => {
     }
   }
 
-  function house(h, time = 'day') {
+  function house(h, time = 'day', layer = '') {
     const d = drawing(time),
       g = geometry(h),
       lit = d.lamps ? litRooms(h, time) : [],
-      { group } = d;
-    group(
+      layers = [];
+    function group(name, draw, x, y) {
+      layers.push(name);
+      if (!layer || layer === name) d.group(name, draw, x, y);
+    }
+    d.group(
       'house',
       () => {
         if (h.parking !== 'None') group('carport', () => carport(d, h, g));
+        if (h.truck) group('pickup', () => pickup(d.rect, (h.parking === 'Left' ? -port : g.w) + 10));
         group('facade', () => facade(d, h, g));
         h.bays.forEach((type, i) => {
           if (type === 'Wall' || type === 'Door') return;
-          const x = bayCenter(i);
+          const x = g.centers[i];
           group('window-' + (i + 1), () => windowBay(d, h, type, i, lit.includes(i)), x, 0);
         });
         group('entry', () => entrance(d, h, g), g.door, 0);
@@ -684,7 +740,8 @@ const Houses = (() => {
       g.x,
       g.y,
     );
-    return { svg: d.svg(g.width, g.height), ...g };
+    if (layer && !layers.includes(layer)) throw Error('Unknown house layer.');
+    return { svg: d.svg(g.width, g.height), layers, ...g };
   }
   function tree(d, x, y, seed) {
     const { rect: r } = d;
@@ -736,14 +793,14 @@ const Houses = (() => {
           clump(u + (n % 32) - 16, v + ((n >> 8) & 31) - 14, 5 - i, leaves[i]);
         }
         if (i === 2)
-          for (let j = 0; j < 15; j++) {
+          for (let j = 0; j < 9; j++) {
             const n = noise(j, b, seed);
-            clump(u + (n % 29) - 17, v + ((n >> 7) & 15) - 9, 3, leaves[3]);
-            if (n % 2) {
+            clump(u + (n % 29) - 17, v + ((n >> 7) & 15) - 9, 4, leaves[3]);
+            if (n % 4 === 1) {
               const dx = u + (n % 29) - 19,
                 dy = v + ((n >> 7) & 15) - 11;
-              r(dx - 1, dy, 5, 3, leaves[4]);
-              r(dx, dy - 1, 2, 5, leaves[4]);
+              r(dx - 2, dy, 7, 4, leaves[4]);
+              r(dx, dy - 2, 4, 6, leaves[4]);
             }
           }
       }
@@ -793,7 +850,7 @@ const Houses = (() => {
     const d = drawing(time),
       { rect: r } = d,
       houses = list.map((h) => house(h, time));
-    const lots = houses.map((g) => (list.length === 1 ? 336 : g.width + 36));
+    const lots = houses.map((g) => (list.length === 1 ? Math.max(336, g.width + 36) : g.width + 36));
     const width = lots.reduce((a, b) => a + b),
       height = 236,
       curb = 209;
@@ -822,7 +879,7 @@ const Houses = (() => {
       const drive = x + (h.parking === 'Left' ? -port / 2 : g.w + port / 2);
       if (i === 0) tree(d, base + Math.floor((lot - g.width) / 2) + 9, 82, h.seed);
       if (i === list.length - 1) tree(d, base + lot - Math.floor((lot - g.width) / 2) - 18, 90, h.seed + 8);
-      if (i > 0) tree(d, base, 60, h.seed);
+      if (i === 1) tree(d, base + 8, 77, h.seed);
       if (time === 'dawn' || time === 'evening') {
         const direction = time === 'dawn' ? 1 : -1;
         for (let j = 0; j < 7; j++)
@@ -889,5 +946,5 @@ const Houses = (() => {
       URL.revokeObjectURL(url);
     }
   }
-  return { examples, options, times, validate, drawing, house, street, png };
+  return { examples, options, times, spans, bayWidths, structure, layoutKey, validate, drawing, house, street, png };
 })();

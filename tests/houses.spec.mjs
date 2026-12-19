@@ -171,6 +171,72 @@ test('street layering, sprite edges and door scale across lighting changes', asy
   expect(result.changed).toBeLessThanOrEqual(3 * 24 * 32 * 3);
 });
 
+test('compare layouts, change spacing and reopen aligned layers', async ({ page, context }, info) => {
+  await context.setOffline(true);
+  await page.goto(editor);
+  await page.locator('#copy').click();
+  await page.getByLabel('Walls').selectOption('Peach');
+  await expect(page.locator('#matches')).toContainText('h001');
+  await page.getByLabel('Width 1').selectOption('52');
+  await expect(page.locator('#matches')).toBeHidden();
+  await page.getByLabel('Carport').selectOption('Right');
+  await page.locator('#lowerCover').check();
+  await page.getByLabel('Pickup').check();
+  await page.getByRole('button', { name:'Layout', exact:true }).click();
+  await expect(page.locator('#layoutHelp')).toBeVisible();
+  await page.locator('#scene').evaluate(img=>img.decode());
+  await page.screenshot({path:info.outputPath('layout.png'),fullPage:true});
+  const layer = page.locator('#layer');
+  await layer.selectOption('carport');
+  const svg = await downloadFile(page,'svg','h004-carport.svg');
+  expect(svg.toString()).toContain('id="carport"');
+  expect(svg.toString()).not.toContain('id="pickup"');
+  const saved = await downloadFile(page,'save','houses.json');
+  expect(JSON.parse(saved).houses[1]).toMatchObject({widths:[52,36,36], lowerCover:true});
+  await page.locator('#recipes').setInputFiles({name:'batch.json',mimeType:'application/json',buffer:saved});
+  await page.locator('#cards button').nth(1).click();
+  await layer.selectOption('carport');
+  expect(await downloadFile(page,'svg','h004-carport.svg')).toEqual(svg);
+  await page.getByLabel('Remove a bay').click();
+  await page.getByLabel('Add a bay').click();
+  await page.getByLabel('Carport').selectOption('None');
+  await expect(layer).toHaveValue('');
+  expect(JSON.parse(await downloadFile(page,'save','houses.json')).houses[1].widths).toEqual([52,36,36]);
+});
+
+test('recompose exported layers on the native grid', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto(editor);
+  await page.evaluate(async () => {
+    const h = {...Houses.examples[1], widths:[44,36,40,52,60], lowerCover:true};
+    const mirrored = {...h, parking:'Right', widths:[...h.widths].reverse(), bays:[...h.bays].reverse()};
+    if (Houses.layoutKey(h) !== Houses.layoutKey(mirrored)) throw Error('Mirror missed');
+    if (Houses.layoutKey(h) === Houses.layoutKey({...h,lowerCover:false})) throw Error('Roof ignored');
+    for (const time of Houses.times) {
+      const art = Houses.house(h,time);
+      const ctx = new OffscreenCanvas(art.width,art.height).getContext('2d');
+      const pixels = () => ctx.getImageData(0,0,art.width,art.height).data;
+      async function draw(sprite) {
+        const img = new Image();
+        img.src = await Houses.png(sprite);
+        await img.decode();
+        ctx.drawImage(img,0,0);
+      }
+      await draw(art);
+      const original = pixels();
+      ctx.clearRect(0,0,art.width,art.height);
+      for (const layer of art.layers) {
+        const part = Houses.house(h,time,layer);
+        for (const key of ['width','height','door','x','y'])
+          if (art[key] !== part[key]) throw Error('Part lost registration');
+        await draw(part);
+      }
+      const rebuilt = pixels();
+      if (!original.every((v,i) => v === rebuilt[i])) throw Error('Layer mismatch at ' + time);
+    }
+  });
+});
+
 test('batch reuses files, isolates edits, validates inputs and skips approvals', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const root = info.outputPath('factory');
@@ -211,6 +277,9 @@ test('batch reuses files, isolates edits, validates inputs and skips approvals',
     { id: '../test' },
     { id: 'h002' },
     { bays: ['Door', 'Door'] },
+    { widths: [36,36] },
+    { widths: [36,37,36] },
+    { lowerCover: true },
     { refs: ['filename.png'] },
     { walls: 'invalid' },
   ]) {

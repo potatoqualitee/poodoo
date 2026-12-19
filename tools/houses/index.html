@@ -32,14 +32,16 @@
     <section aria-label="Preview">
       <div class="bar preview-controls">
         <div class="row switch" role="group" aria-label="View">
-          <button data-view="house">House</button><button data-view="street">Street</button><button data-view="sprite">Sprite</button>
+          <button data-view="house">House</button><button data-view="street">Street</button><button data-view="layout">Layout</button><button data-view="sprite">Sprite</button>
         </div>
         <label><input id="visitor" type="checkbox"> Visitor</label>
         <div id="times" class="row switch" role="group" aria-label="Time of day"></div>
       </div>
       <div id="stage"><img id="scene" alt="Fictional house preview"></div>
+      <p id="layoutHelp" hidden>Same light and finishes, with plants and vehicles hidden. Check the roof, entry and spacing against the references.</p>
       <div class="bar under">
         <span id="size"></span>
+        <label>Layer <select id="layer" aria-label="Export layer"></select></label>
         <div class="row"><button id="svg">↓ SVG</button><button id="png">↓ PNG</button></div>
       </div>
       <div class="bar">
@@ -50,6 +52,7 @@
         </div>
       </div>
       <div id="cards"></div>
+      <p id="matches" role="status" hidden></p>
     </section>
     <section class="panel" aria-label="Recipe">
       <div class="bar">
@@ -58,6 +61,7 @@
       </div>
       <div id="materials" class="grid"></div>
       <label id="pickup"><input type="checkbox" id="truck"> Pickup</label>
+      <label id="cover"><input type="checkbox" id="lowerCover"> Separate low parking roof</label>
       <div class="bar">
         <h3>Front, left to right</h3>
         <div class="row"><button id="less" aria-label="Remove a bay">−</button><button id="more" aria-label="Add a bay">+</button></div>

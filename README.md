@@ -68,6 +68,8 @@ Keep personal references out of public builds and tracked files. Use the private
 
 ### Make a house
 
+Start with the [private building atlas](docs/references.md) for aerials, street views and gaps in coverage. Run `npm run references` with both local sources and open `references/kaplan/index.html`. Use the [house production guide](tools/houses/production.md) to compare layouts and reuse individual parts.
+
 Open [House factory](tools/houses/index.html) from disk to edit a fictional house, compare local photos and export a grouped SVG or transparent PNG. Choose Dawn, Day, Evening or Night for the whole street. Run `npm run houses` for the daylight sample or `npm run houses -- --time night` to see it after dark. The [developer guide](tools/houses/README.md) covers private batches, the recipe format and adding new parts. The editor runs offline and stays outside the game.
 
 ### Make street art from a photo, video or folder
