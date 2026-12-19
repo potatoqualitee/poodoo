@@ -1,6 +1,6 @@
 ---
 name: kaplan-cemetery
-description: Check Holy Rosary and other Kaplan cemetery entrances, lane evidence, provisional spawns and H1 overlays. Plan visits, markers, inscriptions and Catholic observances including wakes, funerals and La Toussaint.
+description: Check Holy Rosary and other Kaplan cemetery entrances, lane evidence, provisional spawns and H1 overlays. Plan visits, markers, inscriptions and Catholic observances including wakes, funerals and La Toussaint. Review headstones in the Holy Rosary panoramas and draw them as reusable recipes.
 ---
 
 # Remembering people in Kaplan
@@ -30,6 +30,10 @@ For artwork start with [$kaplan-art](../kaplan-art/SKILL.md). Keep marker silhou
 | A request for a November visit without a year-specific schedule | An ordinary flower-tending visit works. Distinguish November 1, All Saints’ Day, from November 2, All Souls’ Day. | Blessing time, procession and attendance require evidence for that year. |
 
 Example handoff for a proposed shrine at an orange footprint — the footprint supports a building outline. A veiled figure of Mary can be explored off-map. Its location stays unassigned pending a contextual view. Continue with the anonymous study if that fits the request.
+
+## Draw a real Holy Rosary headstone
+
+For a reviewed stone, follow [Headstones from the panoramas](references/headstones.md). Pose the June 2022 panoramas, review each stone in its contact-sheet views, and convert the private catalog into anonymous recipes. The game draws each recipe on the fairy and palette card's grid and as a small marker at the slab's end. Reuse a shared silhouette or carving before drawing a one-off. Names and dates come from the existing directory, never from the review.
 
 ## Keep the Catholic character visible
 

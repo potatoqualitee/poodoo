@@ -91,7 +91,11 @@ says nothing about when the ground looked that way.
   aerial. Each bay holds two rows of graves with feet toward the walks and
   uprights back to back on the bay centre line, as panoramas 01, 02, 03 and 31
   show. Unverified graves default to a plain tablet. Marker `1660,481` keeps its
-  key and custom headstone.
+  key and custom headstone. `headstones.moved` carries 46 reviewed headstone
+  recipes from replaced stones to the rebuilt stone within 1 m, new key to old.
+  Five replaced stones have no one-to-one match within 1 m (`1500,331`,
+  `1512,306`, `1516,109`, `1536,214` and `1573,500`), so their recipes stay
+  unassigned until reviewed.
 - **Trees.** Only the east-edge canopies inside the boundary remain. The aerial
   shows no tree within the developed grounds. The former spawn tree and the
   fictional fences crossed grave rows, which panoramas 12 and 13 show as open

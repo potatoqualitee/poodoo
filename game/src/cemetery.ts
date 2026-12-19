@@ -6,7 +6,8 @@ import { trees } from './scenery';
 import landmarks from '../../world/holy-rosary-landmarks.json' with { type: 'json' };
 import { building, culvert, drainage, flag, grate, pairedCrosses, sign } from './landmarks';
 import { drawRelief } from './devotional';
-import { inscriptions } from './inscription';
+import { headstones, inscriptions } from './inscription';
+import { walkingMarker } from './headstone-art';
 import corrections from '../../world/holy-rosary-corrections.json' with { type: 'json' };
 import directory from '../../world/holy-rosary-memorials.json' with { type: 'json' };
 
@@ -413,9 +414,12 @@ function monument(ctx: CanvasRenderingContext2D, x: number, y: number, stone: St
     box(front,u,v,2,d);
     box(light,u,v,3,1);
   }
+  const recipe = headstones[stone.x + ',' + stone.y];
   if (stone.named) {
     // Brass plate on the foot end of the top surface, clear of the marker.
-    const u = stone.form?.end === 'E' ? left+2 : left+length-6;
+    // A reviewed headstone stands at the east end unless recorded on the west.
+    const end = recipe ? recipe.end ?? stone.form?.end ?? 'E' : stone.form?.end;
+    const u = end === 'E' ? left+2 : left+length-6;
     const v = back+offset(u)-h+Math.max(1, Math.floor(width/2)-1);
     box('#3b2b2c',u-1,v-1,6,4);
     box('#d9a441',u,v,4,2);
@@ -428,6 +432,35 @@ function monument(ctx: CanvasRenderingContext2D, x: number, y: number, stone: St
         if (row[i] !== '.') box(granite[row[i]],right-row.length+i,offset(right)-h-7+j,1,1);
       }
     });
+    return;
+  }
+  const sprite = recipe && walkingMarker(recipe);
+  if (sprite) {
+    // The reviewed marker, face-on like the fairy and palette slant, at the
+    // end where it stands. Keep it inside the footprint.
+    const wide = sprite.grid[0].length, high = sprite.grid.length;
+    const west = (recipe.end ?? stone.form?.end) === 'W';
+    // One wide monument over two mapped plots stands once, on the seam. The
+    // southern plot draws it, after its northern neighbour.
+    const pair = recipe.shared && headstones[recipe.shared] ? recipe.shared.split(',').map(Number) : undefined;
+    if (pair && (pair[1] > stone.y || (pair[1] === stone.y && pair[0] > stone.x))) return;
+    const lift = pair ? Math.max(-12, Math.round((pair[1] - stone.y) / 2)) : 0;
+    const u = west ? left + 1 : left + length - wide - 1;
+    const v = offset(u + (wide >> 1)) - h - high + 2 + lift;
+    sprite.grid.forEach((row, j) => {
+      for (let i = 0; i < row.length; i++) {
+        if (row[i] !== '.') box(sprite.colors[row[i]], u + i, v + j, 1, 1);
+      }
+    });
+    const bloom = recipe.flowers?.[0];
+    if (bloom && recipe.vases) {
+      const color = bouquets[(bloom === 'blue' ? 'purple' : bloom) as keyof typeof bouquets];
+      const f = recipe.vases === 'left' !== west ? u - 2 : u + wide + 1;
+      box('#474453', f, v + high - 4, 2, 3);
+      box('#34553b', f - 1, v + high - 7, 4, 3);
+      box(color, f - 1, v + high - 8, 2, 2);
+      box(color, f + 1, v + high - 7, 2, 2);
+    }
     return;
   }
   const form = stone.form;

@@ -31,7 +31,10 @@ test('inspect a stone offline and dismiss the card', async ({page,context}, info
   }
   await inspectStone();
   await expect(panel).not.toContainText('Estimated location');
-  await panel.getByRole('button', {name:'Report a mistake'}).click();
+  // The stone and the report flag head the card, as in the report dialog.
+  const head = panel.locator('.card-head');
+  await expect(head).toHaveText(/Holy Rosary · Stone 1253,647/);
+  await head.getByRole('button', {name:'Report a mistake'}).click();
   const report = page.locator('#correction');
   await expect(report).toContainText('1253,647');
   await expect(report).toContainText('Sending is unavailable');
@@ -55,6 +58,8 @@ test('inspect a stone offline and dismiss the card', async ({page,context}, info
   await panel.evaluate(el => {
     for (const time of el.querySelectorAll('time')) time.textContent = 'January 1, 1900';
     for (const name of el.querySelectorAll('strong')) name.textContent = 'Sample Name';
+    for (const line of el.querySelectorAll('.recorded-as')) line.textContent = '(noted on the tombstone as Sample Name)';
+    for (const line of el.querySelectorAll('.survey-date')) line.textContent = 'The 1997 survey gives her death as January 1, 1900.';
     for (const line of el.querySelectorAll('small')) {
       if (line.textContent?.startsWith('Possible match')) line.textContent = 'Possible match · Sample Name';
     }
@@ -71,7 +76,11 @@ test('inspect a stone offline and dismiss the card', async ({page,context}, info
   const entries = JSON.parse(readFileSync('world/holy-rosary-memorials.json','utf8'))['1253,647'];
   const expected = entries.flatMap((entry: {matches: unknown[]}) => entry.matches)[0];
   expect(await reader.locator('p').textContent() === expected.obituary && !!expected.obituary).toBe(true);
-  await expect(reader.locator('a')).toHaveCount(0);
+  // Source links are external, open in a new tab and stay on the two original publishers.
+  for (const href of await reader.locator('a').evaluateAll(as => as.map(a => (a as HTMLAnchorElement).href)))
+    expect(/^https:\/\/(www\.vincentfuneralhome\.net|vermilion\.advantage-preservation\.com)\//.test(href)).toBe(true);
+  await expect(reader.locator('a[target="_blank"][rel="noopener noreferrer"]')).toHaveCount(await reader.locator('a').count());
+  await expect(reader.locator(`a[href="${expected.url}"]`)).toHaveCount(1);
   expect(await reader.locator('h2').textContent() === expected.name).toBe(true);
   const dates = await reader.locator('time').evaluateAll(nodes => nodes.map(n => n.getAttribute('datetime')));
   expect(dates.length === 2 && dates[0] === expected.birth && dates[1] === expected.death).toBe(true);
@@ -186,7 +195,7 @@ test('thumbnail previews offline and Walk to them visits the same person', async
   await expect(walk).toHaveCount(0);
   await expect.poll(() => dialog.evaluate(el => Boolean(
     el.querySelector('img')?.naturalWidth && el.querySelector('p')?.textContent?.trim() &&
-    el.querySelectorAll('time').length === 2 && !el.querySelector('a')
+    el.querySelectorAll('time').length === 2 && el.querySelector('a.source-link')
   ))).toBe(true);
   expect(await dialog.locator('h2').textContent() === selected).toBe(true);
   await dialog.evaluate(el => {
@@ -218,6 +227,110 @@ test('incomplete survey labels remain searchable without placeholder punctuation
     await search.fill(term);
     await expect(page.locator('#matches')).toHaveText('No matching names');
   }
+});
+
+type Recorded = {survey: string; birth: string | null; death: string | null; name: string; also?: string[]; sources: string[];
+  fixed?: {birth?: string; death?: string}};
+
+test('every restored own name belongs to exactly one survey entry', () => {
+  const directory: Record<string, {text: string; birth?: string; death?: string}[]> =
+    JSON.parse(readFileSync('world/holy-rosary-memorials.json', 'utf8'));
+  const own: Recorded[] = JSON.parse(readFileSync('world/holy-rosary-own-names.json', 'utf8'));
+  const entries = Object.values(directory).flat();
+  for (const person of own) {
+    expect(entries.filter(entry => entry.text.trim().replace(/\s+/g, ' ') === person.survey &&
+      (entry.birth ?? null) === person.birth && (entry.death ?? null) === person.death), person.survey).toHaveLength(1);
+    expect(person.sources.length && person.sources.every(url => url.startsWith('https://')), person.survey).toBeTruthy();
+    // A fixed date replaces a survey date that exists and differs, and cites the death index.
+    for (const [field, value] of Object.entries(person.fixed ?? {})) {
+      expect(/^\d{4}-\d\d-\d\d$/.test(value) && person[field as 'birth' | 'death'] && value !== person[field as 'birth' | 'death'],
+        person.survey).toBeTruthy();
+      expect(person.sources.some(url => url.includes('vitalrecords.sos.la.gov')), person.survey).toBe(true);
+    }
+  }
+});
+
+type Linked = {survey: string; birth: string | null; death: string | null; sources: string[]};
+type Line = {text: string; birth?: string | null; death?: string | null};
+const sameLine = (entry: Line, record: {survey: string; birth: string | null; death: string | null}) =>
+  entry.text.trim().replace(/\s+/g, ' ') === record.survey &&
+  (entry.birth ?? null) === record.birth && (entry.death ?? null) === record.death;
+
+test('every linked record belongs to one survey entry beside a restored own name', () => {
+  const directory: Record<string, Line[]> = JSON.parse(readFileSync('world/holy-rosary-memorials.json', 'utf8'));
+  const own: Recorded[] = JSON.parse(readFileSync('world/holy-rosary-own-names.json', 'utf8'));
+  const linked: Linked[] = JSON.parse(readFileSync('world/holy-rosary-record-links.json', 'utf8'));
+  expect(linked.length).toBeGreaterThan(0);
+  for (const person of linked) {
+    const stones = Object.values(directory).filter(entries => entries.some(entry => sameLine(entry, person)));
+    expect(stones.flat().filter(entry => sameLine(entry, person)), person.survey).toHaveLength(1);
+    // Her Find a Grave memorial is where the link came from, so she shares the stone.
+    expect(own.some(woman => stones[0].some(entry => sameLine(entry, woman))), person.survey).toBe(true);
+    expect(own.some(woman => sameLine({text: person.survey, birth: person.birth, death: person.death}, woman)), person.survey).toBe(false);
+    expect(person.sources.length && person.sources.every(url => /^https:\/\/www\.findagrave\.com\/memorial\/\d+$/.test(url)),
+      person.survey).toBeTruthy();
+  }
+});
+
+test('a linked stone-mate shows their record in the directory', async ({page}) => {
+  const directory: Record<string, Line[]> = JSON.parse(readFileSync('world/holy-rosary-memorials.json', 'utf8'));
+  const linked: Linked[] = JSON.parse(readFileSync('world/holy-rosary-record-links.json', 'utf8'));
+  // Someone whose name appears only once, so the search finds this person alone.
+  const person = linked.find(person => Object.values(directory).flat()
+    .filter(entry => entry.text.trim().replace(/\s+/g, ' ') === person.survey).length === 1)!;
+  await page.goto('/#holy-rosary');
+  await page.locator('#find-person').click();
+  await page.locator('#directory input[type=search]').fill(person.survey);
+  const row = page.locator('#matches > div', {has: page.locator('.walk-to', {hasText: 'Walk to ' + person.survey})});
+  await expect(row.locator('.name-sources a')).toHaveCount(person.sources.length);
+  await expect(row.locator('.name-sources a').first()).toHaveAttribute('href', person.sources[0]);
+  await expect(row.locator('.name-sources a').first()).toHaveAttribute('target', '_blank');
+});
+
+test('a woman recorded as Mrs. shows her own name and keeps the tombstone wording', async ({page}) => {
+  const recipes = JSON.parse(readFileSync('world/holy-rosary-headstones.json', 'utf8'));
+  const directory: Record<string, {text: string}[]> = JSON.parse(readFileSync('world/holy-rosary-memorials.json', 'utf8'));
+  const own: Recorded[] = JSON.parse(readFileSync('world/holy-rosary-own-names.json', 'utf8'));
+  // A restored woman alone on a reviewed stone, with another spelling on record.
+  const person = own.find(person => person.also?.length && Object.entries(directory).some(([key, entries]) =>
+    recipes[key] && entries.length === 1 && entries[0].text === person.survey))!;
+  await page.goto('/#holy-rosary');
+  await page.locator('#find-person').click();
+  const search = page.locator('#directory input[type=search]');
+  const row = page.locator('#matches > div', {has: page.locator('.walk-to', {hasText: 'Walk to ' + person.name})});
+  const surname = person.survey.split(' ').at(-1);
+  for (const term of [person.survey, person.name, `${person.also![0]} ${surname}`]) {
+    await search.fill(term);
+    await expect(row.locator('.recorded-as')).toHaveText(`(noted on the tombstone as ${person.survey})`);
+  }
+  await expect(row.locator('.name-sources a').first()).toHaveAttribute('href', person.sources[0]);
+  await row.locator('.preview-person').click();
+  const dialog = page.locator('#arrival');
+  // The stone keeps its carved wording; her own name and sources sit beneath it.
+  await expect(dialog.locator('#arrival-name')).toHaveText(person.survey);
+  const caption = dialog.locator('.stone-caption');
+  await expect(caption).toContainText(`${person.name} (noted on the tombstone as ${person.survey})`);
+  await expect(caption.locator('a')).toHaveCount(person.sources.length);
+  await expect(caption.locator('a').first()).toHaveAttribute('target', '_blank');
+});
+
+test('a date the survey miscopied is carved corrected, with the survey reading noted', async ({page}) => {
+  const recipes = JSON.parse(readFileSync('world/holy-rosary-headstones.json', 'utf8'));
+  const directory: Record<string, {text: string; birth?: string}[]> = JSON.parse(readFileSync('world/holy-rosary-memorials.json', 'utf8'));
+  const own: Recorded[] = JSON.parse(readFileSync('world/holy-rosary-own-names.json', 'utf8'));
+  const person = own.find(person => person.fixed?.death && Object.entries(directory).some(([key, entries]) =>
+    recipes[key] && entries.some(entry => entry.text === person.survey && entry.birth === person.birth)))!;
+  await page.goto('/#holy-rosary');
+  await page.locator('#find-person').click();
+  await page.locator('#directory input[type=search]').fill(person.survey);
+  await page.locator('#matches > div', {has: page.locator('.walk-to', {hasText: 'Walk to ' + person.name})})
+    .locator('.preview-person').click();
+  const dialog = page.locator('#arrival');
+  await expect(dialog.locator(`time[datetime="${person.fixed!.death}"]`)).toHaveCount(1);
+  await expect(dialog.locator(`time[datetime="${person.death}"]`)).toHaveCount(0);
+  const surveyDate = new Intl.DateTimeFormat('en-US', {dateStyle: 'long', timeZone: 'UTC'}).format(new Date(person.death!));
+  await expect(dialog.locator('.stone-caption .survey-date')).toHaveText(`The 1997 survey gives her death as ${surveyDate}.`);
+  await expect(dialog.locator('.stone-caption a', {hasText: 'Louisiana death index'})).toHaveCount(1);
 });
 
 test('email link highlights the selected grave on entry', async ({page}, info) => {
@@ -294,4 +407,82 @@ test('find an inscribed stone, walk to it and read the carving offline', async (
   }
   await expect(carving).toBeVisible();
   await expect(dialog.locator('small')).toContainText(key);
+});
+
+test('a reviewed stone opens its drawn headstone with the directory name carved on it', async ({page}) => {
+  const recipes = JSON.parse(readFileSync('world/holy-rosary-headstones.json', 'utf8'));
+  const directory: Record<string, {text: string; reported: boolean; matches: unknown[]}[]> =
+    JSON.parse(readFileSync('world/holy-rosary-memorials.json', 'utf8'));
+  // A plainly named burial without an obituary, alone on a reviewed stone.
+  const [key, [entry]] = Object.entries(directory).find(([key, entries]) => recipes[key] &&
+    entries.length === 1 && entries[0].reported && !entries[0].matches.length &&
+    /^\p{Lu}\p{Ll}+( \p{Lu}\p{Ll}+)+$/u.test(entries[0].text))!;
+  await page.goto('/#holy-rosary');
+  await page.locator('#find-person').click();
+  await page.locator('#directory input[type=search]').fill(entry.text);
+  const preview = page.locator('#matches .preview-person:has(.headstone-preview)').first();
+  await expect.poll(() => preview.locator('img').evaluate((img: HTMLImageElement) =>
+    img.naturalWidth === 240 && img.offsetWidth === 66)).toBe(true);
+  await preview.click();
+  const dialog = page.locator('#arrival');
+  const stone = dialog.locator('.stone-view');
+  await expect(stone).toBeInViewport({ratio: 1});
+  await expect(stone.locator('canvas')).toHaveAttribute('aria-label', /headstone/);
+  expect(await dialog.locator('#arrival-name').textContent() === entry.text).toBe(true);
+  // Lettering stays on the stone's own panels.
+  expect(await stone.locator('.carving').evaluateAll(panels => panels.length > 0 && panels.every(el =>
+    el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1))).toBe(true);
+  await expect(dialog.locator('small')).toContainText(key);
+  await expect(dialog.getByRole('button', {name: 'Walk to them'})).toBeInViewport({ratio: 1});
+});
+
+test('newspaper citations join directory people, or add survey people with their own fields', () => {
+  const published = JSON.parse(readFileSync('world/holy-rosary-memorials.json', 'utf8')) as Record<string, {text: string}[]>;
+  const papers = JSON.parse(readFileSync('world/holy-rosary-newspapers.json', 'utf8')) as
+    Record<string, {text: string; newspapers: {url: string}[]}[]>;
+  for (const [key, group] of Object.entries(papers)) for (const person of group) {
+    const named = published[key]?.some(entry => entry.text === person.text);
+    if (named) expect(Object.keys(person).sort()).toEqual(['newspapers', 'text']);
+    else expect('reported' in person).toBe(true);
+    for (const source of person.newspapers) expect(source.url.startsWith('https://vermilion.advantage-preservation.com/viewer/?fn=')).toBe(true);
+  }
+});
+
+test('source links open in a new tab without moving the visitor', async ({page, context}, info) => {
+  test.setTimeout(150000);
+  const papers = JSON.parse(readFileSync('world/holy-rosary-newspapers.json', 'utf8')) as Record<string, {text: string}[]>;
+  test.skip(!Object.keys(papers).length, 'No newspaper sources in the export');
+  await context.route(/vincentfuneralhome|advantage-preservation/, route => route.fulfill({ body: 'external' }));
+  await page.goto('/#holy-rosary');
+  const canvas = page.locator('#walk-canvas');
+  await expect(canvas).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  // Walk to someone with newspaper sources through the directory, then read the card in place.
+  await page.locator('#find-person').click();
+  // A name on one stone only, so the walk cannot end at a namesake without sources.
+  const published = JSON.parse(readFileSync('world/holy-rosary-memorials.json', 'utf8')) as Record<string, {text: string}[]>;
+  const stones = [published, papers].flatMap(file => Object.entries(file).flatMap(([key, group]) => group.map(e => key + '|' + e.text.trim())));
+  const all = [...new Set(stones)].map(person => person.split('|')[1]);
+  const names = Object.values(papers).flat().map(e => e.text.trim())
+    .filter(name => /^\p{L}+( \p{L}\.?)?( \p{L}+)+$/u.test(name) && all.filter(other => other.includes(name)).length === 1);
+  await page.locator('#directory input[type="search"]').fill(names[0]);
+  await page.locator('#matches .walk-to').first().click();
+  const reader = page.locator('#arrival');
+  await reader.waitFor({ state: 'visible', timeout: 90000 });
+  const before = await canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+  const status = await page.locator('#visit-status').textContent();
+  const source = reader.locator('.obituary-sources a').first();
+  await source.focus();
+  await expect(source).toBeFocused();
+  const popup = context.waitForEvent('page');
+  if (info.project.use.hasTouch) await source.tap();
+  else await page.keyboard.press('Enter');
+  const opened = await popup;
+  expect(opened.url()).toBe(await source.getAttribute('href'));
+  await opened.close();
+  await expect(reader).toBeVisible();
+  expect(await page.locator('#visit-status').textContent()).toBe(status);
+  expect(await canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL()) === before).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(reader).toBeHidden();
 });

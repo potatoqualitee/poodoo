@@ -265,7 +265,9 @@ a { color: inherit; }
 #matches { display: grid; gap: 8px; margin: 0 0 16px; }
 #close-directory { font-size: 21px; }
 #matches { max-height: 36svh; overflow-y: auto; padding: 4px; }
-#matches > div { display: flex; gap: 6px; align-items: center; }
+#matches > div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#matches .name-sources { flex-basis: 100%; margin-top: -2px; padding-inline: 4px; }
+.name-sources a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 #matches .walk-to { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 #matches .preview-person { flex: none; padding: 3px; }
 #matches .preview-person + .walk-to {
