@@ -32,10 +32,60 @@ function lifeDates(record: LifeDates) {
 }
 type Cards = Record<string, Entry[]>;
 // Release data is required in clean builds, including the offline bundle.
-export const cards: Cards = directory;
+function displayLabel(raw: string) {
+  const label = raw.normalize().replace(/^`|\?+/g, '').trim().replace(/\s+/g, ' ');
+  if (!label) return 'Name unavailable';
+  if (/^infant unmarked$/i.test(label)) return 'Unmarked infant';
+  return raw.includes('?') ? label + ' (partial name)' : label;
+}
+
+export const cards: Cards = Object.fromEntries(
+  Object.entries<Entry[]>(directory).map(([key, entries]) => [
+    key, entries.map(entry => ({ ...entry, text: displayLabel(entry.text) })),
+  ]),
+);
+
+type ReadEntry = (entry: Entry, marker: number[]) => void;
+
+export function renderCard(panel: HTMLElement, key: string, close: () => void, read: ReadEntry) {
+  panel.replaceChildren();
+  const title = document.createElement('small');
+  title.textContent = cards[key] ? 'Estimated location' : 'No names available for this stone';
+  panel.append(title);
+  for (const entry of cards[key] ?? []) {
+    const record = document.createElement('section');
+    panel.append(record);
+    const label = document.createElement('strong');
+    label.textContent = entry.text;
+    record.append(label);
+    if (entry.birth && entry.death && !entry.matches.length) record.append(lifeDates(entry));
+    if (!entry.reported) {
+      const note = document.createElement('small');
+      note.textContent = 'Burial unconfirmed';
+      record.append(note);
+    }
+    for (const match of entry.matches) {
+      const action = document.createElement('button');
+      action.textContent = match.obituary ? 'Read obituary' : 'View memorial';
+      action.setAttribute('aria-haspopup', 'dialog');
+      action.onclick = () => {
+        close();
+        read({ ...entry, matches: [match] }, key.split(',').map(Number));
+      };
+      record.append(lifeDates(match));
+      if (match.photo) {
+        const image = new Image(60, 74);
+        image.alt = '';
+        image.src = 'data:image/jpeg;base64,' + match.photo;
+        action.prepend(image);
+      }
+      record.append(action);
+    }
+  }
+}
 
 export function setupCards(canvas: HTMLCanvasElement, origin: () => number[] | undefined,
-                           read: (entry: Entry, marker: number[]) => void) {
+                           read: ReadEntry) {
   const panel = document.createElement('aside');
   panel.id = 'memorial-card';
   panel.hidden = true;
@@ -49,38 +99,7 @@ export function setupCards(canvas: HTMLCanvasElement, origin: () => number[] | u
   }
   function show(key: string, x: number, y: number) {
     current = key;
-    panel.replaceChildren();
-    const title = document.createElement('small');
-    title.textContent = cards[key] ? 'Estimated location' : 'No names available for this stone';
-    panel.append(title);
-    for (const entry of cards[key] ?? []) {
-      const label = document.createElement('strong');
-      label.textContent = entry.text || 'Name unavailable';
-      panel.append(label);
-      if (entry.birth && entry.death && !entry.matches.length) panel.append(lifeDates(entry));
-      if (!entry.reported) {
-        const note = document.createElement('small');
-        note.textContent = 'Burial unconfirmed';
-        panel.append(note);
-      }
-      for (const match of entry.matches) {
-        const action = document.createElement('button');
-        action.textContent = match.obituary ? 'Read obituary' : 'View memorial';
-        action.setAttribute('aria-haspopup', 'dialog');
-        action.onclick = () => {
-          close();
-          read({ ...entry, matches: [match] }, key.split(',').map(Number));
-        };
-        panel.append(lifeDates(match));
-        if (match.photo) {
-          const image = new Image(60, 74);
-          image.alt = '';
-          image.src = 'data:image/jpeg;base64,' + match.photo;
-          action.prepend(image);
-        }
-        panel.append(action);
-      }
-    }
+    renderCard(panel, key, close, read);
     panel.hidden = false;
     panel.scrollTop = 0;
     panel.style.left = Math.max(6, Math.min(x - 30, innerWidth - panel.offsetWidth - 6)) + 'px';

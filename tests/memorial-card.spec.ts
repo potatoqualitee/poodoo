@@ -136,3 +136,16 @@ test('thumbnail previews offline and Walk to them visits the same person', async
   await expect(dialog).toBeHidden();
   await expect(page.locator('#walk-canvas')).toBeVisible();
 });
+
+test('incomplete survey labels remain searchable without placeholder punctuation', async ({page}) => {
+  await page.goto('/#holy-rosary');
+  await page.locator('#find-person').click();
+  const search = page.locator('#directory input[type=search]');
+  const names = page.locator('#matches .walk-to');
+  await search.fill('partial name');
+  await expect(names.first()).toBeVisible();
+  expect(await names.evaluateAll(rows => rows.every(row =>
+    row.textContent?.includes('(partial name)') && !row.textContent.includes('?')))).toBe(true);
+  await search.fill('unmarked infant');
+  await expect(names.first()).toContainText('Unmarked infant');
+});

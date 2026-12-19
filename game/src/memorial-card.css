@@ -14,7 +14,7 @@
   overflow-wrap: anywhere;
 }
 #memorial-card small { display: block; color: #eadfcf; }
-#memorial-card strong { display: block; margin-top: 6px; font: 21px/1.2 Georgia, serif; }
+#memorial-card strong { display: block; font: 21px/1.3 Georgia, serif; }
 #memorial-card button {
   display: flex;
   align-items: center;
@@ -108,3 +108,10 @@ body:has(#arrival[open]) { overflow: hidden; }
 @media (max-height: 480px) {
   #arrival .reader-actions { position: static; }
 }
+
+#memorial-card section + section {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #ae935c88;
+}
+#memorial-card section small { margin-top: 4px; }
