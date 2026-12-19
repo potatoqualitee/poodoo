@@ -52,8 +52,11 @@ The spawn is provisional. The walking view uses the terrain and obstacle layers 
 
 [The detail overlay](../world/holy-rosary-detail.json) uses local metres north up.
 Blocks, sparse areas and roofs use west, south, east, north bounds. Walks and
-connecting road segments use endpoint pairs. The walking grid still supplies the
-boundary, service lanes, mapped obstacles and provisional start.
+connecting road segments use endpoint pairs. Lanes copy the centrelines of the
+three mapped service lanes by source ID, with a surface and a width in metres.
+The lane south and east of American Legion Road is listed separately because it
+is wider. The walking grid still supplies the boundary, service lanes, mapped
+obstacles and provisional start.
 
 For an offline comparison, save the [USGS NAIP export](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-92.286015,30.00977331,-92.28207648,30.01211877&bboxSR=4326&imageSR=4326&size=1140,780&format=jpg&adjustAspectRatio=false&f=image)
 as `review/site.jpg`. Run `node scripts/cemetery-alignment.mjs` after building the
@@ -66,13 +69,24 @@ original lane geometry. The main road and northeast connector are simplified
 for walking. June 2022 street views support low, raised slabs and varied stone
 brightness. No source photography is bundled.
 
-American Legion Road and the Louis Street spur use the asphalt in
-[road.ts](../game/src/road.ts). The June 2022 street views along both roads
-show weathered gray asphalt with no paint, tar-sealed cracks, darker patches
-and a broken edge into the grass. The NAIP export shows a similar light gray
-with a faint darker line along each road. The base colour matches the median
-of the sunlit road in those views. The positions of individual cracks and
-patches are illustrative. The service loops keep the earlier lane treatment.
+[road.ts](../game/src/road.ts) paints the roads and service lanes. The June
+2022 street views along American Legion Road and the Louis Street spur show
+weathered gray asphalt with no paint, tar-sealed cracks, darker patches and a
+broken edge into the grass. The NAIP export shows a similar light gray with a
+faint darker line along each road. The base colour matches the median of the
+sunlit road in those views.
+
+The June 2022 views from the eastern service lane show crushed limestone with
+two compacted wheel tracks and a drain grate at its southern bend. A gravel
+apron joins the western loop to American Legion Road. No street view covers
+the rest of the western loop. In the NAIP export, its outer lanes, the middle
+east–west lane and the southern lane are as bright as the confirmed gravel.
+The north–south lane between the western sections matches the asphalt road,
+and the gravel lanes continue across it. That lane is classified by aerial
+tone alone. Widths are estimated from the aerial at about 3.25 m for the
+western lanes and 4.75 m south and east of the road. Corners are rounded from
+the mapped centrelines. The positions of individual cracks, patches and stones
+are illustrative.
 
 The [published scene](../world/holy-rosary-scene.json) stores anonymous drawing
 geometry for both the map and walking view. Each stone has a centre x and y,

@@ -7,7 +7,7 @@ import { route, walkable } from './route';
 import { createHeights } from './heights';
 import { oaksLoaded, tree } from './oak-art';
 import { fence, fences, ground, trees, treeShadows, treeUndergrowth } from './scenery';
-import { onRoad, roadShadow } from './road';
+import { groundShadow } from './road';
 
 function visibleTrees(left: number, top: number, width: number, height: number) {
   return trees.filter(t => t.x > left - 200 && t.x < left + width + 200 &&
@@ -236,7 +236,7 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
         ctx.fillRect(Math.round(path[i][0]*cell-left)-1,Math.round(path[i][1]*cell-top)-1,3,3);
       }
     }
-    const shade = onRoad(x*cell, y*cell) ? roadShadow : undefined;
+    const shade = groundShadow(x*cell, y*cell);
     objects.push({ depth: y * cell, draw: () => drawVisitor(Math.round(x*cell)-left, Math.round(y*cell)-top, (x-oldX)*cell, (y-oldY)*cell, shade) });
     objects.sort((a, b) => a.depth - b.depth).forEach(object => object.draw());
     if (destination) {

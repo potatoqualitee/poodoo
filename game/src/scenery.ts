@@ -19,29 +19,9 @@ function rect(ctx: CanvasRenderingContext2D, color: string, x: number, y: number
   ctx.fillStyle = color; ctx.fillRect(x, y, w, h);
 }
 
-// The map records the lane centre, while the illustrated verge extends onto
-// walkable terrain. Build a world-anchored 4 px mask so bends stay joined.
-// Lanes stop under the asphalt instead of spilling past its far edge.
-const patch = 4, patchCols = grid.width * cell / patch, patchRows = grid.height * cell / patch;
-const lane = new Uint8Array(patchCols * patchRows);
-const paved = grid.paths.map((line, row) => line.map((value, col) =>
-  value && onRoad((col + .5) * cell, (row + .5) * cell)));
-for (let py = 0; py < patchRows; py++) for (let px = 0; px < patchCols; px++) {
-  const col = Math.floor(px / 4), row = Math.floor(py / 4);
-  if (!grid.terrain[row]?.[col] || grid.obstacles[row]?.[col]) continue;
-  let nearest = Infinity;
-  for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
-    if (!grid.paths[row + dy]?.[col + dx] || paved[row + dy][col + dx]) continue;
-    const cx = (col + dx + .5) * cell, cy = (row + dy + .5) * cell;
-    // Distance from the centreline cell's square, with broad irregular shoulders.
-    const qx = Math.max(0, Math.abs((px + .5) * patch - cx) - 8);
-    const qy = Math.max(0, Math.abs((py + .5) * patch - cy) - 8);
-    nearest = Math.min(nearest, Math.hypot(qx, qy));
-  }
-  const variation = 4 * Math.sin(px / 12) + 3 * Math.sin(py / 15 + px / 27);
-  if (nearest < 17 + variation) lane[py * patchCols + px] = 1;
-}
-
+// Roads and lanes are painted over this ground. Keep tufts clear of their edges.
+const tufts = grid.terrain.map((line, row) => line.map((value, col) => value && !grid.obstacles[row][col] &&
+  hash(col, row) % 31 === 0 && !onRoad((col + .5) * cell, row * cell + 6, 12)));
 export function ground(ctx: CanvasRenderingContext2D, left: number, top: number, width: number, height: number) {
   rect(ctx, '#284e3d', 0, 0, width, height);
   for (let row = Math.max(0, Math.floor(top / cell)); row < Math.min(grid.height, Math.ceil((top + height) / cell)); row++) {
@@ -51,36 +31,18 @@ export function ground(ctx: CanvasRenderingContext2D, left: number, top: number,
       rect(ctx, grid.obstacles[row][col] ? '#8a7772' : '#6b9e36', x, y, cell + 1, cell + 1);
     }
   }
-  for (let py = Math.max(0, Math.floor(top / patch)); py < Math.min(patchRows, Math.ceil((top + height) / patch)); py++) {
-    for (let px = Math.max(0, Math.floor(left / patch)); px < Math.min(patchCols, Math.ceil((left + width) / patch)); px++) {
-      const value = lane[py * patchCols + px];
-      if (value) rect(ctx, '#fbb76d', Math.round(px * patch - left), Math.round(py * patch - top), patch + 1, patch + 1);
-    }
-  }
   for (let row = Math.max(0, Math.floor(top / cell)); row < Math.min(grid.height, Math.ceil((top + height) / cell)); row++) {
     for (let col = Math.max(0, Math.floor(left / cell)); col < Math.min(grid.width, Math.ceil((left + width) / cell)); col++) {
-      const n = hash(col, row), x = Math.round(col * cell - left), y = Math.round(row * cell - top);
-      if (!grid.terrain[row][col] || grid.obstacles[row][col]) continue;
-      if (lane[(row * 4 + 2) * patchCols + col * 4 + 2]) {
-        if (n % 9 === 0) {
-          rect(ctx, n % 2 ? '#e68e58' : '#e99d5d', x + 2 + n % 5, y + 5 + n % 6, 4 + n % 5, 2);
-          if (n % 3 === 0) rect(ctx, '#e99d5d', x + 7, y + 10, 4, 2);
-        }
-      } else if (n % 31 === 0) {
-        grass(ctx, x + 8, y + 12, n);
-      }
+      if (tufts[row][col]) grass(ctx, Math.round(col * cell - left) + 8, Math.round(row * cell - top) + 12, hash(col, row));
     }
   }
 }
 
 let shadeCanvas: HTMLCanvasElement | undefined;
-let surfaceCanvas: HTMLCanvasElement | undefined;
 export function treeShadows(ctx: CanvasRenderingContext2D, visible: typeof trees, left: number, top: number) {
   shadeCanvas ??= document.createElement('canvas');
-  surfaceCanvas ??= document.createElement('canvas');
   if (shadeCanvas.width !== ctx.canvas.width || shadeCanvas.height !== ctx.canvas.height) {
     shadeCanvas.width = ctx.canvas.width; shadeCanvas.height = ctx.canvas.height;
-    surfaceCanvas.width = ctx.canvas.width; surfaceCanvas.height = ctx.canvas.height;
   }
   const s = shadeCanvas.getContext('2d')!;
   s.clearRect(0, 0, shadeCanvas.width, shadeCanvas.height);
@@ -99,19 +61,9 @@ export function treeShadows(ctx: CanvasRenderingContext2D, visible: typeof trees
   ];
   for (const t of visible) {
     const x = Math.round(t.x - left), y = Math.round(t.y - top);
-    for (const spray of sprays) shape(s, '#fff', x, y, spray);
+    for (const spray of sprays) shape(s, '#245e4a', x, y, spray);
   }
-  const surface = surfaceCanvas.getContext('2d')!;
-  surface.globalCompositeOperation = 'source-over';
-  rect(surface, '#245e4a', 0, 0, shadeCanvas.width, shadeCanvas.height);
-  for (let py = Math.max(0, Math.floor(top / patch)); py < Math.min(patchRows, Math.ceil((top + shadeCanvas.height) / patch)); py++) {
-    for (let px = Math.max(0, Math.floor(left / patch)); px < Math.min(patchCols, Math.ceil((left + shadeCanvas.width) / patch)); px++) {
-      if (lane[py * patchCols + px]) rect(surface, '#806b74', Math.round(px * patch - left), Math.round(py * patch - top), patch + 1, patch + 1);
-    }
-  }
-  surface.globalCompositeOperation = 'destination-in';
-  surface.drawImage(shadeCanvas, 0, 0);
-  ctx.save(); ctx.globalAlpha = .8; ctx.drawImage(surfaceCanvas, 0, 0); ctx.restore();
+  ctx.save(); ctx.globalAlpha = .8; ctx.drawImage(shadeCanvas, 0, 0); ctx.restore();
 }
 
 // Each 2 px cell is an authored blade or shaded foot, not a rescaled stamp.
