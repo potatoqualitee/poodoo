@@ -182,3 +182,66 @@ test('email link highlights the selected grave on entry', async ({page}, info) =
   await expect(page.locator('#cover')).toBeVisible();
   expect(new URL(page.url()).hash).toBe('');
 });
+
+test('find an inscribed stone, walk to it and read the carving offline', async ({page,context}, info) => {
+  const key = '1660,481';
+  const inscription = JSON.parse(readFileSync('world/holy-rosary-inscriptions.json', 'utf8'))[key];
+  await page.goto('/#holy-rosary');
+  await page.locator('#find-person').click();
+  await context.setOffline(true);
+  const search = page.locator('#directory input[type=search]');
+  const result = page.locator('#matches .walk-to');
+  for (const term of [inscription.name, inscription.nickname]) {
+    await search.fill(term);
+    await expect(result).toHaveCount(1);
+    expect((await result.textContent())?.includes(inscription.name)).toBe(true);
+  }
+  await expect(page.locator('#matches [data-obituary]')).toHaveCount(0);
+  await page.locator('#matches .preview-person').click();
+  const dialog = page.locator('#arrival');
+  const carving = dialog.locator('.headstone.fairy-palette');
+  await expect(carving).toBeInViewport({ratio: 1});
+  expect(await carving.evaluate(el => getComputedStyle(el).backgroundImage.startsWith('url('))).toBe(true);
+  const walk = dialog.getByRole('button', {name:'Walk to them'});
+  const size = page.viewportSize();
+  if (info.project.use.hasTouch && size) {
+    await page.setViewportSize({width:568, height:320});
+    await expect(carving).toBeInViewport({ratio: 1});
+    await expect(walk).toBeInViewport({ratio: 1});
+    await page.setViewportSize(size);
+  }
+  await walk.click();
+  await expect(page.locator('#visit-status')).toHaveText(/^Walking to /);
+  await expect(carving).toBeVisible({timeout: 18000});
+  await expect(walk).toHaveCount(0);
+  await expect(dialog.locator('small')).toContainText(key);
+  expect(await carving.locator('h2').textContent() === inscription.name).toBe(true);
+  expect(await carving.locator('figcaption').textContent() === inscription.epitaph).toBe(true);
+  const dates = await carving.locator('time').evaluateAll(nodes => nodes.map(n => n.getAttribute('datetime')));
+  expect(dates[0] === inscription.birth && dates[1] === inscription.death).toBe(true);
+  await dialog.getByRole('button', {name:'Close'}).click();
+
+  // The visitor stands 24 walking pixels west of the slab. Hit the carving
+  // above its surface, so a plain slab or a neighbouring marker fails here.
+  await page.keyboard.press('0');
+  await page.locator('#walk-canvas').evaluate(() => new Promise(resolve =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)))));
+  const point = await page.locator('#walk-canvas').evaluate((el: HTMLCanvasElement) => {
+    const rect = el.getBoundingClientRect();
+    return { x:rect.left+el.clientLeft+el.clientWidth*(.5+30/el.width),
+             y:rect.top+el.clientTop+el.clientHeight*(.5-7/el.height) };
+  });
+  const view = page.locator('#memorial-card').getByRole('button', {name:'View headstone'});
+  if (info.project.use.hasTouch) {
+    const session = await context.newCDPSession(page);
+    await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+    await view.waitFor({timeout: 3000});
+    await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await view.tap();
+  } else {
+    await page.mouse.move(point.x,point.y);
+    await view.click({timeout:3000});
+  }
+  await expect(carving).toBeVisible();
+  await expect(dialog.locator('small')).toContainText(key);
+});

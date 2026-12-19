@@ -88,8 +88,14 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     stopWalking();
     return [x,y];
   }, visit);
+  // Leave the east-end carving and the highlighted slab visible to the right
+  // of the visitor, whether walking here or opening a direct link.
+  function viewingPoint([px,py]: number[]): [number, number] | undefined {
+    const u = (px - 24) / cell, v = py / cell;
+    if (walkable(u,v)) return [u,v];
+  }
   function visit(person: Memorial) {
-    const [u,v] = person.stop;
+    const [u,v] = (person.entry.inscription && viewingPoint(person.marker)) ?? person.stop;
     // Search beyond the viewport with room to detour around rows.
     const span = Math.max(640, 32 * (Math.max(Math.abs(x-u), Math.abs(y-v)) + 12));
     path = route(x,y,u,v,span);
@@ -214,6 +220,7 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
       const angle = Math.atan2(y - oldY, x - oldX);
       facing = [2, 5, 0, 4, 1, 6, 3, 7][(Math.round(angle / (Math.PI / 4)) + 8) % 8];
     }
+    if (destination?.entry.inscription && !path.length) facing = 2;
     const [left, top] = cameraOrigin();
     ctx.imageSmoothingEnabled = false;
     drawGround(left, top);
@@ -232,7 +239,7 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     objects.sort((a, b) => a.depth - b.depth).forEach(object => object.draw());
     if (destination) {
       const [px,py] = destination.marker;
-      const radius = Math.max(12, canvas.width / 40);
+      const radius = Math.max(destination.entry.inscription ? 17 : 12, canvas.width / 40);
       ctx.save();
       ctx.beginPath();
       ctx.arc(px-left,py-top,radius,0,Math.PI*2);
@@ -247,7 +254,7 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
       if (status.value !== message) status.value = message;
       if (!path.length && !arrived) {
         arrived = true;
-        if (destination.entry.matches.length) {
+        if (destination.entry.inscription || destination.entry.matches.length) {
           closeCard();
           arrival.show(destination.entry, destination.marker);
         }
@@ -312,12 +319,13 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     const entries = cards[key] ?? [];
     const entry = entries[index] ?? (entries.length === 1 ? entries[0] : undefined);
     const name = entry?.matches[0]?.name || entry?.text || entries.map(e => e.text).join(' · ') || 'Stone ' + key;
+    const preferred = entry?.inscription && viewingPoint(marker);
     // Place the visitor on clear ground beside the marker, keeping the ring visible.
     for (let radius = 12; radius <= 96; radius += 4) {
       for (let i = 0; i < 16; i++) {
         const angle = i * Math.PI / 8;
-        const u = (stone.x + radius * Math.sin(angle)) / cell;
-        const v = (stone.y + radius * Math.cos(angle)) / cell;
+        const u = preferred?.[0] ?? (stone.x + radius * Math.sin(angle)) / cell;
+        const v = preferred?.[1] ?? (stone.y + radius * Math.cos(angle)) / cell;
         if (!walkable(u, v)) continue;
         x = u;
         y = v;

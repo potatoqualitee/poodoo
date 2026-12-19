@@ -73,6 +73,68 @@ body:has(#arrival[open]) { overflow: hidden; }
 #arrival h2 { margin: 0 auto 18px; font: 400 clamp(26px, 6vw, 36px)/1.12 Georgia, serif; text-wrap: balance; }
 #arrival .life-dates { max-width: 420px; margin: auto; font-size: clamp(15px, 4.2vw, 19px); line-height: 1.3; }
 #arrival dt { color: #815525; }
+.fairy-palette {
+  background: #c2d0dc url('./art/fairy-palette.svg?inline') center / contain no-repeat;
+}
+#arrival:has(.headstone) {
+  width: min(94vw, clamp(258px, (90svh - 104px) * 24 / 17, 580px));
+  --inset: clamp(12px, 4svh, 26px);
+}
+#matches .headstone-preview {
+  display: block;
+  width: 66px;
+  aspect-ratio: 24 / 17;
+}
+#arrival .headstone {
+  display: block;
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 24 / 17;
+  text-align: center;
+  text-transform: uppercase;
+  color: #292c43;
+  text-shadow: 0 1px #e8ebea;
+}
+#arrival .headstone h2 {
+  margin: 0;
+  padding-top: 17.4cqw;
+  font: 600 3.75cqw/1.26 Georgia, serif;
+  transform: scaleX(.83);
+}
+#arrival .headstone div {
+  font: 500 3.3cqw/1.4 Georgia, serif;
+  font-variant-numeric: lining-nums;
+  letter-spacing: .025em;
+  transform: scaleX(.9);
+}
+#arrival .headstone figcaption {
+  display: block;
+  position: absolute;
+  inset: 71.8% 0 auto;
+  margin: 0;
+  color: inherit;
+  font: 4.35cqw/1.12 'Jersey 10', monospace;
+  letter-spacing: .055em;
+}
+@container (max-width: 470px) {
+  #arrival .headstone h2 {
+    width: 52%;
+    margin-inline: auto;
+    padding-top: 15.8cqw;
+    font-size: 4.65cqw;
+    line-height: 1.05;
+    text-wrap: wrap;
+  }
+  #arrival .headstone div {
+    font-size: 4cqw;
+    line-height: 1.5;
+  }
+  #arrival .headstone div:last-of-type {
+    margin-top: 3cqw;
+    font-size: 4.4cqw;
+  }
+  #arrival .headstone figcaption { font-size: 4.9cqw; top: 71.2%; }
+}
 #arrival p {
   margin: 22px 0 0;
   border-top: 1px solid #d8c49c;

@@ -1,12 +1,15 @@
 import { reportName, surveyLabel } from './survey-label';
 import directory from '../../world/holy-rosary-memorials.json';
 import { stoneAt } from './cemetery';
+import { headstone, inscriptions, type Inscription } from './inscription';
 import './memorial-card.css';
 import { reportButton } from './correction';
 
 type LifeDates = { birth?: string | null; death?: string | null };
 type Match = LifeDates & { name: string; url: string; photo?: string; obituary?: string };
-export type Entry = LifeDates & { text: string; surveyNote?: boolean; reported: boolean; matches: Match[] };
+export type Entry = LifeDates & {
+  text: string; surveyNote?: boolean; reported: boolean; matches: Match[]; inscription?: Inscription;
+};
 
 const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
 
@@ -38,6 +41,10 @@ export const cards: Cards = Object.fromEntries(
     key, entries.map(entry => ({ ...entry, ...surveyLabel(entry.text) })),
   ]),
 );
+for (const [key, inscription] of Object.entries(inscriptions)) {
+  const {name, birth, death} = inscription;
+  (cards[key] ??= []).push({text: name, birth, death, reported: true, matches: [], inscription});
+}
 
 type ReadEntry = (entry: Entry, marker: number[]) => void;
 
@@ -58,6 +65,19 @@ export function renderCard(panel: HTMLElement, key: string, close: () => void, r
     const label = document.createElement(entry.surveyNote ? 'small' : 'strong');
     label.textContent = entry.text;
     record.append(label);
+    if (entry.inscription) {
+      const nickname = document.createElement('small');
+      nickname.textContent = '(' + entry.inscription.nickname + ')';
+      const view = document.createElement('button');
+      view.textContent = 'View headstone';
+      view.setAttribute('aria-haspopup', 'dialog');
+      view.onclick = () => {
+        close();
+        read(entry, key.split(',').map(Number));
+      };
+      record.append(nickname, lifeDates(entry), view);
+      continue;
+    }
     if (entry.birth && entry.death && !entry.matches.length) record.append(lifeDates(entry));
     if (!entry.reported) {
       const note = document.createElement('small');
@@ -178,6 +198,7 @@ export function setupArrival() {
     close.onclick = () => dialog.close();
     actions.append(close);
     dialog.replaceChildren();
+    if (entry.inscription) dialog.append(headstone(entry.inscription));
     for (const [index, match] of entry.matches.entries()) {
       const section = document.createElement('section');
       const header = document.createElement('header');
@@ -200,7 +221,8 @@ export function setupArrival() {
       dialog.append(section);
     }
     const note = document.createElement('small');
-    note.textContent = entry.reported ? 'Possible match' : 'Possible match · Burial unconfirmed';
+    note.textContent = entry.inscription ? 'Holy Rosary · Stone ' + marker.join(',')
+      : entry.reported ? 'Possible match' : 'Possible match · Burial unconfirmed';
     const key = marker.join(',');
     const selected = cards[key]?.findIndex(candidate =>
       candidate === entry || candidate.matches.includes(entry.matches[0]));

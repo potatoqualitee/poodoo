@@ -6,6 +6,7 @@ import { trees, fences } from './scenery';
 import landmarks from '../../world/holy-rosary-landmarks.json' with { type: 'json' };
 import { building, culvert, drainage, flag, grate, pairedCrosses, sign } from './landmarks';
 import { drawRelief } from './devotional';
+import { inscriptions } from './inscription';
 
 const [west, north] = grid.origin_northwest_m;
 const scale = 16 / grid.cell_metres;
@@ -303,6 +304,24 @@ const stoneColors = [
   ['#fffef9','#f8f8f1','#dbdcd8','#adb0b3','#73737a']
 ];
 
+// At walking scale the two engravings read as dark silhouettes either side of
+// the lettering. The brick sits in front of the sloped face on the same slab.
+const artistSlant = [
+  '....kkkkk....',
+  '.kkkhhhhwkkk.',
+  '.khwwwwwwwmsk',
+  '.kwdwwwwwdwsk',
+  '.kdwmssmddmsk',
+  'kwdwwwwwwwmsk',
+  'kwwwwwwwwmmsk',
+  'kmmmmmmmmmskk',
+  'ksmssshhhskk.',
+  '.kkkkkrrrk...',
+];
+const granite: Record<string, string> = {
+  k:'#47445e', s:'#797f9c', m:'#a0b2ca', w:'#d3e2ea', h:'#fff4d8', d:'#353549', r:'#b65e44',
+};
+
 function monument(ctx: CanvasRenderingContext2D, x: number, y: number, stone: Stone) {
   const {tone, length, width, gray} = stone;
   const [light,face,front,side,ink] = stoneColors[tone];
@@ -343,6 +362,15 @@ function monument(ctx: CanvasRenderingContext2D, x: number, y: number, stone: St
     box(ink,u,v,3,d+1);
     box(front,u,v,2,d);
     box(light,u,v,3,1);
+  }
+  if (inscriptions[stone.x + ',' + stone.y]?.design === 'fairy-palette') {
+    const right = left + length;
+    artistSlant.forEach((row, j) => {
+      for (let i=0; i<row.length; i++) {
+        if (row[i] !== '.') box(granite[row[i]],right-row.length+i,offset(right)-h-7+j,1,1);
+      }
+    });
+    return;
   }
   const form = stone.form;
   if (!form) return;

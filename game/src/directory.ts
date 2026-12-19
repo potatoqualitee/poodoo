@@ -34,7 +34,7 @@ export function setupDirectory(cards: Survey, preview: (entry: Entry, marker: nu
   const results = dialog.querySelector<HTMLElement>('#matches')!;
   const indexed = surveyDirectory(cards).map(person => ({
     person,
-    key: normalize([person.name, ...person.entry.matches.map(m => m.name)].join(' ')),
+    key: normalize([person.name, person.entry.inscription?.nickname, ...person.entry.matches.map(m => m.name)].join(' ')),
     hasMedia: hasPhotoAndObituary(person.entry),
     metres: 0,
   }));
@@ -60,25 +60,32 @@ export function setupDirectory(cards: Survey, preview: (entry: Entry, marker: nu
       match.append(area);
       const record = person.entry.matches.find(m => m.photo && m.obituary)
         ?? person.entry.matches.find(m => m.photo);
-      if (record?.photo) {
+      const stone = person.entry.inscription;
+      if (record?.photo || stone) {
         const open = document.createElement('button');
         open.className = 'preview-person';
-        open.title = 'View photo and obituary';
+        open.title = stone ? 'View headstone' : 'View photo and obituary';
         open.setAttribute('aria-label', open.title + ' for ' + person.name);
         open.setAttribute('aria-haspopup', 'dialog');
         open.onclick = () => {
-          const entry = { ...person.entry, matches: [record] };
+          const entry = record ? { ...person.entry, matches: [record] } : person.entry;
           preview(entry, person.marker, () => {
             dialog.close();
             visit({ ...person, entry });
           });
         };
-        const portrait = new Image(48, 60);
-        portrait.alt = '';
-        portrait.loading = 'lazy';
-        portrait.onerror = () => open.remove();
-        portrait.src = 'data:image/jpeg;base64,' + record.photo;
-        open.append(portrait);
+        if (stone) {
+          const thumbnail = document.createElement('span');
+          thumbnail.className = 'headstone-preview ' + stone.design;
+          open.append(thumbnail);
+        } else if (record?.photo) {
+          const portrait = new Image(48, 60);
+          portrait.alt = '';
+          portrait.loading = 'lazy';
+          portrait.onerror = () => open.remove();
+          portrait.src = 'data:image/jpeg;base64,' + record.photo;
+          open.append(portrait);
+        }
         row.append(open);
       }
       match.onclick = () => {
