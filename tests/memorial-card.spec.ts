@@ -146,6 +146,8 @@ test('incomplete survey labels remain searchable without placeholder punctuation
   await expect(names.first()).toBeVisible();
   expect(await names.evaluateAll(rows => rows.every(row =>
     row.textContent?.includes('(partial name)') && !row.textContent.includes('?')))).toBe(true);
-  await search.fill('unmarked infant');
-  await expect(names.first()).toContainText('Unmarked infant');
+  for (const term of ['unmarked', 'legible', 'inscription unreadable']) {
+    await search.fill(term);
+    await expect(page.locator('#matches')).toHaveText('No matching names');
+  }
 });

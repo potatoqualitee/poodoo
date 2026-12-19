@@ -9,6 +9,7 @@ export function surveyDirectory(cards: Survey): Memorial[] {
     const marker = key.split(',').map(Number);
     if (marker.length !== 2 || !marker.every(Number.isFinite)) continue;
     for (const entry of entries) {
+      if (entry.surveyNote && !entry.matches.length) continue;
       const name = entry.text.trim();
       if ((!entry.reported && !entry.matches.length) || !name || !/\p{L}/u.test(name)) continue;
       people.push({ entry, name, marker, stop: marker.map(n => n/16) });

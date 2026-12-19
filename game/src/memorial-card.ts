@@ -4,7 +4,7 @@ import './memorial-card.css';
 
 type LifeDates = { birth?: string | null; death?: string | null };
 type Match = LifeDates & { name: string; url: string; photo?: string; obituary?: string };
-export type Entry = LifeDates & { text: string; reported: boolean; matches: Match[] };
+export type Entry = LifeDates & { text: string; surveyNote?: boolean; reported: boolean; matches: Match[] };
 
 const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
 
@@ -31,17 +31,32 @@ function lifeDates(record: LifeDates) {
   return dates;
 }
 type Cards = Record<string, Entry[]>;
-// Release data is required in clean builds, including the offline bundle.
-function displayLabel(raw: string) {
+// Survey descriptions sometimes appear in surname-first order.
+const notes = new Map([
+  ['unmarked', 'Unmarked grave'], ['unmarked grave', 'Unmarked grave'],
+  ['empty unmarked', 'Unmarked · recorded as empty'],
+  ['child unmarked', 'Unmarked child'], ['baby unmarked', 'Unmarked baby'],
+  ['infant unmarked', 'Unmarked infant'], ['cross unmarked', 'Unmarked cross'],
+  ['iron cross unmarked', 'Unmarked iron cross'],
+  ['legible not', 'Inscription unreadable'], ['not legible', 'Inscription unreadable'],
+  ['child not legible', 'Child · inscription unreadable'],
+  ['baby not legible', 'Baby · inscription unreadable'],
+  ['infant not legible', 'Infant · inscription unreadable'],
+  ['infant nor legible', 'Infant · inscription unreadable'],
+]);
+
+function surveyLabel(raw: string) {
   const label = raw.normalize().replace(/^`|\?+/g, '').trim().replace(/\s+/g, ' ');
-  if (!label) return 'Name unavailable';
-  if (/^infant unmarked$/i.test(label)) return 'Unmarked infant';
-  return raw.includes('?') ? label + ' (partial name)' : label;
+  const key = label.toLowerCase().replace(/\./g, '');
+  const note = notes.get(key);
+  if (note || !label) return { text: note || 'Name unavailable', surveyNote: true };
+  const partial = label.replace(/ Not Legible$/i, '');
+  return { text: raw.includes('?') || label !== partial ? partial + ' (partial name)' : label };
 }
 
 export const cards: Cards = Object.fromEntries(
   Object.entries<Entry[]>(directory).map(([key, entries]) => [
-    key, entries.map(entry => ({ ...entry, text: displayLabel(entry.text) })),
+    key, entries.map(entry => ({ ...entry, ...surveyLabel(entry.text) })),
   ]),
 );
 
@@ -55,7 +70,7 @@ export function renderCard(panel: HTMLElement, key: string, close: () => void, r
   for (const entry of cards[key] ?? []) {
     const record = document.createElement('section');
     panel.append(record);
-    const label = document.createElement('strong');
+    const label = document.createElement(entry.surveyNote ? 'small' : 'strong');
     label.textContent = entry.text;
     record.append(label);
     if (entry.birth && entry.death && !entry.matches.length) record.append(lifeDates(entry));
