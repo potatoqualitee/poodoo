@@ -1,4 +1,5 @@
 import type { Entry } from './memorial-card';
+import { hasSources } from './obituary-sources';
 
 export type Memorial = { name: string; marker: number[]; stop: number[]; entry: Entry };
 type Survey = Record<string, Entry[]>;
@@ -10,7 +11,7 @@ export function surveyDirectory(cards: Survey): Memorial[] {
     if (marker.length !== 2 || !marker.every(Number.isFinite)) continue;
     for (const entry of entries) {
       const name = entry.text.trim();
-      if ((!entry.reported && !entry.matches.length) || !name || !/\p{L}/u.test(name)) continue;
+      if ((!entry.reported && !hasSources(entry)) || !name || !/\p{L}/u.test(name)) continue;
       people.push({ entry, name, marker, stop: marker.map(n => n/16) });
     }
   }

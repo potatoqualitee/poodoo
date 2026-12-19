@@ -20,11 +20,54 @@ def trusted(url, host):
         return False
 
 
-def cards(folder):
+ARCHIVE_HOST = 'vermilion.advantage-preservation.com'
+CATEGORIES = {'obituary', 'death_notice', 'funeral', 'memorial', 'reference'}
+
+
+def newspaper_sources(database):
+    """Verified newspaper citations per survey line. Only citation metadata leaves the research database."""
+    found, placed = {}, {}
+    if not Path(database).exists():
+        return found
+    with closing(sqlite3.connect(Path(database).as_uri() + '?mode=ro', uri=True)) as db:
+        rows = db.execute("""
+            SELECT p.survey_line, s.source_id, a.article_id, a.kind, s.publisher, s.published, s.page, s.url
+            FROM person_sources ps JOIN people p USING(person_id) JOIN sources s USING(source_id)
+            JOIN articles a ON a.source_id=s.source_id
+            WHERE ps.status='verified' AND s.source_type='newspaper' AND p.survey_line IS NOT NULL
+              -- A notice that places the burial in another cemetery waits for review (burial-place-conflicts.csv).
+              AND a.burial_class NOT IN ('other_cemetery', 'holy_rosary_church_burial_elsewhere')
+            ORDER BY p.survey_line, s.published, s.publisher, CAST(s.page AS INTEGER), s.page, s.source_id""").fetchall()
+        for line, sid, article, kind, publisher, published, page, url in rows:
+            if not trusted(url, ARCHIVE_HOST):
+                continue
+            source = dict(id=sid, type='newspaper', category=kind if kind in CATEGORIES else 'reference',
+                          publisher=publisher, published=published, page=page, url=url)
+            more = [dict(page=label, url=link) for label, link in db.execute(
+                "SELECT page_label, viewer_url FROM continuations WHERE article_id=? AND status='fetched' ORDER BY page_label",
+                (article,)) if trusted(link, ARCHIVE_HOST)]
+            # The same notice printed again in the same issue stays linked, under the first printing.
+            twins = db.execute("""SELECT CASE WHEN article_id=?1 THEN copy_of ELSE article_id END FROM copies
+                WHERE ?1 IN (article_id, copy_of) AND relation IN ('same page', 'same issue, another page')""", (article,))
+            first = next((placed[line, twin] for twin, in twins if (line, twin) in placed), None)
+            if first:
+                if all(part['url'] != url for part in first.setdefault('continued', [])):
+                    first['continued'].append(dict(page=page, url=url, repeat=True))
+                continue
+            if more:
+                source['continued'] = more
+            if not any(s['url'] == url for s in found.get(line, [])):
+                found.setdefault(line, []).append(source)
+                placed[line, article] = source
+    return found
+
+
+def cards(folder, research=None):
     result = {}
+    sources = newspaper_sources(research or folder / 'holy-rosary-db' / 'memorial-research.sqlite')
     with closing(sqlite3.connect((folder / 'memorials.sqlite').as_uri() + '?mode=ro', uri=True)) as db:
-        for section, row, pos, reported, raw, birth, death, name, url, image, born, died, obituary in db.execute("""
-            SELECT s.section, s.row_number, s.transcript_position, s.reported, e.raw, e.birth, e.death,
+        for line, section, row, pos, reported, raw, birth, death, name, url, image, born, died, obituary in db.execute("""
+            SELECT s.line_id, s.section, s.row_number, s.transcript_position, s.reported, e.raw, e.birth, e.death,
                    o.display_name, o.url, o.image_ref, o.birth, o.death, json_extract(o.raw, '$.obituary_text')
             FROM survey_order s JOIN entries e ON e.source='survey' AND e.id=s.line_id
             LEFT JOIN candidates c ON c.source=e.source AND c.entry_id=e.id
@@ -33,7 +76,7 @@ def cards(folder):
               AND (e.death IS NULL OR o.death IS NULL OR e.death=o.death)
             WHERE s.row_number IS NOT NULL
         """):
-            if not (reported or death or name):
+            if not (reported or death or name or line in sources):
                 continue
             # Preserve the survey's given names but omit notes and unparsed fields.
             body = re.sub(r'^\S+\s+\d+\s*\+?\s*', '', raw)
@@ -48,6 +91,8 @@ def cards(folder):
             # A single date in the survey may fall in the wrong column.
             if birth and death:
                 entry.update(birth=birth, death=death)
+            if line in sources:
+                entry['sources'] = sources[line]
             if not name or not trusted(url, 'www.vincentfuneralhome.net'):
                 continue
             match = dict(name=name, url=url, birth=born, death=died)
@@ -92,7 +137,8 @@ def associate(info, stones, entries):
 if __name__ == '__main__':
     from scripts.reconstruct import ROOT, reconstruct, read_rows
     import csv
-    folder = ROOT / 'review'
+    import os
+    folder = Path(os.environ.get('POODOO_REVIEW') or ROOT / 'review')
     with (folder/'survey_rows.csv').open(encoding='utf8') as f:
         rows = read_rows(csv.DictReader(f))
     grid = json.loads((ROOT/'world/holy-rosary-survey-grid.json').read_text())
@@ -103,5 +149,8 @@ if __name__ == '__main__':
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(output, separators=(',', ':')), encoding='utf8')
     matches = [m for group in output.values() for entry in group for m in entry['matches']]
+    entries = [entry for group in output.values() for entry in group]
     print(len(stones), 'stones,', len(output), 'with estimates,', len(matches), 'links,',
-          sum('photo' in m for m in matches), 'portraits')
+          sum('photo' in m for m in matches), 'portraits,',
+          sum(len(e.get('sources', [])) for e in entries), 'newspaper sources for',
+          sum(bool(e.get('sources')) for e in entries), 'people')

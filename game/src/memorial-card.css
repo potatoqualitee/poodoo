@@ -108,3 +108,84 @@ body:has(#arrival[open]) { overflow: hidden; }
 @media (max-height: 480px) {
   #arrival .reader-actions { position: static; }
 }
+
+/* Obituary and newspaper sources for one person. */
+#memorial-card { overscroll-behavior: contain; }
+.card-person + .card-person, #memorial-card strong + small + .card-person { margin-top: 2px; }
+.obituary-sources h3 {
+  margin: 12px 0 2px;
+  font: 700 11px/1.5 system-ui, sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+/* The page's map key styles every list; source lists are a plain column. */
+.obituary-sources ul { display: block; margin: 0; padding: 0; list-style: none; font-size: inherit; }
+.obituary-sources li { margin: 0; }
+.obituary-sources li::before { content: none; }
+.source-link {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 10px;
+  min-height: 44px;
+  padding: 5px 4px;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.source-title { grid-column: 1; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.source-meta { grid-column: 1; font-size: 13px; }
+.source-arrow { grid-column: 2; grid-row: 1 / span 2; font-size: 17px; }
+.source-continued {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin: -4px 0 4px 14px;
+  font-size: 13px;
+  color: inherit;
+}
+.sources-toggle { cursor: pointer; }
+.source-link:focus-visible, .source-continued:focus-visible, .sources-toggle:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 1px;
+}
+
+#memorial-card .obituary-sources { margin-top: 4px; border-top: 1px solid #ae935c66; }
+#memorial-card .obituary-sources h3 { color: var(--gold); }
+#memorial-card .source-link, #memorial-card .source-continued { color: var(--cream); }
+#memorial-card .source-meta { color: #eadfcf; }
+#memorial-card .source-arrow { color: var(--gold); }
+#memorial-card .source-link:hover .source-title { color: var(--gold); }
+#memorial-card .source-link:focus-visible, #memorial-card .source-continued:focus-visible,
+#memorial-card .sources-toggle:focus-visible { outline-color: var(--gold); }
+#memorial-card .sources-toggle {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 6px 0 2px;
+  padding: 6px 10px;
+  color: var(--gold);
+  font: 600 14px/1.3 system-ui, sans-serif;
+}
+
+#arrival .reader-sources { padding-top: 0; padding-bottom: 18px; }
+#arrival .obituary-sources {
+  max-width: 420px;
+  margin: 0 auto;
+  border-top: 1px solid #d8c49c;
+  padding-top: 6px;
+  font: 16px/1.35 system-ui, sans-serif;
+}
+#arrival .obituary-sources h3 { color: #815525; }
+#arrival .source-link { color: #24233a; }
+#arrival .source-meta { color: #625743; }
+#arrival .source-arrow { color: #815525; }
+#arrival .source-link:hover .source-title { color: #815525; }
+#arrival .source-link:focus-visible, #arrival .source-continued:focus-visible { outline-color: #966526; }
+#arrival .obituary-sources .sources-toggle {
+  min-height: 44px;
+  margin-top: 6px;
+  background: #fffaf0;
+  color: #24233a;
+  flex: none;
+}

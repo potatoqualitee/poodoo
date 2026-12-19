@@ -1,5 +1,6 @@
 import { cemeteryGround, cemeteryObjects } from './cemetery';
 import { cards, setupCards, setupArrival } from './memorial-card';
+import { hasSources } from './obituary-sources';
 import grid from '../../world/generated/holy-rosary-tiles.json';
 import visitor from './visitor-walk.png';
 import { setupDirectory, type Memorial } from './directory';
@@ -234,7 +235,7 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
       if (status.value !== message) status.value = message;
       if (!path.length && !arrived) {
         arrived = true;
-        if (destination.entry.matches.length) {
+        if (hasSources(destination.entry)) {
           closeCard();
           arrival.show(destination.entry);
         }

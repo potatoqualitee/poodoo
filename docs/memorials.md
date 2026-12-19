@@ -121,6 +121,15 @@ Hover over a stone or hold it for about half a second on a touch screen.
 Choose **Read obituary** to open the full text in the walk. Press Escape
 or choose **Close** to dismiss. A short tap on the ground still walks.
 
+Under each name, **Obituaries** lists Vincent Funeral Home and verified
+newspaper notices for that person only. Death notices, funeral
+announcements, memorial notices and other references have their own
+headings, oldest first. Each link opens the original page in a new tab.
+Lists longer than four links show three and a **Show more** button. A
+continuation page appears under its notice, and so does the same notice
+printed again in that issue (**Also printed on page N**). The reader dialog repeats the
+same links, so keyboard users can reach them from **Find a person**.
+
 In **Find a person**, select a portrait to preview the obituary or select
 the name to walk. **Walk to them** also starts a visit from the preview.
 The photo filter requires a portrait and obituary text on the same record.
@@ -134,7 +143,9 @@ node scripts/python.mjs -m scripts.survey_cards
 npm run build
 ```
 
-Only the first command fetches portraits. It caches small JPEGs from the
+Only the first command fetches portraits. To include verified newspaper
+links, build `review/holy-rosary-db/memorial-research.sqlite` first (see
+below). The second command reads it when present. It caches small JPEGs from the
 Vincent export’s Tukios CDN under `review/portraits/`. Missing photos are
 optional. The second writes `world/generated/memorial-cards.json`. While
 present, this ignored file puts display names, reported status, possible
@@ -154,3 +165,109 @@ burial can shift an entire row. Names require a survey burial mark, a parsed
 death date or a candidate published obituary. A matching name and date can
 still identify the wrong person. Never use these estimates to locate a grave
 in the physical cemetery.
+
+## Newspaper obituaries
+
+The Vermilion Parish Library archive at
+https://vermilion.advantage-preservation.com/ holds the Abbeville Meridional
+(1910–2024), Kaplan Herald (1968–2023, later titled The Kaplan Herald),
+Gueydan Journal (1994–2023) and Abbeville Progress (1913–1944). Only place
+and cemetery phrases are searched remotely. Names are matched locally, so
+names from the survey and research files are never sent to the archive.
+Notices that name neither Kaplan nor Holy Rosary in a searchable phrase,
+or whose OCR garbles every such phrase, remain unindexed. The coverage and
+search-manifest reports show what each phrase found by year.
+
+Everything below stays in ignored storage under `review/holy-rosary-db/`.
+
+| File | Contents |
+| --- | --- |
+| `newspapers.sqlite` | Harvest cache and progress: searches with per-year counts, result pages received, discovered pages, page OCR lines with positions, failures. Never rebuilt. |
+| `memorial-research.sqlite` | Rebuilt from the cache, `memorials.sqlite`, `research.sqlite` and `decisions.csv`. People, sources, notices, facts, matches, copies, continuations and coverage. |
+| `decisions.csv` | Manual review: `article_id,target,decision,note` with `verified` or `rejected`. Survives every rebuild. |
+| `reports/*.csv` | Review lists (new people, enriched memorials, overlaps, conflicts, uncertain matches, failed pages, coverage, search manifest, notice index). |
+
+### Harvest or resume
+
+The archive refuses scripted HTTP clients, and the desktop browser pane
+cannot reach a loopback server. The harvester therefore runs inside an
+archive viewer tab and keeps its queue in that site's localStorage.
+
+1. `node scripts/python.mjs -m scripts.newspapers init` queues the search
+   phrases listed in [newspapers.py](../scripts/newspapers.py).
+   `... legacy review/holy-rosary-db/pages.csv` registers the earlier pages.
+2. Open any archive viewer page, paste
+   [newspaper-harvest.js](../scripts/newspaper-harvest.js) into the console
+   and call `__harvest.start([...phrases])`. Requests run one at a time,
+   about a second apart, and back off for a minute after a 403, 429 or 5xx.
+3. Call `await __harvest.drain(N)` with the previous batch number. Save the
+   returned text to a file and run `... -m scripts.newspapers ingest FILE`
+   or `ingest --scan FOLDER`. Batches are idempotent. An unacknowledged
+   batch is offered again, and pages in it are fetched again after a reload.
+4. `... -m scripts.newspapers status` reports searches, pages and failures.
+   Calling `start` again resumes. `__harvest.forget(ids)` drops pages from
+   the queue. Use `__harvest.reset()` only to start over.
+
+### Rebuild sources and the game
+
+```sh
+node scripts/python.mjs -m scripts.obituaries
+node scripts/python.mjs -m scripts.survey_cards
+npm run build
+```
+
+The first command segments each cached page into notices at opener
+phrases ("Funeral services for", "Services for", "Mass of Christian
+Burial", "In loving memory"), including after a dateline such as
+"KAPLAN –", at headlines such as "MRS. ALBERT EXAMPLE DIES", and at a name
+with an age that starts a sentence. Up to three preceding lines set in
+larger type join the notice as its heading, and a heading name with life
+years ("Lionel Example / 1918-1996") names the notice. Lines are joined and
+words hyphenated across lines are rejoined before any pattern runs, and
+letter-spaced display type is closed up. Pages issued before 1960, and
+pages whose OCR order jumps between columns, are read column by column.
+A death printed without a year ("died Saturday, February 25") takes its
+year from the issue when it falls within 60 days before it, and is marked
+`year from issue date`. The first burial statement in a notice decides its
+burial class, so a notice that runs into the next one keeps its own. It records the
+printed name, age, dates, places, funeral home, service, cemetery wording,
+continuation pages and a bounding box in PDF points, keeping original
+readings beside normalized values. Burial classes separate confirmed and
+planned Holy Rosary burial, mausoleum entombment, the Kaplan Catholic
+Cemetery alias, the ambiguous name Kaplan Cemetery, a funeral at Holy
+Rosary church with burial elsewhere, other cemeteries, cremation and
+memorial services. Identical or near-identical text in another notice is
+recorded in `copies` while both remain separate sources.
+
+**Public matching standard.** A notice links to a memorial only when its
+family name and given name are compatible with exactly one known person
+and either an exact full death or birth date agrees, or the full name
+appears in a notice published 0–21 days after the known death with a
+consistent stated age, matching printed birth year or a Kaplan or Holy
+Rosary burial statement. The 1997 survey also lists stones cut with a birth
+date only. A notice matches one of those when the full name, the birth year
+(printed or implied by the stated age) and a Kaplan or Holy Rosary burial
+statement all agree. Any conflicting date, printed life year, age or middle
+initial makes it a conflict. Maiden names count as middle names, so a stone
+for "Edna D." agrees with "Edna Marie Duplantis". A notice that shares only
+a surname, or an initial, with a known person can still become a
+newspaper-only person; a full-name match awaiting review cannot. Two people meeting the
+standard make it uncertain. Probable and uncertain matches, conflicts and
+newspaper-only people stay private. A match establishes neither burial
+nor grave position. The walk keeps its existing estimated stones.
+
+A verified notice that places the burial in another cemetery is listed in
+`reports/burial-place-conflicts.csv` and kept off the card until reviewed,
+because the stone, the Vincent link or the notice may be wrong.
+
+`survey_cards` exports only citation metadata for verified notices:
+publication, date, page, notice type, an archive viewer URL and
+continuation pages present in the cache. A second printing in the same
+issue (`copies` relation `same page` or `same issue, another page`) is
+exported under the first printing with `repeat: true`. No OCR text, images or private
+notes enter the bundle. URLs must use HTTPS on the archive host, and the
+game checks them again before rendering a link.
+
+Without `memorial-research.sqlite`, the export is unchanged. Rebuilding
+`memorials.sqlite` keeps the newspaper cache. Rerun `scripts.obituaries`
+afterward because survey and Vincent identifiers can change.

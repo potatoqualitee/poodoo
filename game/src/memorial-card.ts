@@ -1,10 +1,13 @@
 import { stoneAt } from './cemetery';
+import { renderSources, type Source } from './obituary-sources';
 import './memorial-card.css';
 
 type LifeDates = { birth?: string | null; death?: string | null };
 type Match = LifeDates & { name: string; url: string; photo?: string; obituary?: string };
-export type Entry = LifeDates & { text: string; reported: boolean; matches: Match[] };
+// Each entry is one person. Their newspaper sources never move to another entry on the stone.
+export type Entry = LifeDates & { text: string; reported: boolean; matches: Match[]; sources?: Source[] };
 
+const personName = (entry: Entry) => entry.matches[0]?.name || entry.text;
 const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
 
 function lifeDates(record: LifeDates) {
@@ -63,6 +66,9 @@ export function setupCards(canvas: HTMLCanvasElement, origin: () => number[] | u
         note.textContent = 'Burial unconfirmed';
         panel.append(note);
       }
+      const person = document.createElement('div');
+      person.className = 'card-person';
+      panel.append(person);
       for (const match of entry.matches) {
         const action = document.createElement('button');
         action.textContent = match.obituary ? 'Read obituary' : 'View memorial';
@@ -71,15 +77,17 @@ export function setupCards(canvas: HTMLCanvasElement, origin: () => number[] | u
           close();
           read({ ...entry, matches: [match] }, key.split(',').map(Number));
         };
-        panel.append(lifeDates(match));
+        person.append(lifeDates(match));
         if (match.photo) {
           const image = new Image(60, 74);
           image.alt = '';
           image.src = 'data:image/jpeg;base64,' + match.photo;
           action.prepend(image);
         }
-        panel.append(action);
+        person.append(action);
       }
+      const sources = renderSources(entry, personName(entry));
+      if (sources) person.append(sources);
     }
     panel.hidden = false;
     panel.scrollTop = 0;
@@ -109,6 +117,8 @@ export function setupCards(canvas: HTMLCanvasElement, origin: () => number[] | u
   };
   canvas.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') leave(); });
   panel.onpointerenter = () => clearTimeout(timer);
+  // Links and buttons inside the card never reach the walking canvas.
+  panel.addEventListener('click', e => e.stopPropagation());
   panel.onpointerleave = leave;
   document.addEventListener('pointerdown', e => {
     held = false;
@@ -158,6 +168,19 @@ export function setupArrival() {
     close.onclick = () => dialog.close();
     actions.append(close);
     dialog.replaceChildren();
+    if (!entry.matches.length) {
+      // A person known only from newspapers or the survey keeps their own heading.
+      const section = document.createElement('section');
+      const header = document.createElement('header');
+      const heading = document.createElement('h2');
+      heading.id = 'arrival-name';
+      heading.textContent = entry.text;
+      header.append(heading);
+      // Like the hover card, show survey dates only when both columns are known.
+      if (entry.birth && entry.death) header.append(lifeDates(entry));
+      section.append(header);
+      dialog.append(section);
+    }
     for (const [index, match] of entry.matches.entries()) {
       const section = document.createElement('section');
       const header = document.createElement('header');
@@ -179,8 +202,15 @@ export function setupArrival() {
       }
       dialog.append(section);
     }
+    const sources = renderSources(entry, personName(entry));
+    if (sources) {
+      const wrap = document.createElement('section');
+      wrap.className = 'reader-sources';
+      wrap.append(sources);
+      dialog.append(wrap);
+    }
     const note = document.createElement('small');
-    note.textContent = entry.reported ? 'Possible match · Estimated location' : 'Possible match · Burial unconfirmed';
+    note.textContent = (entry.matches.length ? 'Possible match · ' : '') + (entry.reported ? 'Estimated location' : 'Burial unconfirmed');
     actions.prepend(note);
     dialog.append(actions);
     dialog.showModal();

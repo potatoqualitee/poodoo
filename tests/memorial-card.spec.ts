@@ -54,7 +54,11 @@ test('inspect a stone offline and dismiss the card', async ({page,context}, info
     const entries = JSON.parse(readFileSync('world/generated/memorial-cards.json','utf8'))['1253,647'];
     const expected = entries.flatMap((entry: {matches: unknown[]}) => entry.matches)[0];
     expect(await reader.locator('p').textContent() === expected.obituary && !!expected.obituary).toBe(true);
-    await expect(reader.locator('a')).toHaveCount(0);
+    // Source links are external, open in a new tab and stay on the two original publishers.
+    for (const href of await reader.locator('a').evaluateAll(as => as.map(a => (a as HTMLAnchorElement).href)))
+      expect(/^https:\/\/(www\.vincentfuneralhome\.net|vermilion\.advantage-preservation\.com)\//.test(href)).toBe(true);
+    await expect(reader.locator('a[target="_blank"][rel="noopener noreferrer"]')).toHaveCount(await reader.locator('a').count());
+    await expect(reader.locator(`a[href="${expected.url}"]`)).toHaveCount(1);
     expect(await reader.locator('h2').textContent() === expected.name).toBe(true);
     const dates = await reader.locator('time').evaluateAll(nodes => nodes.map(n => n.getAttribute('datetime')));
     expect(dates.length === 2 && dates[0] === expected.birth && dates[1] === expected.death).toBe(true);
@@ -121,7 +125,7 @@ test('thumbnail previews offline and Walk to them visits the same person', async
   await expect(walk).toHaveCount(0);
   await expect.poll(() => dialog.evaluate(el => Boolean(
     el.querySelector('img')?.naturalWidth && el.querySelector('p')?.textContent?.trim() &&
-    el.querySelectorAll('time').length === 2 && !el.querySelector('a')
+    el.querySelectorAll('time').length === 2 && el.querySelector('a.source-link')
   ))).toBe(true);
   expect(await dialog.locator('h2').textContent() === selected).toBe(true);
   await dialog.evaluate(el => {
@@ -138,4 +142,43 @@ test('thumbnail previews offline and Walk to them visits the same person', async
   await page.locator('#zoom-in').click();
   await expect(dialog).toBeHidden();
   await expect(page.locator('#walk-canvas')).toBeVisible();
+});
+
+test('source links open in a new tab without moving the visitor', async ({page, context}, info) => {
+  test.setTimeout(150000);
+  test.skip(!existsSync('world/generated/memorial-cards.json'), 'Local survey export absent');
+  const cards = JSON.parse(readFileSync('world/generated/memorial-cards.json', 'utf8')) as Record<string, {sources?: unknown[]; matches: unknown[]}[]>;
+  test.skip(!Object.values(cards).some(group => group.some(e => e.sources?.length)), 'No newspaper sources in the export');
+  await context.route(/vincentfuneralhome|advantage-preservation/, route => route.fulfill({ body: 'external' }));
+  await page.goto('/#holy-rosary');
+  const canvas = page.locator('#walk-canvas');
+  await expect(canvas).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  // Walk to someone with newspaper sources through the directory, then read the card in place.
+  await page.locator('#find-person').click();
+  // A name on one stone only, so the walk cannot end at a namesake without sources.
+  const text = (e: object) => (e as {text: string}).text.trim();
+  const all = Object.values(cards).flat().map(text);
+  const names = Object.values(cards).flat().filter(e => e.sources?.length).map(text)
+    .filter(name => all.filter(other => other.includes(name)).length === 1);
+  await page.locator('#directory input[type="search"]').fill(names[0]);
+  await page.locator('#matches .walk-to').first().click();
+  const reader = page.locator('#arrival');
+  await reader.waitFor({ state: 'visible', timeout: 90000 });
+  const before = await canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+  const status = await page.locator('#visit-status').textContent();
+  const source = reader.locator('.obituary-sources a').first();
+  await source.focus();
+  await expect(source).toBeFocused();
+  const popup = context.waitForEvent('page');
+  if (info.project.use.hasTouch) await source.tap();
+  else await page.keyboard.press('Enter');
+  const opened = await popup;
+  expect(opened.url()).toBe(await source.getAttribute('href'));
+  await opened.close();
+  await expect(reader).toBeVisible();
+  expect(await page.locator('#visit-status').textContent()).toBe(status);
+  expect(await canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL()) === before).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(reader).toBeHidden();
 });
