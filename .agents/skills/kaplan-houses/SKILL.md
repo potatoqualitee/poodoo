@@ -16,7 +16,8 @@ Use the [local examples and block study](references/streets.md) to choose forms 
 - **Brief or critique** — Describe the roof span, openings from left to right, route from the street and a cue for upkeep. For a brief-only review stop before rendering.
 - **Editable house** — Start with the [complete v1 recipe and options](../../../tools/houses/README.md#version-1-recipe). Keep the ID and seed through revisions. In v1 a pair of awnings and a door on the right becomes `["Awning","Awning","Door"]`. A porch adds steps, rails and height. Check those additions against the view.
 - **Local photo or video** — Use [$kaplan-street](../kaplan-street/SKILL.md) to preserve views, anonymous IDs and the cursor. If a tree hides the entry, compare another authorized angle. Leave it unresolved if still hidden. A guessed door or a `Wall` bay would both assert unseen geometry.
-- **Custom front** — For a separate carport roof, uneven bays or an offset return, use [named layers](../kaplan-street/references/objects.md). Follow [house refinements](../kaplan-street/references/house-refinements.md) to recover manual edits. Keep the prior recipe and cross-reference the replacement privately.
+- **Mapped references** — Use the [offline atlas](../../../docs/references.md) for a requested building. Check possible angles against the footprint and a second view. Keep the full feature ID in the private brief. A sight line cannot establish an address.
+- **Custom front** — Try `widths` for uneven bays and `lowerCover` for a low parking roof. Compare **Layout** and the individual layers. For an offset return or another shape the controls lose, use [named layers](../kaplan-street/references/objects.md). Follow [house refinements](../kaplan-street/references/house-refinements.md) to recover manual edits. Keep the prior recipe and cross-reference the replacement privately.
 
 For a standalone v1 collection, use the actual private recipe path from the repository root.
 

@@ -21,8 +21,8 @@ The [House factory](../../../../tools/houses/README.md) is quickest when the fro
 
 | v1 constraint | What to check | Editable alternative when it matters |
 | --- | --- | --- |
-| Two to six equal bays, exactly one `Door` | `Wall` depicts a solid surface. Neither `Wall` nor a dark panel proves what is behind an obstruction. A `Pair` fixes the division. | Keep unknowns in the evidence notes. Give confirmed openings separate groups with observed widths, heights, divisions and offsets. |
-| One roof choice and one surface | A cross gable has a fixed span. Parking extends the main roof. | Draw the main slope, projection and independent parking cover with their own eaves. Maintain the open space under the cover. |
+| Two to six bays with optional `widths`, exactly one `Door` | Bay width changes spacing. A `Pair` fixes the division. `Wall` depicts a solid surface. | Keep unknowns in the evidence notes. Give confirmed openings separate groups with observed widths, heights, divisions and offsets. |
+| One main roof and an optional low metal parking roof | A cross gable has a fixed span. Parking extends the main roof unless `lowerCover` is true. | For other shapes draw the main slope, projection and parking cover with their own eaves. Maintain the open space under the cover. |
 | Porch selection raises the base and adds rails, posts and steps | A shallow entry under the main eave can acquire an entire raised porch. | Separate landing height, skirt, rail runs, post positions, canopy and entry. Leave a visitor-width opening at the steps. |
 | Shared accent, preset garden and pickup toggle | Shutter color can recolor the door. A continuous hedge can cover a gap. A parked vehicle may be a different type or on another lot. | Split paint roles and planting clusters. Omit unsupported vehicles. Keep any requested, documented vehicle movable. |
 
@@ -39,6 +39,6 @@ When v1 fits, edit `houses.json`, keep the ID, seed and refs, then save and reop
 ## Before a full pass
 
 - Review the sample from saved recipes at 1× and integer zoom. Check roof breaks, opening order, approach, parking void and planting gaps with labels hidden. Record any correction still living only in an export. Keep the accepted recipe version and unresolved evidence explicit.
-- Prefer improving the shared controls for recurring, verified differences. Prioritize independent porch and foundation controls, adjustable openings, roof sections and separate parking covers. Test new options with fictional fixtures, editor save and reopen, unchanged legacy recipes and four aligned renders. These are proposed extensions. Use the existing layered format until implemented.
+- Prefer improving the shared controls for recurring, verified differences. Independent porch and foundation controls, adjustable opening dimensions and custom roof sections remain proposed extensions. Test new options with fictional fixtures, editor save and reopen, unchanged legacy recipes and four aligned renders.
 - Reconcile the active study with any separate review gallery. Check source fingerprints, last subject, travel side, skipped intervals, duplicates across clips and next time **per source**. A cursor can be ahead of an unchecked roadside. Use `--from` for overlap after authorization. Do not advance it to the end of a sampled sheet.
 - Leave the study in `review` while discussing changes. Only an explicit continuation starts the full pass. Preserve the requested subject scope on continuation.

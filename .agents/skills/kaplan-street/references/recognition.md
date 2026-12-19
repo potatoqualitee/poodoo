@@ -2,6 +2,18 @@
 
 Read this on every conversion. Aim for the moment a local recognizes a corner before reading its name. Borrow the economy of Stardew Valley's pixel art. Draw original Poodoo Prairie objects on the existing grid. Spend the pixels on faithful shapes, relationships and signs of use. Do not increase resolution to fit more detail.
 
+## Refined Pass 1 benchmark
+
+Open the following **locally and read-only** from the project root. Keep the examples private. Do not copy their media, recipes or identifying details into a new study, tracked files or external tools.
+
+1. Open `review/main-street/index.html` offline. Select **Refined study** and compare the three daylight sprites with their source views. Toggle **Factory recipe** to see where presets lost the likeness. Judge against **Refined study**. Check how a roof break, the space below a canopy or the gap between plantings survives at native size.
+2. Read `review/main-street/pass-1-refinements/notes.md` and inspect the named layers and paint roles in `review/main-street/pass-1-refinements/objects.json`. Inspect the native PNGs in `generated-assets/main-street-v01/` across dawn, day, evening and night. The gallery's refined view also shows these exports. If the gallery cannot open, match the PNGs and saved crops using `review/main-street/checkpoint.json`.
+3. Use [$kaplan-art](../../kaplan-art/SKILL.md) for Liberty Rice Mill v03 and the local daylight house example. Apply [$kaplan-culture](../../kaplan-culture/SKILL.md) and [$art-restraint](../../art-restraint/SKILL.md). Keep the same pixel pitch, dark outer edges, quieter seams, grouped light and shadow, and open ground. For other subjects transfer that degree of fidelity to their own silhouettes, proportions and gaps.
+
+The new source determines what belongs. Leave obscured details unresolved even if the benchmark depicts a possible answer. When a preset loses a defining feature, author the geometry in [editable layers](objects.md). Keep the final artwork reproducible without hand-patching exports.
+
+These private files may be absent from another checkout. Use any available local counterparts and the written criteria above. Disclose a missing visual comparison in review notes and at handoff. Never claim a match to unseen work or substitute the factory preview as the standard.
+
 ## What to look for first
 
 Start with a wide view, then look for the clearest close views. Match the relative sizes and gaps. Count the openings, find the first fork in a tree, compare the height of a car hood with the nearest window. Fix the large shapes before adding surface marks. Preserve an odd feature that actually belongs there, even when a tidy replacement would be easier.
@@ -35,7 +47,7 @@ At native scale try a one- or two-pixel post, dark edge and restrained green bla
 
 ## Final visual test
 
-1. Compare the source and render at 1× with a 24 × 32 visitor as the scale reference. Use the same grid for sidewalk, post, wheel, roof and figure. Check at 2× or 3× with nearest-neighbor display. Keep the elevated gameplay camera even when the camera in the source tilts.
+1. Compare each export with its own source for likeness and the refined study for finish. Check all four lights at 1× and 2× nearest-neighbor zoom. Use a 24 × 32 visitor for scale and one grid for sidewalk, post, wheel, roof and figure. Keep the elevated gameplay camera even when the camera in the source tilts.
 2. Hide labels and signs. Does the shape and spacing identify this particular corner? Check one place where two objects overlap and one open area. If the result feels generic, move a post, change the roof span or re-cut the crown before adding texture.
 3. Switch signs back on. Check the entry, path and figure still read. At night, keep lamps behind nearer objects but move any *illustrative* glow that disappears behind a post. Keep doors, shadows, wheel contacts and roots registered across all four lights.
-4. Record the strongest match, the largest remaining mismatch, any approximation and what evidence would resolve it. Do not mark the result approved.
+4. On the second pass, correct the biggest visible loss in the recipe and recheck the result. If it already reads clearly, preserve the simpler version. Include a combined view when subjects share a frame. In the private review notes record the benchmark inspected, the strongest match, what changed or held up, and any remaining approximation or missing evidence. Do not mark the result approved.

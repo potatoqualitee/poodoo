@@ -1,4 +1,4 @@
 interface:
   display_name: "Kaplan Street Studio"
   short_description: "Recreate local streets and objects as editable pixel art"
-  default_prompt: "Use $kaplan-street on my local photo, video or folder. Recreate a distinctive group of street features at game scale and save a private four-lighting gallery before continuing."
+  default_prompt: "Use $kaplan-street on my local photo, video or folder. Match the refined Pass 1 standard and save an editable sample with a private four-light gallery for review."

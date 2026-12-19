@@ -11,6 +11,8 @@ For **H5 or playable terrain**, start with the [playable comparison](references/
 
 ## Before the first render
 
+For adjoining yards, draw a continuous grass base and distribute texture across the whole block. Avoid rectangular color fills or texture resets at parcel edges. Tie visible transitions to features such as shade, worn paths or planting beds. Check the lawn alone and the assembled street at native size and display width in daylight and night lighting. Fix any unexplained bands before delivery.
+
 Open [Liberty Rice Mill v03](../../../game/public/art/liberty-rice-mill.png) **as an image** and read the [visual standard](references/style.md). For homes or daylight streets also view `art-direction/approved-examples/kaplan-houses-daylight-v01.png` locally when available. Do this even if the request just says “make artwork”, adds a social card during publishing or names only the subject. Follow an explicit style change for that request.
 
 Separate **what to draw** from **how to draw it**. Keep the subject's proportions, pose and two or three identifying shapes. Use the mill's chunky steps, strong dark contours, grouped light and shadow and broad areas of uninterrupted color. Choose the weather and composition for this scene. The cover's sunset, fireflies and framing branches are specific to that picture.

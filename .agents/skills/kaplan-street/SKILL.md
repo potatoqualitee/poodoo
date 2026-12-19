@@ -1,6 +1,6 @@
 ---
 name: kaplan-street
-description: Convert specified local photos or footage into editable street scenery and a private four-light gallery. Check, revise or resume a saved street study. Use kaplan-place for alignment alone.
+description: Convert local photos or footage into editable street scenery at the refined Pass 1 standard with a private four-light gallery. Check, revise or resume a saved street study. Use kaplan-place for alignment alone.
 ---
 
 # Kaplan Street Studio
@@ -26,6 +26,10 @@ node .agents/skills/kaplan-street/scripts/street.mjs "videos/" --status
 
 A plain “continue” during an interrupted sample finishes the sample. Stop at review. A request to review, check, place or revise never starts a full pass. Hand placement to [$kaplan-place](../kaplan-place/SKILL.md).
 
+## Minimum artwork standard
+
+**Use the refined Main Street Pass 1 studies as the minimum quality standard for every subject.** Before drawing in a new session, including revisions and continuations, [inspect the benchmark](references/recognition.md#refined-pass-1-benchmark) alongside its source views. Use it again for the second artistic pass before delivery. This is a visual reference only. Leave its files, study and cursor untouched. Skip visual work for status, recipe validation or placement alone.
+
 ## Convert a group
 
 Read [recognition](references/recognition.md) and follow [$kaplan-art](../kaplan-art/SKILL.md) before drawing. The helper extracts images and renders your recipes. You interpret the evidence. Append options below to the same command **in place of** `--status`, using the actual IDs and times.
@@ -44,7 +48,7 @@ Read [recognition](references/recognition.md) and follow [$kaplan-art](../kaplan
 1. Compare overlapping frames. In `review.md` record anonymous source, times, saved views, observed identifying shapes, neighbors, travel direction, side, cross streets, uncertainties and duplicates. Keep sprite positions separate from geography. Folder order alone cannot establish adjacency.
 2. Use [layered objects](references/objects.md) for buildings, vegetation, vehicles, signs, infrastructure and scenes. For homes apply [$kaplan-houses](../kaplan-houses/SKILL.md) and [house refinements](references/house-refinements.md). Hold an obscured entry rather than invent a door. Use stable unused IDs and saved `p` references. If no subjects qualify, save `{"version":1,"objects":[]}`.
 3. Save notes and recipes, run `--check`, then advance only verified coverage. Render each group and the final state. A sheet starting at 0 with a third subject at 2 s and another unhandled subject in that frame resumes at 2 s, even though the sheet covers 4.5 s.
-4. Use [$kaplan-review](../kaplan-review/SKILL.md) and the [visual test](references/recognition.md#final-visual-test). Check all four lights at 1×, signs on and off where present, and a combined view for a shared frame. Revise the recipe, render again and verify the same saved recipe reproduces the reviewed art. Keep approvals and dependent skipped scenes intact.
+4. Give each candidate a second artistic pass using [$kaplan-review](../kaplan-review/SKILL.md) and the [visual test](references/recognition.md#final-visual-test). Compare the actual export with its source and the refined benchmark at 1× and 2×. Correct lost identifying shapes and generic preset details in the editable recipe. Render again and verify the saved JSON reproduces the final PNGs in all four lights. Keep approvals and dependent skipped scenes intact.
 
 ## Recover and hand off
 
