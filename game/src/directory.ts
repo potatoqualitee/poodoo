@@ -1,5 +1,6 @@
 import type { Entry } from './memorial-card';
 import { headstones, headstoneThumbnail } from './inscription';
+import { recordedAs, sourceLinks, textLine } from './survey-label';
 
 export type Memorial = { name: string; marker: number[]; stop: number[]; entry: Entry };
 type Survey = Record<string, Entry[]>;
@@ -35,7 +36,8 @@ export function setupDirectory(cards: Survey, preview: (entry: Entry, marker: nu
   const results = dialog.querySelector<HTMLElement>('#matches')!;
   const indexed = surveyDirectory(cards).map(person => ({
     person,
-    key: normalize([person.name, person.entry.inscription?.nickname, ...person.entry.matches.map(m => m.name)].join(' ')),
+    key: normalize([person.name, person.entry.inscription?.nickname, person.entry.survey, ...person.entry.also ?? [],
+      ...person.entry.matches.map(m => m.name)].join(' ')),
     hasMedia: hasPhotoAndObituary(person.entry),
     metres: 0,
   }));
@@ -51,6 +53,7 @@ export function setupDirectory(cards: Survey, preview: (entry: Entry, marker: nu
       const match = document.createElement('button');
       match.className = 'walk-to';
       match.textContent = 'Walk to ' + person.name;
+      if (person.entry.survey) match.append(textLine('recorded-as', recordedAs(person.entry)));
       const area = document.createElement('small');
       area.textContent = metres + ' m away';
       if (person.entry.matches.length) {
@@ -103,6 +106,8 @@ export function setupDirectory(cards: Survey, preview: (entry: Entry, marker: nu
         visit(person);
       };
       row.append(match);
+      // Links can't sit inside the walk button, so her sources get their own line.
+      if (person.entry.sources?.length) row.append(sourceLinks(person.entry));
       results.append(row);
     }
     if (matches.length > limit) {

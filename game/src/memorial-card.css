@@ -131,6 +131,11 @@ body:has(#arrival[open]) { overflow: hidden; }
 #arrival .stone-view .light { color: #eef0f5; text-shadow: 0 1px #10101980; }
 #arrival .stone-view .gold { color: #f0cd72; text-shadow: 0 1px #10101990; }
 #arrival .stone-title { margin: 14px var(--inset) 0; text-align: center; font-size: clamp(20px, 5vw, 26px); }
+#arrival .stone-caption { margin: 12px var(--inset) 0; text-align: center; color: #625743; font: 15px/1.4 system-ui, sans-serif; }
+#arrival .stone-caption strong { color: #24233a; font: 18px/1.3 Georgia, serif; }
+#arrival .stone-caption .name-sources { margin-top: 4px; font-size: 14px; }
+#arrival .stone-caption .survey-date { margin-top: 4px; font-size: 14px; font-style: italic; }
+#memorial-card .survey-date { margin-top: -4px; font-style: italic; }
 #arrival .headstone {
   display: block;
   position: relative;

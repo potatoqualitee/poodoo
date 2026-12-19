@@ -54,6 +54,8 @@ test('inspect a stone offline and dismiss the card', async ({page,context}, info
   await panel.evaluate(el => {
     for (const time of el.querySelectorAll('time')) time.textContent = 'January 1, 1900';
     for (const name of el.querySelectorAll('strong')) name.textContent = 'Sample Name';
+    for (const line of el.querySelectorAll('.recorded-as')) line.textContent = '(noted on the tombstone as Sample Name)';
+    for (const line of el.querySelectorAll('.survey-date')) line.textContent = 'The 1997 survey gives her death as January 1, 1900.';
     for (const line of el.querySelectorAll('small')) {
       if (line.textContent?.startsWith('Possible match')) line.textContent = 'Possible match · Sample Name';
     }
@@ -168,6 +170,73 @@ test('incomplete survey labels remain searchable without placeholder punctuation
     await search.fill(term);
     await expect(page.locator('#matches')).toHaveText('No matching names');
   }
+});
+
+type Recorded = {survey: string; birth: string | null; death: string | null; name: string; also?: string[]; sources: string[];
+  fixed?: {birth?: string; death?: string}};
+
+test('every restored own name belongs to exactly one survey entry', () => {
+  const directory: Record<string, {text: string; birth?: string; death?: string}[]> =
+    JSON.parse(readFileSync('world/holy-rosary-memorials.json', 'utf8'));
+  const own: Recorded[] = JSON.parse(readFileSync('world/holy-rosary-own-names.json', 'utf8'));
+  const entries = Object.values(directory).flat();
+  for (const person of own) {
+    expect(entries.filter(entry => entry.text.trim().replace(/\s+/g, ' ') === person.survey &&
+      (entry.birth ?? null) === person.birth && (entry.death ?? null) === person.death), person.survey).toHaveLength(1);
+    expect(person.sources.length && person.sources.every(url => url.startsWith('https://')), person.survey).toBeTruthy();
+    // A fixed date replaces a survey date that exists and differs, and cites the death index.
+    for (const [field, value] of Object.entries(person.fixed ?? {})) {
+      expect(/^\d{4}-\d\d-\d\d$/.test(value) && person[field as 'birth' | 'death'] && value !== person[field as 'birth' | 'death'],
+        person.survey).toBeTruthy();
+      expect(person.sources.some(url => url.includes('vitalrecords.sos.la.gov')), person.survey).toBe(true);
+    }
+  }
+});
+
+test('a woman recorded as Mrs. shows her own name and keeps the tombstone wording', async ({page}) => {
+  const recipes = JSON.parse(readFileSync('world/holy-rosary-headstones.json', 'utf8'));
+  const directory: Record<string, {text: string}[]> = JSON.parse(readFileSync('world/holy-rosary-memorials.json', 'utf8'));
+  const own: Recorded[] = JSON.parse(readFileSync('world/holy-rosary-own-names.json', 'utf8'));
+  // A restored woman alone on a reviewed stone, with another spelling on record.
+  const person = own.find(person => person.also?.length && Object.entries(directory).some(([key, entries]) =>
+    recipes[key] && entries.length === 1 && entries[0].text === person.survey))!;
+  await page.goto('/#holy-rosary');
+  await page.locator('#find-person').click();
+  const search = page.locator('#directory input[type=search]');
+  const row = page.locator('#matches > div', {has: page.locator('.walk-to', {hasText: 'Walk to ' + person.name})});
+  const surname = person.survey.split(' ').at(-1);
+  for (const term of [person.survey, person.name, `${person.also![0]} ${surname}`]) {
+    await search.fill(term);
+    await expect(row.locator('.recorded-as')).toHaveText(`(noted on the tombstone as ${person.survey})`);
+  }
+  await expect(row.locator('.name-sources a').first()).toHaveAttribute('href', person.sources[0]);
+  await row.locator('.preview-person').click();
+  const dialog = page.locator('#arrival');
+  // The stone keeps its carved wording; her own name and sources sit beneath it.
+  await expect(dialog.locator('#arrival-name')).toHaveText(person.survey);
+  const caption = dialog.locator('.stone-caption');
+  await expect(caption).toContainText(`${person.name} (noted on the tombstone as ${person.survey})`);
+  await expect(caption.locator('a')).toHaveCount(person.sources.length);
+  await expect(caption.locator('a').first()).toHaveAttribute('target', '_blank');
+});
+
+test('a date the survey miscopied is carved corrected, with the survey reading noted', async ({page}) => {
+  const recipes = JSON.parse(readFileSync('world/holy-rosary-headstones.json', 'utf8'));
+  const directory: Record<string, {text: string; birth?: string}[]> = JSON.parse(readFileSync('world/holy-rosary-memorials.json', 'utf8'));
+  const own: Recorded[] = JSON.parse(readFileSync('world/holy-rosary-own-names.json', 'utf8'));
+  const person = own.find(person => person.fixed?.death && Object.entries(directory).some(([key, entries]) =>
+    recipes[key] && entries.some(entry => entry.text === person.survey && entry.birth === person.birth)))!;
+  await page.goto('/#holy-rosary');
+  await page.locator('#find-person').click();
+  await page.locator('#directory input[type=search]').fill(person.survey);
+  await page.locator('#matches > div', {has: page.locator('.walk-to', {hasText: 'Walk to ' + person.name})})
+    .locator('.preview-person').click();
+  const dialog = page.locator('#arrival');
+  await expect(dialog.locator(`time[datetime="${person.fixed!.death}"]`)).toHaveCount(1);
+  await expect(dialog.locator(`time[datetime="${person.death}"]`)).toHaveCount(0);
+  const surveyDate = new Intl.DateTimeFormat('en-US', {dateStyle: 'long', timeZone: 'UTC'}).format(new Date(person.death!));
+  await expect(dialog.locator('.stone-caption .survey-date')).toHaveText(`The 1997 survey gives her death as ${surveyDate}.`);
+  await expect(dialog.locator('.stone-caption a', {hasText: 'Louisiana death index'})).toHaveCount(1);
 });
 
 test('email link highlights the selected grave on entry', async ({page}, info) => {

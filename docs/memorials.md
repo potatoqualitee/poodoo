@@ -125,6 +125,26 @@ In **Find a person**, select a portrait to preview the obituary or select
 the name to walk. **Walk to them** also starts a visit from the preview.
 The photo filter requires a portrait and obituary text on the same record.
 
+The survey records some women only as "Mrs." and a husband's name. The owner
+approved restoring 73 of their own names in the game, and they are listed in
+`world/holy-rosary-own-names.json`. Each record keeps the survey wording and
+dates it matches, her name as given, maiden and married surname in the survey's
+spelling, other spellings for search, whether the grave was unmarked and links
+to the public records that name her. The directory and card show her name, then
+"(noted on the tombstone as Mrs. …)", or "(listed in the 1997 survey as …)" for
+an unmarked grave, then those source links. A reviewed stone keeps
+the carved wording with her name beneath. The Vincent refresh never edits this
+file. A test fails if a record stops matching exactly one survey entry. The
+evidence for each name stays in the private research under `review/`.
+
+A record's `birth` and `death` stay as the survey copied them, because they
+identify her entry. Where the survey miscopied a date and Find a Grave and the
+[Louisiana death index](https://vitalrecords.sos.la.gov/Deaths/DataView.aspx?pid=57)
+agree on another, `fixed` holds that date and her sources cite the index. The
+game shows and carves the fixed date and notes the survey's reading beneath it.
+Add a fix only when both sources agree. The index covers deaths through 1975 and
+its ages can be a year or two off.
+
 The game imports the approved directory from `world/holy-rosary-memorials.json`
 on every build. The Site workflow tests the directory and offline reader before
 publishing to both hosts. Ordinary pushes need no manual export or deployment.

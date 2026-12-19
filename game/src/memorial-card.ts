@@ -1,5 +1,8 @@
-import { reportName, surveyLabel } from './survey-label';
+import {
+  longDate, ownName, recordedAs, reportName, sourceLinks, surveyDateNote, surveyLabel, textLine, type OwnName,
+} from './survey-label';
 import directory from '../../world/holy-rosary-memorials.json';
+import ownNames from '../../world/holy-rosary-own-names.json';
 import { stoneAt } from './cemetery';
 import { carvedStone, fitCarving, headstone, headstones, inscriptions, type Inscription } from './inscription';
 import './memorial-card.css';
@@ -9,9 +12,10 @@ type LifeDates = { birth?: string | null; death?: string | null };
 type Match = LifeDates & { name: string; url: string; photo?: string; obituary?: string };
 export type Entry = LifeDates & {
   text: string; surveyNote?: boolean; reported: boolean; matches: Match[]; inscription?: Inscription;
+  // The survey's "Mrs." wording when text holds her own name, other spellings for
+  // search, the public records her name comes from and any survey dates they correct.
+  survey?: string; unmarked?: boolean; also?: string[]; sources?: string[]; surveyDates?: LifeDates;
 };
-
-const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
 
 function lifeDates(record: LifeDates) {
   const dates = document.createElement('dl');
@@ -25,7 +29,7 @@ function lifeDates(record: LifeDates) {
     if (date && Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value) {
       const time = document.createElement('time');
       time.dateTime = value;
-      time.textContent = dateFormat.format(date);
+      time.textContent = longDate.format(date);
       detail.append(time);
     } else {
       detail.textContent = 'Unknown';
@@ -38,7 +42,7 @@ function lifeDates(record: LifeDates) {
 type Cards = Record<string, Entry[]>;
 export const cards: Cards = Object.fromEntries(
   Object.entries<Entry[]>(directory).map(([key, entries]) => [
-    key, entries.map(entry => ({ ...entry, ...surveyLabel(entry.text) })),
+    key, entries.map(entry => ({ ...entry, ...surveyLabel(entry.text), ...ownName(entry, ownNames as OwnName[]) })),
   ]),
 );
 for (const [key, inscription] of Object.entries(inscriptions)) {
@@ -52,11 +56,12 @@ function reportNames(key: string) {
   return (cards[key] ?? []).map(reportName);
 }
 
-// The people carved on a reviewed stone, in survey order.
+// The people carved on a reviewed stone, in survey order. The lettering keeps the
+// survey's wording, so a stone recorded as "Mrs. …" still reads that way.
 function carvedPeople(key: string) {
   return (cards[key] ?? []).filter(entry => reportName(entry)).map(entry => {
     const match = entry.matches[0];
-    return { name: reportName(entry), birth: entry.birth ?? match?.birth, death: entry.death ?? match?.death };
+    return { name: entry.survey ?? reportName(entry), birth: entry.birth ?? match?.birth, death: entry.death ?? match?.death };
   });
 }
 
@@ -73,6 +78,7 @@ export function renderCard(panel: HTMLElement, key: string, close: () => void, r
     const label = document.createElement(entry.surveyNote ? 'small' : 'strong');
     label.textContent = entry.text;
     record.append(label);
+    if (entry.survey) record.append(textLine('recorded-as', recordedAs(entry)), sourceLinks(entry));
     if (entry.inscription) {
       const nickname = document.createElement('small');
       nickname.textContent = '(' + entry.inscription.nickname + ')';
@@ -87,6 +93,7 @@ export function renderCard(panel: HTMLElement, key: string, close: () => void, r
       continue;
     }
     if (entry.birth && entry.death && !entry.matches.length) record.append(lifeDates(entry));
+    if (entry.surveyDates && !entry.matches.length) record.append(textLine('survey-date', surveyDateNote(entry)));
     if (!entry.reported) {
       const note = document.createElement('small');
       note.textContent = 'Burial unconfirmed';
@@ -231,6 +238,17 @@ export function setupArrival() {
         title.className = 'stone-title';
         title.textContent = entry.text;
         dialog.append(title);
+      }
+      // Under the carved "Mrs. …", name each woman whose own name is known.
+      for (const person of cards[key] ?? []) {
+        if (!person.survey) continue;
+        const caption = textLine('recorded-as stone-caption', recordedAs(person), 'div');
+        const name = document.createElement('strong');
+        name.textContent = person.text;
+        caption.prepend(name, ' ');
+        if (person.surveyDates) caption.append(textLine('survey-date', surveyDateNote(person), 'div'));
+        caption.append(sourceLinks(person, 'div'));
+        dialog.append(caption);
       }
     }
     for (const [index, match] of entry.matches.entries()) {
