@@ -1,6 +1,6 @@
 import { cemetery } from './cemetery';
 import grid from '../../world/generated/holy-rosary-tiles.json';
-import visitor from '../../art-direction/h3-lane-v03/visitor-24x32.png';
+import visitor from './visitor-walk.png';
 import { route, walkable } from './route';
 import { createHeights } from './heights';
 import { tree } from './oak-art';
@@ -15,7 +15,7 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
   const heights = createHeights();
   let active: false | 'rosary' | 'heights' = false;
   let previous = 0, generation = 0;
-  const held = new Set<string>();
+  const held = new Map<string, string>();
   const cell = 16;
   const out = document.querySelector<HTMLButtonElement>('#zoom-out')!;
   const closer = document.querySelector<HTMLButtonElement>('#zoom-in')!;
@@ -54,19 +54,39 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
   function frame(now: number, token: number) {
     if (!active || token !== generation) return;
     const dt = Math.min((now - previous) / 1000, .05); previous = now;
-    let dx = Number(held.has('right')) - Number(held.has('left'));
-    let dy = Number(held.has('down')) - Number(held.has('up'));
+    let dx = 0, dy = 0;
+    for (const direction of held.values()) {
+      if (direction === 'right') dx = 1;
+      if (direction === 'left') dx = -1;
+      if (direction === 'down') dy = 1;
+      if (direction === 'up') dy = -1;
+    }
+    // Use input signs for facing, actual travel for the stride.
+    if (dx && dy) facing = (dy > 0 ? 4 : 6) + (dx > 0 ? 1 : 0);
+    else if (dx) facing = dx < 0 ? 1 : 2;
+    else if (dy) facing = dy < 0 ? 3 : 0;
     const length = Math.hypot(dx, dy) || 1;
     dx *= 3 * dt / length; dy *= 3 * dt / length;
     if (active === 'heights') heights(ctx, dx * cell, dy * cell, drawVisitor);
     else rosary(dx, dy, 3*dt);
     requestAnimationFrame(time => frame(time, token));
   }
-  function drawVisitor(px: number, py: number) {
+  // Sheet rows face S, W, E, N, SW, SE, NW, NE. Advance after collision.
+  const directions = { rosary: 0, heights: 0 };
+  let facing = 0, distance = 0;
+  function drawVisitor(px: number, py: number, dx: number, dy: number) {
+    const moved = Math.hypot(dx, dy);
+    if (moved) {
+      distance = (distance + moved) % 20;
+    } else {
+      distance = 0;
+    }
+    const pose = moved ? (1 + Math.floor(distance / 5)) % 4 : 0;
     ctx.fillStyle = '#496c43'; ctx.fillRect(px - 7, py - 2, 14, 4);
-    if (image.complete && image.naturalWidth) ctx.drawImage(image, px - 12, py - 32);
+    if (image.complete && image.naturalWidth) ctx.drawImage(image, pose * 24, facing * 32, 24, 32, px - 12, py - 32, 24, 32);
   }
   function rosary(dx: number, dy: number, budget: number) {
+    const oldX = x, oldY = y;
     if (held.size) path = [];
     if (dx && walkable(x+dx,y)) x += dx;
     if (dy && walkable(x,y+dy)) y += dy;
@@ -82,6 +102,10 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
         y += (v-y)*budget/distance;
         break;
       }
+    }
+    if (!held.size && (x !== oldX || y !== oldY)) {
+      const angle = Math.atan2(y - oldY, x - oldX);
+      facing = [2, 5, 0, 4, 1, 6, 3, 7][(Math.round(angle / (Math.PI / 4)) + 8) % 8];
     }
     const left = x * cell - canvas.width / 2, top = y * cell - canvas.height / 2;
     ground(ctx, left, top, canvas.width, canvas.height);
@@ -100,10 +124,13 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
         ctx.fillRect(Math.round(path[i][0]*cell-left)-1,Math.round(path[i][1]*cell-top)-1,3,3);
       }
     }
-    objects.push({ depth: y * cell, draw: () => drawVisitor(canvas.width / 2, canvas.height / 2) });
+    objects.push({ depth: y * cell, draw: () => drawVisitor(canvas.width / 2, canvas.height / 2, (x-oldX)*cell, (y-oldY)*cell) });
     objects.sort((a, b) => a.depth - b.depth).forEach(object => object.draw());
   }
-  const key: Record<string, string> = { ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down', ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right' };
+  const keys: Record<string, string> = {
+    ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
+    ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
+  };
   document.addEventListener('keydown', e => {
     if (active === 'rosary' && !e.ctrlKey && !e.metaKey && !e.altKey &&
         ['-', '+', '=', '0'].includes(e.key)) {
@@ -111,21 +138,33 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
       if (!e.repeat) zoom(e.key === '0' ? -level : e.key === '-' ? 1 : -1);
       return;
     }
-    const direction = key[e.key];
-    if (active && direction) { e.preventDefault(); held.add(direction); }
+    const direction = keys[e.code];
+    if (!active || !direction || e.metaKey || e.ctrlKey || e.altKey) return;
+    e.preventDefault();
+    if (!e.repeat) held.set(e.code, direction);
   });
-  document.addEventListener('keyup', e => { const direction = key[e.key]; if (direction) held.delete(direction); });
+  document.addEventListener('keyup', e => held.delete(e.code));
   window.addEventListener('blur', () => { held.clear(); path = []; });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { held.clear(); path = []; } });
   document.querySelectorAll<HTMLButtonElement>('[data-direction]').forEach(button => {
-    const direction = button.dataset.direction!;
-    button.addEventListener('pointerdown', e => { e.preventDefault(); button.setPointerCapture(e.pointerId); held.add(direction); });
-    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(event, () => held.delete(direction));
+    button.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      button.setPointerCapture(e.pointerId);
+      held.set('touch' + e.pointerId, button.dataset.direction!);
+    });
+    const release = (e: PointerEvent) => held.delete('touch' + e.pointerId);
+    button.addEventListener('pointerup', release);
+    button.addEventListener('pointercancel', release);
+    button.addEventListener('lostpointercapture', release);
   });
   return (scene: typeof active) => {
     held.clear();
     path = [];
     if (active === scene) return;
+    if (active) directions[active] = facing;
     active = scene;
+    facing = scene ? directions[scene] : 0;
+    distance = 0;
     const token = ++generation;
     if (!scene) return;
     const home = scene === 'heights';

@@ -307,7 +307,8 @@ export function createHeights() {
   let x = 192, y = 218;
   let house: HTMLCanvasElement | undefined;
   let bareTree: HTMLCanvasElement | undefined;
-  return (ctx: Context, dx: number, dy: number, visitor: (x: number, y: number) => void) => {
+  return (ctx: Context, dx: number, dy: number, visitor: (x: number, y: number, dx: number, dy: number) => void) => {
+    const oldX = x, oldY = y;
     if (yardOpen(x + dx, y)) x += dx;
     if (yardOpen(x, y + dy)) y += dy;
     const left = Math.max(-84, Math.min(84, Math.round(x) - 192));
@@ -335,7 +336,7 @@ export function createHeights() {
     grass(ctx, root.x+4, root.y+2);
     if (y >= trampoline.y) drawTrampoline(ctx);
     for (const t of oaks) if (t.y <= y) oak(t);
-    visitor(Math.round(x), Math.round(y));
+    visitor(Math.round(x), Math.round(y), x - oldX, y - oldY);
     if (y < trampoline.y) drawTrampoline(ctx);
     if (y < root.y && Math.abs(x-root.x) < 68) {
       // Only soften branches where they actually cross the visitor.

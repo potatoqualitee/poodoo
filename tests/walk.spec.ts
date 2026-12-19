@@ -248,3 +248,39 @@ test('tap a lane to walk and stop', async ({page}, testInfo) => {
   await page.waitForTimeout(200);
   expect((await canvas.screenshot()).equals(after)).toBe(true);
 });
+
+test('diagonal facing stays steady and the newest opposite key wins', async ({ page }) => {
+  await page.clock.install();
+  await openWalk(page);
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  await page.evaluate(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>('#walk-canvas')!;
+    const ctx = canvas.getContext('2d')!;
+    ctx.drawImage = new Proxy(ctx.drawImage, {
+      apply(target, receiver, args) {
+        if (args.length === 9 && args[3] === 24 && args[4] === 32)
+          canvas.dataset.rows += String(args[2] / 32);
+        return Reflect.apply(target, receiver, args);
+      },
+    });
+  });
+  const check = async (row: number) => {
+    const canvas = page.locator('#walk-canvas');
+    await canvas.evaluate(el => el.setAttribute('data-rows', ''));
+    await page.clock.runFor(240);
+    const rows = await canvas.getAttribute('data-rows');
+    expect(rows!.length).toBeGreaterThan(5);
+    expect(new Set(rows)).toEqual(new Set([String(row)]));
+  };
+  await page.keyboard.down('w');
+  await page.keyboard.down('d');
+  await check(7);
+  await page.keyboard.down('s');
+  await page.keyboard.down('w'); // repeat must not reclaim priority
+  await check(5);
+  await page.keyboard.up('d');
+  await check(0);
+  await page.keyboard.up('s');
+  await check(3);
+  await page.keyboard.up('w');
+});
