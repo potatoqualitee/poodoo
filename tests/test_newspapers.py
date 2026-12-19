@@ -290,5 +290,16 @@ class BuildTests(unittest.TestCase):
         self.assertNotIn('newspapers', cards(self.root)['A-2-1'], 'the published directory never carries newspapers')
 
 
+class PublishTests(unittest.TestCase):
+    def test_only_published_people_go_public(self):
+        from scripts.survey_cards import published_newspapers
+        cite = [dict(id='np-1', url='https://vermilion.advantage-preservation.com/viewer/?fn=x')]
+        papers = {'1,2': [dict(text='Alma Example', reported=True, birth='1890-01-01', newspapers=cite),
+                          dict(text='Survey Only', reported=False, newspapers=cite)],
+                  '3,4': [dict(text='Clara Model', reported=True, newspapers=cite)]}
+        published = {'1,2': [dict(text='Alma Example', reported=True, matches=[])]}
+        self.assertEqual(published_newspapers(papers, published), {'1,2': [dict(text='Alma Example', newspapers=cite)]})
+
+
 if __name__ == '__main__':
     unittest.main()

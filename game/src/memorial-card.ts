@@ -3,6 +3,7 @@ import {
 } from './survey-label';
 import directory from '../../world/holy-rosary-memorials.json';
 import ownNames from '../../world/holy-rosary-own-names.json';
+import publishedPapers from '../../world/holy-rosary-newspapers.json';
 import { stoneAt } from './cemetery';
 import { carvedStone, fitCarving, headstone, headstones, inscriptions, type Inscription } from './inscription';
 import { renderSources, type Source } from './obituary-sources';
@@ -45,10 +46,11 @@ function lifeDates(record: LifeDates) {
   return dates;
 }
 type Cards = Record<string, Entry[]>;
-type Papers = Record<string, Omit<Entry, 'matches'>[]>;
-// Optional and ignored by git: newspaper links reach local builds only until publishing is approved.
+type Papers = Record<string, (Pick<Entry, 'text' | 'newspapers'> & Partial<Omit<Entry, 'matches'>>)[]>;
+// Published citations cover people the directory already names. A local research
+// export, ignored by git, replaces them with every verified citation.
 const papers: Papers = Object.values(import.meta.glob<Papers>('../../world/generated/newspaper-sources.json',
-  { eager: true, import: 'default' }))[0] ?? {};
+  { eager: true, import: 'default' }))[0] ?? publishedPapers;
 
 // Each survey line's citations join the same person on the stone; people known only
 // from the survey and newspapers are added to it.
@@ -58,7 +60,7 @@ function withNewspapers(key: string, entries: Entry[]): Entry[] {
     const i = extra.findIndex(paper => paper.text === entry.text);
     return i < 0 ? entry : { ...entry, newspapers: extra.splice(i, 1)[0].newspapers };
   });
-  return [...people, ...extra.map(paper => ({ ...paper, matches: [] }))];
+  return [...people, ...extra.map(paper => ({ reported: false, ...paper, matches: [] }))];
 }
 
 const published = directory as Cards;

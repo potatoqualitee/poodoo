@@ -149,13 +149,20 @@ def directory(folder, portraits=None, research=None):
 
 
 def newspaper_directory(folder):
-    """Each stone's people with verified newspaper citations, for local builds only."""
+    """Each stone's people with verified newspaper citations."""
     research = folder / 'holy-rosary-db' / 'memorial-research.sqlite'
     if not research.exists():
         return {}
     fields = ('text', 'reported', 'birth', 'death', 'newspapers')
     return {key: people for key, group in directory(folder, research=research).items()
             if (people := [{k: e[k] for k in fields if k in e} for e in group if e.get('newspapers')])}
+
+
+def published_newspapers(papers, published):
+    """Citations for people already in the published directory, joined by stone and name."""
+    return {key: people for key, group in papers.items()
+            if (people := [dict(text=e['text'], newspapers=e['newspapers']) for e in group
+                           if e['text'] in {p['text'] for p in published.get(key, [])}])}
 
 
 if __name__ == '__main__':
@@ -169,8 +176,13 @@ if __name__ == '__main__':
     matches = [m for group in output.values() for entry in group for m in entry['matches']]
     print(len(output), 'with estimates,', len(matches), 'links,',
           sum('photo' in m for m in matches), 'portraits')
-    # Ignored by git, so newspaper links reach local builds only until publishing is approved.
     papers = newspaper_directory(folder)
-    (ROOT/'world/generated/newspaper-sources.json').write_text(json.dumps(papers, separators=(',', ':')), encoding='utf8')
-    people = [entry for group in papers.values() for entry in group]
-    print(sum(len(e['newspapers']) for e in people), 'newspaper sources for', len(people), 'people')
+    if papers:
+        # Every person with citations, for local builds. Ignored by git.
+        (ROOT/'world/generated/newspaper-sources.json').write_text(json.dumps(papers, separators=(',', ':')), encoding='utf8')
+        # Only people the published directory already names go public.
+        public = published_newspapers(papers, json.loads((ROOT/'world/holy-rosary-memorials.json').read_text(encoding='utf8')))
+        (ROOT/'world/holy-rosary-newspapers.json').write_text(json.dumps(public, indent=1) + '\n', encoding='utf8')
+        for label, data in (('local', papers), ('published', public)):
+            people = [entry for group in data.values() for entry in group]
+            print(label + ':', sum(len(e['newspapers']) for e in people), 'newspaper sources for', len(people), 'people')

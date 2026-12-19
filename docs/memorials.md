@@ -203,12 +203,16 @@ and the game, replace `world/holy-rosary-memorials.json` with that candidate.
 Run `npm run check` and commit the reviewed snapshot. Keep the database,
 source exports, portrait cache and reconstruction files out of Git.
 
-To add verified newspaper links locally, build
+To add verified newspaper links, build
 `review/holy-rosary-db/memorial-research.sqlite` first (see below). The same
-command then also writes `world/generated/newspaper-sources.json`. That file is
-ignored by Git and never joins `world/holy-rosary-memorials.json`, so the daily
-Vincent refresh and published builds are unchanged. While it is present, local
-builds show each person's newspaper links.
+command then writes two files. `world/generated/newspaper-sources.json` is
+ignored by Git and holds every verified citation, including people known only
+from the survey and newspapers. `world/holy-rosary-newspapers.json` is tracked
+and published. It holds citations only for people that
+`world/holy-rosary-memorials.json` already names, joined by stone and name.
+Review its diff before committing. Neither file joins the directory itself, so
+the daily Vincent refresh is unchanged. Local builds use the ignored file when
+it is present.
 
 The paired layout groups aerial centres by axis within 1.5 m. The exporter
 maps each survey entry’s fractional position in the row to the corresponding
@@ -312,8 +316,7 @@ A verified notice that places the burial in another cemetery is listed in
 `reports/burial-place-conflicts.csv` and kept off the card until reviewed,
 because the stone, the Vincent link or the notice may be wrong.
 
-`survey_cards` writes only citation metadata for verified notices to
-`world/generated/newspaper-sources.json`:
+`survey_cards` writes only citation metadata for verified notices:
 publication, date, page, notice type, an archive viewer URL and
 continuation pages present in the cache. A second printing in the same
 issue (`copies` relation `same page` or `same issue, another page`) is
