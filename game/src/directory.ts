@@ -1,4 +1,5 @@
 import type { Entry } from './memorial-card';
+import { headstones, headstoneThumbnail } from './inscription';
 
 export type Memorial = { name: string; marker: number[]; stop: number[]; entry: Entry };
 type Survey = Record<string, Entry[]>;
@@ -61,14 +62,17 @@ export function setupDirectory(cards: Survey, preview: (entry: Entry, marker: nu
       const record = person.entry.matches.find(m => m.photo && m.obituary)
         ?? person.entry.matches.find(m => m.photo);
       const stone = person.entry.inscription;
-      if (record?.photo || stone) {
+      const key = person.marker.join(',');
+      const carved = headstones[key] ? key : undefined;
+      if (record?.photo || stone || carved) {
         const open = document.createElement('button');
         open.className = 'preview-person';
-        open.title = stone ? 'View headstone' : 'View photo and obituary';
+        open.title = stone || !record?.photo ? 'View headstone' : 'View photo and obituary';
         open.setAttribute('aria-label', open.title + ' for ' + person.name);
         open.setAttribute('aria-haspopup', 'dialog');
         open.onclick = () => {
-          const entry = record ? { ...person.entry, matches: [record] } : person.entry;
+          const entry = record?.photo ? { ...person.entry, matches: [record] }
+            : carved ? { ...person.entry, matches: [] } : person.entry;
           preview(entry, person.marker, () => {
             dialog.close();
             visit({ ...person, entry });
@@ -85,6 +89,12 @@ export function setupDirectory(cards: Survey, preview: (entry: Entry, marker: nu
           portrait.onerror = () => open.remove();
           portrait.src = 'data:image/jpeg;base64,' + record.photo;
           open.append(portrait);
+        } else if (carved) {
+          const thumbnail = new Image(66, 47);
+          thumbnail.alt = '';
+          thumbnail.className = 'headstone-preview';
+          thumbnail.src = headstoneThumbnail(carved);
+          open.append(thumbnail);
         }
         row.append(open);
       }

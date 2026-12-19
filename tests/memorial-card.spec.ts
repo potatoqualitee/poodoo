@@ -245,3 +245,30 @@ test('find an inscribed stone, walk to it and read the carving offline', async (
   await expect(carving).toBeVisible();
   await expect(dialog.locator('small')).toContainText(key);
 });
+
+test('a reviewed stone opens its drawn headstone with the directory name carved on it', async ({page}) => {
+  const recipes = JSON.parse(readFileSync('world/holy-rosary-headstones.json', 'utf8'));
+  const directory: Record<string, {text: string; reported: boolean; matches: unknown[]}[]> =
+    JSON.parse(readFileSync('world/holy-rosary-memorials.json', 'utf8'));
+  // A plainly named burial without an obituary, alone on a reviewed stone.
+  const [key, [entry]] = Object.entries(directory).find(([key, entries]) => recipes[key] &&
+    entries.length === 1 && entries[0].reported && !entries[0].matches.length &&
+    /^\p{Lu}\p{Ll}+( \p{Lu}\p{Ll}+)+$/u.test(entries[0].text))!;
+  await page.goto('/#holy-rosary');
+  await page.locator('#find-person').click();
+  await page.locator('#directory input[type=search]').fill(entry.text);
+  const preview = page.locator('#matches .preview-person:has(.headstone-preview)').first();
+  await expect.poll(() => preview.locator('img').evaluate((img: HTMLImageElement) =>
+    img.naturalWidth === 240 && img.offsetWidth === 66)).toBe(true);
+  await preview.click();
+  const dialog = page.locator('#arrival');
+  const stone = dialog.locator('.stone-view');
+  await expect(stone).toBeInViewport({ratio: 1});
+  await expect(stone.locator('canvas')).toHaveAttribute('aria-label', /headstone/);
+  expect(await dialog.locator('#arrival-name').textContent() === entry.text).toBe(true);
+  // Lettering stays on the stone's own panels.
+  expect(await stone.locator('.carving').evaluateAll(panels => panels.length > 0 && panels.every(el =>
+    el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1))).toBe(true);
+  await expect(dialog.locator('small')).toContainText(key);
+  await expect(dialog.getByRole('button', {name: 'Walk to them'})).toBeInViewport({ratio: 1});
+});

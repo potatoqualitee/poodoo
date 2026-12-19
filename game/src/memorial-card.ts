@@ -1,7 +1,7 @@
 import { reportName, surveyLabel } from './survey-label';
 import directory from '../../world/holy-rosary-memorials.json';
 import { stoneAt } from './cemetery';
-import { headstone, inscriptions, type Inscription } from './inscription';
+import { carvedStone, fitCarving, headstone, headstones, inscriptions, type Inscription } from './inscription';
 import './memorial-card.css';
 import { reportButton } from './correction';
 
@@ -50,6 +50,14 @@ type ReadEntry = (entry: Entry, marker: number[]) => void;
 
 function reportNames(key: string) {
   return (cards[key] ?? []).map(reportName);
+}
+
+// The people carved on a reviewed stone, in survey order.
+function carvedPeople(key: string) {
+  return (cards[key] ?? []).filter(entry => reportName(entry)).map(entry => {
+    const match = entry.matches[0];
+    return { name: reportName(entry), birth: entry.birth ?? match?.birth, death: entry.death ?? match?.death };
+  });
 }
 
 export function renderCard(panel: HTMLElement, key: string, close: () => void, read: ReadEntry) {
@@ -101,6 +109,19 @@ export function renderCard(panel: HTMLElement, key: string, close: () => void, r
       }
       record.append(action);
     }
+  }
+  const entries = cards[key] ?? [];
+  if (headstones[key] && !entries.some(entry => entry.inscription)) {
+    const view = document.createElement('button');
+    view.textContent = 'View headstone';
+    view.setAttribute('aria-haspopup', 'dialog');
+    view.onclick = () => {
+      close();
+      const first = entries.find(entry => reportName(entry)) ?? entries[0];
+      read(first ? { ...first, matches: [] } : { text: 'Headstone', reported: true, matches: [] },
+        key.split(',').map(Number));
+    };
+    panel.append(view);
   }
   panel.append(reportButton(key, reportNames(key), -1, close));
 }
@@ -181,11 +202,14 @@ export function setupArrival() {
   document.body.append(dialog);
 
   function show(entry: Entry, marker: number[], walk?: () => void) {
+    const key = marker.join(',');
+    const carved = !entry.inscription && !entry.matches.length && headstones[key];
+    const people = carved ? carvedPeople(key) : [];
     const actions = document.createElement('div');
     actions.className = 'reader-actions';
     if (walk) {
       const start = document.createElement('button');
-      start.textContent = 'Walk to them';
+      start.textContent = carved && !people.length ? 'Walk to this stone' : 'Walk to them';
       start.onclick = () => {
         dialog.close();
         walk();
@@ -199,6 +223,16 @@ export function setupArrival() {
     actions.append(close);
     dialog.replaceChildren();
     if (entry.inscription) dialog.append(headstone(entry.inscription));
+    else if (carved) {
+      dialog.append(carvedStone(key, people));
+      if (!people.length) {
+        const title = document.createElement('h2');
+        title.id = 'arrival-name';
+        title.className = 'stone-title';
+        title.textContent = entry.text;
+        dialog.append(title);
+      }
+    }
     for (const [index, match] of entry.matches.entries()) {
       const section = document.createElement('section');
       const header = document.createElement('header');
@@ -221,15 +255,16 @@ export function setupArrival() {
       dialog.append(section);
     }
     const note = document.createElement('small');
-    note.textContent = entry.inscription ? 'Holy Rosary · Stone ' + marker.join(',')
+    note.textContent = entry.inscription || !entry.matches.length ? 'Holy Rosary · Stone ' + key
       : entry.reported ? 'Possible match' : 'Possible match · Burial unconfirmed';
-    const key = marker.join(',');
     const selected = cards[key]?.findIndex(candidate =>
       candidate === entry || candidate.matches.includes(entry.matches[0]));
     note.append(reportButton(key, reportNames(key), selected));
     actions.prepend(note);
     dialog.append(actions);
     dialog.showModal();
+    const drawn = dialog.querySelector<HTMLElement>('.stone-view');
+    if (drawn) fitCarving(drawn);
     dialog.scrollTop = 0;
   }
   return { dialog, show };
