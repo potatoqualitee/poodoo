@@ -131,38 +131,31 @@ publishing to both hosts. Ordinary pushes need no manual export or deployment.
 
 ## Automatic Vincent updates
 
-The Windows task **Poodoo Prairie - Vincent memorials** runs hourly while
-the configured PC is available and the user is signed in. It checks the
-local JSON export and downloads Vincent’s feed once per local calendar day.
-A missed start runs when available. Run history and the next start are in
-Task Scheduler. The latest result is in `review/vincent-status.json`.
-Disable the task in Task Scheduler to pause automatic publishing.
+The **Vincent memorials** workflow runs daily at 10:23 UTC on GitHub.
+Use **Run workflow** on main to check the feed manually. The preview
+checkbox defaults to on. Clear it to publish changes. The workflow
+checks the entire Vincent feed, downloads new matched portraits and
+preserves the previous directory if an existing entry would be lost.
+Portrait keys identify cached CDN URLs. No raw survey, feed or database
+is included in the repository or uploaded as an artifact.
 
-The task runs `pythonw.exe -m scripts.refresh_vincent --online --publish`
-from this checkout with Python 3.11+, Git, ImageMagick and the existing
-GitHub sign-in. It reads `review/holros.txt` and an ignored
-`review/vincent-config.json` with three fields. `export` points to the
-local raw JSON, `extractor` points to the existing Vincent Python script
-with its `fetch_json(page)` function, and `extractor_sha256` pins the
-reviewed script. Keep the extractor and its credentials out of Git.
-Changing the extractor requires checking it and updating its hash locally.
+The main-only `memorials` environment holds the existing Vincent API
+credential in `VINCENT_TOKEN`. The two survey secrets `SURVEY_A` and
+`SURVEY_B` are the first 44,000 characters and remainder of the base64
+encoding of the LZMA-compressed survey bytes. `SURVEY_SHA` checks the
+original bytes with SHA-256. Rotate these through environment secrets.
+Keep secret values out of logs, command arguments and source files.
 
-To check manually without publishing, run
-`node scripts/python.mjs -m scripts.refresh_vincent --online --force`.
-The updater combines records by ID, preferring the newer file on overlap.
-It builds a disposable database, downloads missing matched thumbnails and
-saves changes privately in `review/vincent-candidate.json`. An unavailable
-feed falls back to the last complete download and retries next hour.
-A failed portrait download preserves an existing photo and retries the next day.
+Only changed directories are committed. The job pushes the single
+directory file without forcing and explicitly starts the Site workflow
+on main to test and deploy both hosts. If deployment fails, check the
+Site run before retrying. An obituary alone cannot locate a grave.
 
-Only published obituary matches for mapped entries are eligible for automatic
-publication. An obituary alone cannot establish a burial location. A missing
-existing match or a changed survey identity stops the update. The publisher
-requires main at the same commit as the remote and a clean directory file.
-It commits only the directory and pushes that commit to main, triggering the
-normal Site checks and deployments. An interrupted push retries on the next
-run unless the branches have diverged. Inspect nonzero task results locally
-before resolving a conflict. Do not force-push.
+GitHub runners cannot see local exports. For a local-only comparison
+run `node scripts/python.mjs -m scripts.refresh_vincent --online --force`
+in the configured Windows checkout. This uses the ignored local extractor
+configuration and leaves any candidate under `review/`. Keep the old
+scheduled task disabled while GitHub handles automatic publication.
 
 ## Manual research export
 

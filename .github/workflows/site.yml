@@ -1,6 +1,7 @@
 name: Site
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
@@ -33,7 +34,7 @@ jobs:
       - run: npm run check
       - run: node scripts/check-site.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         with:
           name: site
           path: game/dist/
@@ -41,7 +42,7 @@ jobs:
           retention-days: 1
 
   production:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10

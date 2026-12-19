@@ -1,0 +1,67 @@
+name: Vincent memorials
+
+on:
+  schedule:
+    - cron: '23 10 * * *'
+  workflow_dispatch:
+    inputs:
+      preview:
+        description: Check for changes without publishing
+        type: boolean
+        default: true
+
+concurrency:
+  group: vincent-memorials
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main' && github.repository == 'potatoqualitee/poodoo'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: memorials
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Prepare portrait conversion
+        run: |
+          if ! command -v magick && ! command -v convert; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends imagemagick
+          fi
+      - name: Test the importer on synthetic records
+        run: python -m unittest discover -s tests -p '*vincent.py'
+      - name: Match the complete feed against the survey
+        env:
+          SURVEY_A: ${{ secrets.SURVEY_A }}
+          SURVEY_B: ${{ secrets.SURVEY_B }}
+          SURVEY_SHA: ${{ secrets.SURVEY_SHA }}
+          VINCENT_TOKEN: ${{ secrets.VINCENT_TOKEN }}
+        run: python -m scripts.hosted_vincent
+      - name: Publish only a changed memorial directory
+        if: github.event_name == 'schedule' || !inputs.preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file=world/holy-rosary-memorials.json
+          if git diff --quiet -- "$file"; then
+            echo "Directory is current."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --only -m "Refresh matched Holy Rosary obituaries and portraits" -- "$file"
+          gh auth setup-git
+          git push origin HEAD:main
+          # Pushes by GITHUB_TOKEN need an explicit Site dispatch.
+          gh workflow run site.yml --ref main
