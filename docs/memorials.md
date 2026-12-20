@@ -291,16 +291,26 @@ what else was checked.
 | FamilySearch catalog, "Holy Rosary Catholic Cemetery records" | Opening the catalog requires a FamilySearch sign-in. Not checked. |
 | Louisiana death index | Covers deaths through 1975 only. |
 
-Two leads remain open. About one memorial in ten carries GPS coordinates on its
+About one memorial in ten carries GPS coordinates on its
 Find a Grave page, but the export leaves them out. Saving those pages by hand,
 as the search pages were saved, would give real positions, including for the
-named northern sections. Second, the Find a Grave headstone photos could be
-compared with the June 2022 panoramas. The export only says whether a memorial has
-a photo, so each photo would have to be saved by hand. For now the family names
-read in the panorama review place 5 later burials on 4 stones. A December 2026 pass read
-267 stones seen face-on within 15 m at full resolution. Full names and dates place
-7 more later burials, one of them moved off its row estimate. Most legible stones
-belong to people already in the survey.
+named northern sections. The panorama review places five later burials by
+family name on four stones. A December 2026 pass reviewed 267 stones seen
+face-on within 15 m at full resolution. Seven later burials matched by name
+and dates, including one previously placed by row. The directory now contains
+407 row estimates and 12 matches to reviewed stones.
+
+## Grave photos and placement
+
+Use only locally supplied photographs. Never automate requests for Find a Grave
+pages or photos. Photos can clarify what a monument looks like. They do not
+establish a plot location or identify other people on a shared card.
+
+The [headstone guide](../.agents/skills/kaplan-cemetery/references/headstones.md#grave-photo-review)
+describes the controlled drawing vocabulary. The renderer applies anonymous
+appearance details after placement. The placement generator continues to use
+the panorama recipes for occupied plots and shared monuments. A photo review
+alone must leave the entire burial directory unchanged.
 
 ## Automatic Vincent updates
 

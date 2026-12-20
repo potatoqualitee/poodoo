@@ -61,6 +61,22 @@ Two recurring Holy Rosary designs are recognised from the notes and saved as voc
 
 When a new design keeps recurring in notes, add a shape or glyph for it and a rule here instead of drawing it once.
 
+## Grave photo review
+
+Use only locally supplied photos. Never fetch Find a Grave pages or photos
+automatically. Keep images, sheets, names, notes, identifiers and links private.
+When photos show different monuments, leave the identification unresolved.
+
+Record the visible appearance in the same controlled vocabulary in the private
+`catalog-findagrave/` folder beside the panorama catalog. At equal confidence a
+close photo wins for appearance. Only the panorama review can establish the end
+of the slab or a shared monument. Keep hand-drawn inscriptions intact.
+
+Run `python scripts/headstone_recipes.py --test` before rebuilding. The panorama
+recipes stay in `world/holy-rosary-headstones.json`. The renderer alone applies
+`world/holy-rosary-marker-details.json`. Check that regenerating the directory
+preserves every placement and source link before publishing.
+
 The catalog's `surname` also matches later Find a Grave burials to their stone, by family name only, when the run of `scripts/findagrave.py` finds the private catalog. The rules are in the [memorials guide](../../../../docs/memorials.md#find-a-grave-memorials). The surname itself stays out of tracked files: the card shows the Find a Grave name.
 
 Name and date lettering comes from the existing directory at draw time. A stone recorded with two panels and one directory name leaves the second panel blank. Never fill it from a guess, an obituary or a photo.

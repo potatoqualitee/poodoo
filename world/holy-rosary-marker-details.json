@@ -1,0 +1,20 @@
+{
+"1008,660": {"shape":"tablet","stone":"light-gray","finish":"sawn","base":"sawn","baseStone":"concrete","height":"low","lettering":"dark"},
+"1008,674": {"shape":"bevel","stone":"black","finish":"polished","base":"rough","baseStone":"gray","width":"wide","height":"low","motifs":[["fish","top-right"],["roses","bottom"],["cross","bottom"]],"photo":1,"lettering":"light","extras":["figurine"],"tomb":"slab","tombStone":"white"},
+"1008,748": {"shape":"tablet","stone":"light-gray","finish":"sawn","height":"low","motifs":[["cross","top"]],"lettering":"dark","vases":"center","vaseStone":"white","extras":["flag"],"tomb":"coffin","tombStone":"concrete"},
+"1009,708": {"shape":"tablet","stone":"light-gray","finish":"sawn","height":"low","motifs":[["cross","top"]],"lettering":"dark","tomb":"slab","tombStone":"white"},
+"1009,771": {"shape":"serpentine","stone":"light-gray","finish":"rough","width":"wide","panels":2,"motifs":[["roses","top-left"],["roses","top-right"],["cross","center"]],"lettering":"dark","tomb":"slab","tombStone":"light-gray"},
+"1009,784": {"shape":"serpentine","stone":"light-gray","finish":"rough","width":"wide","panels":2,"motifs":[["roses","top-left"],["roses","top-right"],["cross","center"]],"lettering":"dark","tomb":"slab","tombStone":"light-gray"},
+"1009,1065": {"shape":"double","stone":"light-gray","finish":"rough","base":"rough","baseStone":"gray","width":"wide","panels":2,"motifs":[["praying-hands","both"],["roses","both"]],"lettering":"dark","vases":"center","vaseStone":"light-gray","flowers":["purple","white"],"tomb":"ledger","tombStone":"gray"},
+"1010,808": {"shape":"tablet","stone":"light-gray","finish":"sawn","height":"low","motifs":[["cross","top"]],"lettering":"dark","tomb":"coffin","tombStone":"concrete"},
+"1010,880": {"shape":"segment","stone":"light-gray","finish":"rough","motifs":[["roses","both"],["cross","center"]],"lettering":"dark","vases":"right","vaseStone":"light-gray","flowers":["pink","yellow"],"tomb":"slab","tombStone":"light-gray"},
+"1011,895": {"shape":"serpentine","stone":"light-gray","finish":"rough","width":"wide","panels":2,"motifs":[["roses","both"],["cross","center"]],"lettering":"dark","vases":"right","vaseStone":"light-gray","flowers":["white"],"tomb":"ledger","tombStone":"gray"},
+"1011,1013": {"shape":"flat","stone":"dark-gray","finish":"rough","height":"low","motifs":[["cross","top-left"]],"lettering":"dark","tomb":"slab","tombStone":"white"},
+"1012,590": {"shape":"tablet","stone":"light-gray","finish":"rough","motifs":[["cross","left"]],"lettering":"dark","tomb":"barrel","tombStone":"concrete"},
+"1012,936": {"shape":"tablet","stone":"light-gray","finish":"rough","height":"low","lettering":"dark","flowers":["pink","orange"],"tomb":"ledger","tombStone":"gray"},
+"1012,953": {"shape":"tablet","stone":"light-gray","finish":"rough","height":"low","lettering":"dark","flowers":["pink","orange"],"tomb":"ledger","tombStone":"gray"},
+"1012,976": {"shape":"tablet","stone":"light-gray","finish":"rough","motifs":[["cross","left"],["bible","center"]],"lettering":"dark","tomb":"ledger","tombStone":"gray"},
+"1012,994": {"shape":"tablet","stone":"light-gray","finish":"rough","motifs":[["cross","left"],["bible","center"]],"lettering":"dark","tomb":"ledger","tombStone":"gray"},
+"1012,1052": {"shape":"double","stone":"light-gray","finish":"rough","base":"rough","baseStone":"gray","width":"wide","panels":2,"motifs":[["praying-hands","both"],["roses","both"]],"lettering":"dark","vases":"center","vaseStone":"light-gray","flowers":["purple","white"],"tomb":"ledger","tombStone":"gray"},
+"1012,1450": {"shape":"tablet","stone":"light-gray","finish":"rough","height":"low","motifs":[["cross","left"],["rose","left"]],"lettering":"dark","extras":["planter"],"tomb":"ledger","tombStone":"gray"}
+}

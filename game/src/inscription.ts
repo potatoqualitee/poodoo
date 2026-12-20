@@ -1,5 +1,6 @@
 import records from '../../world/holy-rosary-inscriptions.json' with { type: 'json' };
 import recipes from '../../world/holy-rosary-headstones.json' with { type: 'json' };
+import details from '../../world/holy-rosary-marker-details.json' with { type: 'json' };
 import corrections from '../../world/holy-rosary-corrections.json' with { type: 'json' };
 import { drawHeadstone, type Headstone } from './headstone-art';
 
@@ -40,7 +41,7 @@ export function headstone(stone: Inscription) {
 
 // Every other reviewed stone is drawn from a street-view recipe. The names and
 // dates come from the directory, so only the stone's appearance is recorded.
-export const headstones: Record<string, Headstone> = { ...recipes as unknown as Record<string, Headstone> };
+export const headstones = { ...recipes, ...details } as unknown as Record<string, Headstone>;
 // A recipe reviewed on a stone the imagery corrections rebuilt follows that
 // marker to its new key, along with the partner of a shared monument.
 const renamed = new Map(Object.entries(corrections.headstones.moved).map(([to, from]) => [from, to]));

@@ -374,6 +374,8 @@ export function setupArrival() {
         name.textContent = person.text;
         caption.prepend(name, ' ');
         if (person.stone) caption.append(textLine('findagrave', person.stone === 'name' ? nameEvidence : surnameEvidence, 'div'));
+        else if (person.findagrave) caption.append(textLine('findagrave',
+          `Find a Grave lists ${person.findagrave}. Which stone is an estimate.`, 'div'));
         if (person.surveyDates) caption.append(textLine('survey-date', surveyDateNote(person), 'div'));
         caption.append(sourceLinks(person, 'div'));
         dialog.append(caption);

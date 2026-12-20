@@ -633,6 +633,21 @@ test('source links open in a new tab without moving the visitor', async ({page, 
   await expect(reader).toBeHidden();
 });
 
+test('a close-up drawing leaves a row estimate at its original key and labels it', async ({page}) => {
+  const {stones: later} = JSON.parse(readFileSync('world/holy-rosary-findagrave.json', 'utf8'));
+  const [person] = later['1012,1450'];
+  expect(person.findagrave).toBe('Section A, Row 10');
+  expect(person.stone).toBeUndefined();
+  await page.goto('/#holy-rosary');
+  await page.locator('#find-person').click();
+  await page.locator('#directory input[type=search]').fill(person.text);
+  await page.locator('#matches .preview-person').click();
+  const reader = page.locator('#arrival');
+  await expect(reader.locator('.stone-view')).toBeVisible();
+  await expect(reader.locator('.reader-actions')).toContainText('1012,1450');
+  await expect(reader.locator('.stone-caption .findagrave')).toContainText('Which stone is an estimate.');
+});
+
 test('an estimated row with no surviving mapped slab is labeled before and after walking', async ({page}) => {
   const {stones: later} = JSON.parse(readFileSync('world/holy-rosary-findagrave.json', 'utf8'));
   const person = later['1262,726'][0];

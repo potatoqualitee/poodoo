@@ -1,8 +1,9 @@
 """Turn the private Holy Rosary headstone review into anonymous drawing recipes.
 
 Reads review/holy-rosary-headstones/catalog/*.jsonl, written while reviewing the
-June 2022 panoramas, and writes world/holy-rosary-headstones.json: stone key to
-the shape, stone, carvings and decorations the game draws. Surnames, notes and
+June 2022 panoramas, and catalog-findagrave/*.jsonl, written from Find a Grave
+grave photos. Only panorama recipes feed placement. Close views supply a
+separate set of appearance overrides for the renderer. Surnames, notes and
 image references stay in review/. Run from the project root, or use --test with
 no private files.
 """
@@ -12,12 +13,16 @@ import sys
 from pathlib import Path
 
 catalog = Path("review/holy-rosary-headstones/catalog")
+# Close views from Find a Grave grave photos, matched to a stone through the
+# memorial linked to its directory entry.
+photo_catalog = Path("review/holy-rosary-headstones/catalog-findagrave")
 # Panoramas whose plot brackets were found off after review, with the batches
 # that corrected for it: {"36": {"offset": "...", "corrected": ["B08"]}}.
 # Optional "beyond" (metres) and "looking" ("E" or "W") limit it to those views.
 checks_file = Path("review/holy-rosary-headstones/pose-checks.json")
 plan_file = Path("review/holy-rosary-headstones/plan.json")
 output = Path("world/holy-rosary-headstones.json")
+appearance_output = Path("world/holy-rosary-marker-details.json")
 
 colours = {"concrete", "white", "light-gray", "gray", "blue-gray", "dark-gray", "black",
            "pink", "red", "mahogany", "brown", "tan", "bronze"}
@@ -78,7 +83,10 @@ trust = {"high": 2, "medium": 1}
 
 
 def rank(row):
-    return trust.get(row.get("confidence"), 0), views.get(row.get("visible"), 0)
+    # A grave photo is taken at the stone, so it outranks a panorama view of
+    # the same confidence.
+    close = 1 if row.get("source") == "findagrave" else 0
+    return trust.get(row.get("confidence"), 0), close, views.get(row.get("visible"), 0)
 
 
 def recipe(row):
@@ -184,6 +192,23 @@ def merge(rows, stones, checks=None, views=None):
     return {key: best[key][1] for key in sorted(best, key=lambda k: tuple(map(int, k.split(","))))}
 
 
+def layers(panoramas, photos, stones, checks=None, views=None):
+    """Keep row availability, compass ends and shared plots independent of photos."""
+    base = merge(panoramas, stones, checks, views)
+    close = [dict(row, source="findagrave", end=None) for row in photos]
+    combined = merge(panoramas + close, stones, checks, views)
+    details = {}
+    for key, drawing in combined.items():
+        original = base.get(key, {})
+        for field in ("end", "shared"):
+            drawing.pop(field, None)
+            if field in original:
+                drawing[field] = original[field]
+        if drawing != original:
+            details[key] = drawing
+    return base, details
+
+
 def read(folder):
     rows = []
     for path in sorted(folder.glob("*.jsonl")):
@@ -250,12 +275,31 @@ def test():
         {"key": "61,3", "confidence": "high", "visible": "face", "marker": "tablet", "pano": 8, "batch": "B01"},
         {"key": "61,4", "confidence": "high", "visible": "face", "marker": "tablet", "pano": 8, "batch": "B01"},
     ]
+    rows += [
+        {"key": "80,1", "confidence": "high", "visible": "face", "marker": "tablet", "end": "W", "pano": 3},
+        {"key": "80,1", "confidence": "high", "visible": "face", "marker": "serpentine", "end": "E",
+         "source": "findagrave", "finish": "rough", "notes": "PRIVATE photo note"},
+        {"key": "80,2", "confidence": "high", "visible": "face", "marker": "tablet", "end": "W", "pano": 3},
+        {"key": "80,2", "confidence": "low", "visible": "face", "marker": "cross", "source": "findagrave"},
+        {"key": "80,3", "confidence": "medium", "visible": "face", "marker": "heart", "source": "findagrave",
+         "end": "E", "surname": "PRIVATE", "file": "PRIVATE.jpg", "url": "https://example.invalid/PRIVATE",
+         "memorial_id": "PRIVATE", "flowers": ["PRIVATE"], "extras": ["PRIVATE"]},
+    ]
     views = {("61,1", 7): {"d": 12, "from": 270}, ("61,2", 7): {"d": 20, "from": 270},
              ("61,3", 8): {"d": 12, "from": 270}, ("61,4", 8): {"d": 12, "from": 90}}
-    out = merge(rows, {"1,2", "3,4", "5,6", "7,8", "8,8", "20,30", "20,16", "40,30", "40,44", "50,50", "50,60",
+    base, details = layers([r for r in rows if r.get("source") != "findagrave"],
+                       [r for r in rows if r.get("source") == "findagrave"],
+                       {"1,2", "3,4", "5,6", "7,8", "8,8", "20,30", "20,16", "40,30", "40,44", "50,50", "50,60",
                        "60,1", "60,2", "60,3", "60,4", "70,10", "74,12", "45,10", "45,20", "45,30",
-                       "61,1", "61,2", "61,3", "61,4"},
+                       "61,1", "61,2", "61,3", "61,4", "80,1", "80,2", "80,3"},
                 {"9": {"corrected": ["B02"]}, "7": {"beyond": 18}, "8": {"looking": "E"}}, views)
+    assert "80,3" not in base and base["80,1"]["shape"] == "tablet"
+    assert "PRIVATE" not in json.dumps(details)
+    out = {**base, **details}
+    # A grave photo outranks the panorama and keeps its end; a low photo does not.
+    assert out.pop("80,1") == {"shape": "serpentine", "stone": "gray", "finish": "rough", "end": "W"}, out
+    assert out.pop("80,2") == {"shape": "tablet", "stone": "gray", "end": "W"}, out
+    assert out.pop("80,3") == {"shape": "heart", "stone": "gray"}, out
     # A far view and an east-looking view from a flagged camera are dropped.
     assert out.pop("61,1") and "61,2" not in out and "61,3" not in out and out.pop("61,4"), out
     assert out.pop("45,10") == {"shape": "cross", "stone": "gray"}, out
@@ -284,6 +328,8 @@ def main(argv):
     drawn = json.loads(Path("world/holy-rosary-inscriptions.json").read_text(encoding="utf-8"))
     stones = {f"{row[0]},{row[1]}" for row in scene["stones"]} - set(drawn)
     rows = read(catalog)
+    if not rows:
+        raise SystemExit("No panorama catalog. Existing recipes left unchanged.")
     checks = json.loads(checks_file.read_text(encoding="utf-8")) if checks_file.exists() else {}
     views = {}
     if plan_file.exists():
@@ -291,8 +337,10 @@ def main(argv):
             for stone in sheet["stones"]:
                 for v in stone["views"]:
                     views[(stone["key"], v["n"])] = v
-    recipes = merge(rows, stones, checks, views)
+    recipes, details = layers(rows, read(photo_catalog), stones, checks, views)
     write(recipes, output)
+    if photo_catalog.is_dir():
+        write(details, appearance_output)
     shapes_seen = {}
     for r in recipes.values():
         shapes_seen[r["shape"]] = shapes_seen.get(r["shape"], 0) + 1
