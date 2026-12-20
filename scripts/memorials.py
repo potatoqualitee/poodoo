@@ -21,7 +21,8 @@ else:
 REVIEW = Path(__file__).resolve().parents[1] / "review"
 FIELDS = "id,first_name,last_name,maiden_name,birth,death,section,row,plot".split(",")
 MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
-DATE = re.compile(r"\b([A-Za-z]{3,9})\.?\s*(\d{1,2}),?\s+(\d{4})\b")
+# The transcription sometimes doubles the period or writes "4,1970" and "4. 1970".
+DATE = re.compile(r"\b([A-Za-z]{3,9})\.{0,2}\s*(\d{1,2})(?:,\s*|\.\s+|,?\s+)(\d{4})\b")
 SITE = r"holy rosary (?:roman )?(?:catholic )?(?:church )?(?:cemetery|cemetary|mausoleum)\b"
 
 

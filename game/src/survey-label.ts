@@ -55,6 +55,14 @@ export function recordLinks(entry: SurveyEntry, links: RecordLinks[]) {
   return found ? { sources: found.sources } : {};
 }
 
+// A date the survey miscopied for someone else, from world/holy-rosary-date-fixes.json:
+// Find a Grave and the Louisiana death index agree on it, or the headstone photo after 1975.
+export type DateFix = SurveyRecord & { fixed: { birth?: string; death?: string }; sources: string[] };
+export function dateFix(entry: SurveyEntry, fixes: DateFix[]) {
+  const found = recordFor(entry, fixes);
+  return found ? { ...found.fixed, surveyDates: { birth: found.birth, death: found.death }, sources: found.sources } : {};
+}
+
 export function ownName(entry: SurveyEntry, names: OwnName[]) {
   const own = recordFor(entry, names);
   if (!own) return {};
@@ -65,10 +73,12 @@ export function ownName(entry: SurveyEntry, names: OwnName[]) {
 export const longDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
 
 // "The 1997 survey gives her death as February 4, 1949." for each date it miscopied.
-export function surveyDateNote(entry: SurveyDates & { surveyDates?: SurveyDates }) {
+// A restored own name is hers; anyone else's note reads "the birth".
+export function surveyDateNote(entry: SurveyDates & { surveyDates?: SurveyDates; survey?: string }) {
+  const whose = entry.survey ? 'her' : 'the';
   const notes = (['birth', 'death'] as const).flatMap(field => {
     const surveyed = entry.surveyDates?.[field];
-    return surveyed && surveyed !== entry[field] ? [`her ${field} as ${longDate.format(new Date(surveyed))}`] : [];
+    return surveyed && surveyed !== entry[field] ? [`${whose} ${field} as ${longDate.format(new Date(surveyed))}`] : [];
   });
   return notes.length ? `The 1997 survey gives ${notes.join(' and ')}.` : '';
 }

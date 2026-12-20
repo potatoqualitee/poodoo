@@ -21,6 +21,15 @@ class MemorialTests(unittest.TestCase):
                                                  "city": "Kaplan"}]}), "Kaplan cemetery service")
         self.assertEqual(survey_entry("E        +    Test    Fictional    1930")[:3], ("E", None, 1))
 
+    def test_survey_date_typing(self):
+        # The transcription doubles a period, drops the space after a comma or types a period for it.
+        for first, second in [("Jul.. 2, 1901", "Mar. 4, 1970"), ("Jul. 2, 1901", "Mar. 4,1970"),
+                              ("Jul. 2, 1901", "Mar. 4. 1970"), ("Jul. 2, 1901", "Mar 4. 1970")]:
+            line = f"A    1    +    Example    Sample          {first}    {second}"
+            self.assertEqual(survey_entry(line)[5:], ("1901-07-02", "1970-03-04"), line)
+        self.assertEqual(survey_entry("C    1    +     Example Jr.    Sample Ray Jul.. 2, 1967    Jul. 16,  1967")[3:],
+                         ("Sample", "Example Jr.", "1967-07-02", "1967-07-16"))
+
     def test_refresh(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)

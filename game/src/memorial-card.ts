@@ -1,11 +1,12 @@
 import {
-  longDate, ownName, recordedAs, recordLinks, reportName, sourceLinks, surveyDateNote, surveyLabel, textLine,
-  type OwnName, type RecordLinks,
+  dateFix, longDate, ownName, recordedAs, recordLinks, reportName, sourceLinks, surveyDateNote, surveyLabel, textLine,
+  type DateFix, type OwnName, type RecordLinks,
 } from './survey-label';
 import directory from '../../world/holy-rosary-memorials.json';
 import ownNames from '../../world/holy-rosary-own-names.json';
 import newspapers from '../../world/holy-rosary-newspapers.json';
 import links from '../../world/holy-rosary-record-links.json';
+import dateFixes from '../../world/holy-rosary-date-fixes.json';
 import { stoneNear } from './cemetery';
 import { carvedStone, fitCarving, headstone, headstones, inscriptions, type Inscription } from './inscription';
 import { renderSources, type Source } from './obituary-sources';
@@ -68,7 +69,7 @@ export const cards: Cards = Object.fromEntries(
   [...new Set([...Object.keys(published), ...Object.keys(papers)])].map(key => [
     key, withNewspapers(key, published[key] ?? [])
       .map(entry => ({ ...entry, ...surveyLabel(entry.text), ...recordLinks(entry, links as RecordLinks[]),
-        ...ownName(entry, ownNames as OwnName[]) })),
+        ...dateFix(entry, dateFixes as DateFix[]), ...ownName(entry, ownNames as OwnName[]) })),
   ]),
 );
 for (const [key, inscription] of Object.entries(inscriptions)) {

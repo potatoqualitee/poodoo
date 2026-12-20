@@ -173,6 +173,15 @@ game shows and carves the fixed date and notes the survey's reading beneath it.
 Add a fix only when both sources agree. The index covers deaths through 1975 and
 its ages can be a year or two off.
 
+Anyone else's miscopied date goes in `world/holy-rosary-date-fixes.json` the same
+way: the survey wording and dates that identify the entry, `fixed`, the public
+records and a short `evidence` note. Find a Grave and the death index must agree.
+For a death after 1975, which the index does not cover, a Find a Grave headstone
+photo that shows the date can stand in for it. The card shows the fixed date,
+notes the survey's reading as "the birth" or "the death" and links the records.
+A test fails if a fix stops matching exactly one survey entry, or if anyone in
+the directory still dies before they were born.
+
 The other people on those stones link to their own Find a Grave memorials,
 listed in `world/holy-rosary-record-links.json` with the survey wording and
 dates they match. A link is added only when her memorial lists the person as

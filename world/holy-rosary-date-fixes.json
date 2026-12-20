@@ -1,0 +1,67 @@
+[
+ {
+  "survey": "Oledia Trahan",
+  "birth": "1980-12-19",
+  "death": "1972-11-26",
+  "fixed": {"birth": "1880-12-19"},
+  "evidence": "Find a Grave gives 19 Dec 1880. The death index lists Olidia Trahan Duhon, Vermilion, 26 Nov 1972, age 91.",
+  "sources": [
+   "https://www.findagrave.com/memorial/189899089",
+   "https://vitalrecords.sos.la.gov/Deaths/DataView.aspx?pid=57"
+  ]
+ },
+ {
+  "survey": "Evelyn Dupuy",
+  "birth": "1984-07-11",
+  "death": "1973-02-20",
+  "fixed": {"birth": "1894-07-11"},
+  "evidence": "Find a Grave gives 11 Jul 1894. The death index lists Evelyn Dupuy, Rapides, 20 Feb 1973, age 78.",
+  "sources": [
+   "https://www.findagrave.com/memorial/190283201",
+   "https://vitalrecords.sos.la.gov/Deaths/DataView.aspx?pid=57"
+  ]
+ },
+ {
+  "survey": "Agnes Hebert Fontenot",
+  "birth": "1910-01-21",
+  "death": "1882-08-15",
+  "fixed": {"death": "1982-08-15"},
+  "evidence": "Find a Grave gives 15 Aug 1982 and its headstone photo reads DIED AUG. 15, 1982. The death index ends in 1975.",
+  "sources": [
+   "https://www.findagrave.com/memorial/192162951"
+  ]
+ },
+ {
+  "survey": "Odea Pierre Toups",
+  "birth": "1985-06-28",
+  "death": "1963-05-11",
+  "fixed": {"birth": "1885-06-28"},
+  "evidence": "Find a Grave gives 28 Jun 1885. The death index lists Oday Toups, Vermilion, 11 May 1963, age 77.",
+  "sources": [
+   "https://www.findagrave.com/memorial/192604798",
+   "https://vitalrecords.sos.la.gov/Deaths/DataView.aspx?pid=57"
+  ]
+ },
+ {
+  "survey": "Joseph T. Abshire",
+  "birth": "1968-10-09",
+  "death": "1941-06-22",
+  "fixed": {"birth": "1868-10-09"},
+  "evidence": "Find a Grave gives 9 Oct 1868. The death index lists Joseph Theonis Abshire, Vermilion, 22 Jun 1941, age 72.",
+  "sources": [
+   "https://www.findagrave.com/memorial/149908164",
+   "https://vitalrecords.sos.la.gov/Deaths/DataView.aspx?pid=57"
+  ]
+ },
+ {
+  "survey": "Joseph F. Miller",
+  "birth": "1963-03-19",
+  "death": "1950-08-11",
+  "fixed": {"birth": "1863-03-19"},
+  "evidence": "Find a Grave gives 19 Mar 1863. The death index lists Joseph Miller, Vermilion, 11 Aug 1950, age 87.",
+  "sources": [
+   "https://www.findagrave.com/memorial/14358911",
+   "https://vitalrecords.sos.la.gov/Deaths/DataView.aspx?pid=57"
+  ]
+ }
+]

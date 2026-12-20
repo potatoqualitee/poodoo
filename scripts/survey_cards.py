@@ -81,12 +81,16 @@ def cards(folder, portraits=None, research=None):
             if not (reported or death or name or line in sources):
                 continue
             # Preserve the survey's given names but omit notes and unparsed fields.
-            body = re.sub(r'^\S+\s+\d+\s*\+?\s*', '', raw)
+            line_body = body = re.sub(r'^\S+\s+\d+\s*\+?\s*', '', raw)
             date = DATE.search(body)
             if date:
                 body = body[:date.start()]
             fields = re.split(r'\s{2,}|\b\d', body, maxsplit=2)
-            label = ' '.join(reversed(fields[:2])).strip()
+            label = ' '.join(field.strip() for field in reversed(fields[:2]) if field.strip())
+            # "Infant Girl of" keeps the parent's name from the last column, after any dates.
+            if re.search(r'(?i)\bof$', fields[0].strip()):
+                parent = re.search(r"([A-Za-z][A-Za-z.' ]*[A-Za-z.])\s*$", line_body[len(fields[0]):])
+                label = ' '.join([fields[0].strip()] + ([parent[1]] if parent else []))
             key = f'{section}-{int(row)}-{pos}'
             entry = result.setdefault(key, dict(text=label,
                                                reported=bool(reported), matches=[]))

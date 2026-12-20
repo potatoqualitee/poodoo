@@ -267,6 +267,53 @@ const sameLine = (entry: Line, record: {survey: string; birth: string | null; de
   entry.text.trim().replace(/\s+/g, ' ') === record.survey &&
   (entry.birth ?? null) === record.birth && (entry.death ?? null) === record.death;
 
+type DateFix = {survey: string; birth: string | null; death: string | null; fixed: {birth?: string; death?: string}; sources: string[]};
+
+test('every date fix belongs to one survey entry, and no one dies before birth once fixes apply', () => {
+  const directory: Record<string, Line[]> = JSON.parse(readFileSync('world/holy-rosary-memorials.json', 'utf8'));
+  const own: Recorded[] = JSON.parse(readFileSync('world/holy-rosary-own-names.json', 'utf8'));
+  const fixes: DateFix[] = JSON.parse(readFileSync('world/holy-rosary-date-fixes.json', 'utf8'));
+  const entries = Object.values(directory).flat();
+  expect(fixes.length).toBeGreaterThan(0);
+  for (const person of fixes) {
+    expect(entries.filter(entry => sameLine(entry, person)), person.survey).toHaveLength(1);
+    expect(own.some(woman => sameLine({text: person.survey, birth: person.birth, death: person.death}, woman)), person.survey).toBe(false);
+    expect(Object.keys(person.fixed).length, person.survey).toBeGreaterThan(0);
+    for (const [field, value] of Object.entries(person.fixed)) {
+      const surveyed = person[field as 'birth' | 'death'];
+      expect(/^\d{4}-\d\d-\d\d$/.test(value) && surveyed && value !== surveyed, person.survey).toBeTruthy();
+      // The death index covers 1911-1975; a later death rests on the headstone photo.
+      const died = person.fixed.death ?? person.death!;
+      if (died >= '1911' && died < '1976')
+        expect(person.sources.some(url => url.startsWith('https://vitalrecords.sos.la.gov/')), person.survey).toBe(true);
+    }
+    expect(person.sources.some(url => /^https:\/\/www\.findagrave\.com\/memorial\/\d+$/.test(url)), person.survey).toBe(true);
+  }
+  const corrected = (entry: Line) => {
+    const fix = fixes.find(person => sameLine(entry, person))?.fixed;
+    const mine = own.find(woman => sameLine(entry, woman))?.fixed;
+    return {...entry, ...fix, ...mine};
+  };
+  const backwards = entries.map(corrected).filter(entry => entry.birth && entry.death && entry.death < entry.birth);
+  expect(backwards.map(entry => entry.text)).toEqual([]);
+});
+
+test('a date fix shows the corrected date with the survey reading and its sources', async ({page}) => {
+  const fixes: DateFix[] = JSON.parse(readFileSync('world/holy-rosary-date-fixes.json', 'utf8'));
+  const person = fixes.find(person => person.fixed.birth && person.sources.length === 2)!;
+  await page.goto('/#holy-rosary');
+  await page.locator('#find-person').click();
+  await page.locator('#directory input[type=search]').fill(person.survey);
+  await page.locator('#matches > div', {has: page.locator('.walk-to', {hasText: 'Walk to ' + person.survey})})
+    .locator('.preview-person').first().click();
+  const dialog = page.locator('#arrival');
+  await expect(dialog.locator(`time[datetime="${person.fixed.birth}"]`)).toHaveCount(1);
+  await expect(dialog.locator(`time[datetime="${person.birth}"]`)).toHaveCount(0);
+  const surveyDate = new Intl.DateTimeFormat('en-US', {dateStyle: 'long', timeZone: 'UTC'}).format(new Date(person.birth!));
+  await expect(dialog.locator('.survey-date').first()).toHaveText(`The 1997 survey gives the birth as ${surveyDate}.`);
+  await expect(dialog.locator('a', {hasText: 'Louisiana death index'}).first()).toHaveAttribute('target', '_blank');
+});
+
 test('every linked record belongs to one survey entry beside a restored own name', () => {
   const directory: Record<string, Line[]> = JSON.parse(readFileSync('world/holy-rosary-memorials.json', 'utf8'));
   const own: Recorded[] = JSON.parse(readFileSync('world/holy-rosary-own-names.json', 'utf8'));

@@ -25,6 +25,30 @@ class CardTests(unittest.TestCase):
             self.assertEqual(card['matches'], [dict(name='Sample Example',birth='1900-01-01',death='1980-01-02',obituary='One & two.\n\nThree.',url=record['public_url'])])
             self.assertFalse(trusted('https://example.com@evil.test', 'example.com'))
 
+    def test_infant_of_parent(self):
+        # The parent's name sits in the last column, after any dates.
+        lines = ['I    1    +    Infant Girl of                    Sample Example',
+                 'I    2    +    Infant daughter of  Nov. 25, 1954   Nov. 25, 1954  Sample Example',
+                 'J    1    +    Example Infant of                    Sample Example',
+                 'J    2    +    Infant Girl of            1946    1946    Sample Example',
+                 'A    1    +    Example    Sample          Jul.. 2, 1901    Mar. 4,1970',
+                 'A    2    +    Example    Sample Ray Jul.. 2, 1967    Jul. 16,  1967']
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            (folder/'holros.txt').write_text('\n'.join(lines) + '\n')
+            export = folder/'records.json'
+            export.write_text(json.dumps(dict(records=[dict(id='1', is_published=True, first_name='Other',
+                last_name='Person', display_name='Other Person', date_of_death='1990-01-01')])))
+            build(folder, export)
+            found = {key: (c['text'], c.get('birth'), c.get('death')) for key, c in cards(folder).items()}
+        self.assertEqual(found, {
+            'I-1-1': ('Infant Girl of Sample Example', None, None),
+            'I-2-1': ('Infant daughter of Sample Example', '1954-11-25', '1954-11-25'),
+            'J-1-1': ('Example Infant of Sample Example', None, None),
+            'J-2-1': ('Infant Girl of Sample Example', None, None),
+            'A-1-1': ('Sample Example', '1901-07-02', '1970-03-04'),
+            'A-2-1': ('Sample Ray Example', '1967-07-02', '1967-07-16')})
+
     def test_order(self):
         from scripts.survey_cards import associate
         info = dict(regions={'x':dict(s=900,n=972,axes=[20])},
