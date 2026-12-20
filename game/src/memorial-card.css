@@ -122,7 +122,7 @@
 #memorial-card button.card-action::after { content: '→' / ''; color: #f0cd72; }
 #memorial-card button.card-action.with-photo::after { margin-left: auto; }
 #memorial-card img { flex: none; object-fit: cover; object-position: center 30%; border-radius: 5px; background: #fff9eb; }
-#memorial-card .card-foot { padding: 0 16px 16px; }
+#memorial-card .card-foot { display: grid; gap: 8px; padding: 0 16px 16px; }
 #memorial-card .card-foot .card-action { margin-top: 0; }
 
 .life-dates {

@@ -150,7 +150,10 @@ export function renderCard(panel: HTMLElement, key: string, close: () => void, r
     reportButton(key, reportNames(key), -1, close));
   panel.replaceChildren(head);
   if (!entries.length) panel.append(textLine('card-empty', 'No names available for this stone'));
-  for (const entry of entries) panel.append(personRecord(entry, marker, close, read));
+  // Named people lead; a survey note such as "Inscription unreadable" follows them
+  // so it never reads as a heading over someone else's name.
+  const ordered = [...entries.filter(entry => !entry.surveyNote), ...entries.filter(entry => entry.surveyNote)];
+  for (const entry of ordered) panel.append(personRecord(entry, marker, close, read));
   const footer = document.createElement('footer');
   footer.className = 'card-foot';
   if (headstones[key] && !entries.some(entry => entry.inscription)) {

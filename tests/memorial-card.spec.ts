@@ -344,6 +344,40 @@ test('a date the survey miscopied is carved corrected, with the survey reading n
   await expect(dialog.locator('.stone-caption a', {hasText: 'Louisiana death index'})).toHaveCount(1);
 });
 
+test('a survey note follows the named person and the footer buttons stand apart', async ({page,context}, info) => {
+  // The 1997 survey lists an unreadable line before the named burial on this stone.
+  const entries = JSON.parse(readFileSync('world/holy-rosary-memorials.json', 'utf8'))['1252,671'];
+  expect(entries.map((entry: {text: string}) => /legible/i.test(entry.text))).toEqual([true, false]);
+  const stone = stones.find(s => s.key === '1252,671')!;
+  await page.goto('/#holy-rosary');
+  const canvas = page.locator('#walk-canvas');
+  await expect(canvas).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const point = await canvas.evaluate((el: HTMLCanvasElement, [sx, sy]) => {
+    const rect = el.getBoundingClientRect();
+    return { x:rect.left+el.clientLeft+el.clientWidth*(.5+(sx-1400)/el.width),
+             y:rect.top+el.clientTop+el.clientHeight*(.5+(sy-552)/el.height) };
+  }, [stone.x, stone.y]);
+  const panel = page.locator('#memorial-card');
+  if (info.project.use.hasTouch) {
+    const session = await context.newCDPSession(page);
+    await session.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[point]});
+    await session.send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
+  } else {
+    await page.mouse.move(point.x, point.y);
+  }
+  await panel.waitFor({state:'visible', timeout:3000});
+  await expect(panel.locator('.card-head')).toHaveText(/Stone 1252,671/);
+  const people = panel.locator('.card-person');
+  await expect(people).toHaveCount(2);
+  await expect(people.first().locator('strong')).toHaveCount(1);
+  await expect(people.last().locator('.survey-note')).toHaveText('Inscription unreadable');
+  const buttons = panel.locator('.card-foot button');
+  await expect(buttons).toHaveText([/View headstone/, /Walk here/]);
+  const [view, walk] = await buttons.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().toJSON()));
+  expect(walk.top - view.bottom).toBeGreaterThanOrEqual(8);
+});
+
 test('email link highlights the selected grave on entry', async ({page}, info) => {
   const entries = JSON.parse(readFileSync('world/holy-rosary-memorials.json', 'utf8'))['1253,647'];
   const index = entries.findIndex((entry: {matches: unknown[]}) => entry.matches.length);
