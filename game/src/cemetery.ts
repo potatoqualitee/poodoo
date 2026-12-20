@@ -555,7 +555,10 @@ function monument(ctx: CanvasRenderingContext2D, x: number, y: number, stone: St
     box(rim,a-3,foot,4,1);
   }
   if (form.flowers) {
-    const target = form.flowerOffset === undefined ? a + (east ? -5 : 5)
+    // Without a located bouquet, set it on the slab beside the marker, clear
+    // of it: the bouquet spans 8 pixels and the marker up to 11.
+    const clear = !form.marker ? 5 : form.marker === 'double' ? 10 : 8;
+    const target = form.flowerOffset === undefined ? a + (east ? -clear : clear)
       : Math.round(form.flowerOffset*length);
     const u = form.standing ? 2 : Math.max(left+3, Math.min(left+length-3, target));
     const v = form.standing ? foot-rise+2 : offset(u)-h;
