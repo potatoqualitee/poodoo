@@ -103,6 +103,14 @@ class Parse(unittest.TestCase):
             self.assertEqual((got['section'], got['row']), want, raw)
 
 
+class Spreadsheet(unittest.TestCase):
+    def test_formula_like_cells_are_quoted(self):
+        self.assertEqual(findagrave.cell('=HYPERLINK(1)'), "'=HYPERLINK(1)")
+        self.assertEqual(findagrave.cell('@SUM(A1)'), "'@SUM(A1)")
+        self.assertEqual(findagrave.cell('Section C, Row 10'), 'Section C, Row 10')
+        self.assertEqual(findagrave.cell(3), 3)
+
+
 class Build(unittest.TestCase):
     def test_folder_merges_repeats_and_compares_with_the_survey(self):
         with tempfile.TemporaryDirectory() as tmp:

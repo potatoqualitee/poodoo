@@ -205,6 +205,13 @@ def survey_matches(rows: list[dict], memorials: Path) -> list[dict]:
     return out
 
 
+def cell(value):
+    """Contributors type names and plot notes, so a spreadsheet must not run them."""
+    if isinstance(value, str) and value[:1] in ('=', '+', '-', '@', '\t', '\r'):
+        return "'" + value
+    return value
+
+
 def build(folder: Path = FOLDER, memorials: Path = MEMORIALS) -> dict:
     files = sorted(f for f in folder.glob('*.txt') if f.name != 'coverage.txt')
     # Find a Grave holds some identical duplicate memorials, so a repeat within one
@@ -232,7 +239,7 @@ def build(folder: Path = FOLDER, memorials: Path = MEMORIALS) -> dict:
     with open(folder / 'findagrave.csv', 'w', newline='', encoding='utf-8') as fh:
         w = csv.DictWriter(fh, COLUMNS)
         w.writeheader()
-        w.writerows(rows)
+        w.writerows({k: cell(v) for k, v in r.items()} for r in rows)
     target = folder / 'findagrave.sqlite'
     target.unlink(missing_ok=True)
     with closing(sqlite3.connect(target)) as db, db:
