@@ -1,8 +1,8 @@
 import type { Entry } from './memorial-card';
 import { headstones, headstoneThumbnail } from './inscription';
 import { hasSources } from './obituary-sources';
-import { recordedAs, sourceLinks, surnameEvidence, textLine } from './survey-label';
-import { placed } from './cemetery';
+import { nameEvidence, recordedAs, sourceLinks, surnameEvidence, textLine } from './survey-label';
+import { placed, rowWithoutStone } from './cemetery';
 
 export type Memorial = { name: string; marker: number[]; stop: number[]; entry: Entry };
 type Survey = Record<string, Entry[]>;
@@ -65,6 +65,10 @@ export function setupDirectory(cards: Survey, preview: (entry: Entry, marker: nu
       }
       if (!person.entry.reported) area.textContent += ' · Burial unconfirmed';
       if (person.entry.stone === 'surname') area.textContent += ' · ' + surnameEvidence;
+      if (person.entry.stone === 'name') area.textContent += ' · ' + nameEvidence;
+      if (person.entry.findagrave && rowWithoutStone(person.marker.join(','))) {
+        area.textContent += ' · ' + person.entry.findagrave + ' · Row estimate only. No individual stone mapped.';
+      }
       match.append(area);
       const record = person.entry.matches.find(m => m.photo && m.obituary)
         ?? person.entry.matches.find(m => m.photo);

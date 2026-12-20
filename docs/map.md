@@ -93,11 +93,15 @@ photograph.
   aerial. Each bay holds two rows of graves with feet toward the walks and
   uprights back to back on the bay centre line, as panoramas 01, 02, 03 and 31
   show. Unverified graves default to a plain tablet. Marker `1660,481` keeps its
-  key and custom headstone. `headstones.moved` carries 46 reviewed headstone
-  recipes from replaced stones to the rebuilt stone within 1 m, new key to old.
-  Five replaced stones have no one-to-one match within 1 m (`1500,331`,
-  `1512,306`, `1516,109`, `1536,214` and `1573,500`), so their recipes stay
-  unassigned until reviewed.
+  key and custom headstone. `headstones.moved` maps rebuilt keys to the old
+  reviewed keys. Of 47 matches, 46 are within 1 m. The exception is the
+  front row at `1573,500`. Its old footprint crossed the walk at x 1577.
+  The only west-end double in the same bay on that row is `1559,500`, 1.75 m
+  west, with matching purple flowers. This is a marker estimate. The burial
+  remains a surname-only match. Four recipes still have no clear replacement
+  (`1500,331`, `1512,306`, `1516,109` and `1536,214`).
+  Rebuilt uprights follow the bay geometry. Centered markers stay centered,
+  and reviewed flat slabs take precedence over provisional uprights.
 - **Trees.** Only the east-edge canopies inside the boundary remain. The aerial
   shows no tree within the developed grounds. The former spawn tree and the
   fictional fences crossed grave rows, which panoramas 12 and 13 show as open
@@ -115,9 +119,9 @@ photograph.
   roofs. The east section between Irving and the east lane keeps its single central walk, plus a
   short stub north of it. The detail walk on the east block's centre moves from
   286 m to 284.8 m east, the aerial's centre line, off a column of stones.
-- **Central walk south of the cross (held).** Panorama 47 shows the central walk
-  continuing south at about 222 m east to the lane. Eight named scene stones sit
-  on that line, so it stays undrawn until their placement is reviewed. The
+- **Central walk south of the cross.** Panorama 47 shows the central walk
+  continuing south at about 222 m east to the lane. The aligned footprints
+  now clear this walk and its southern continuation described below. The
   east–west aisle near 853 m north beside the walkway cross is curb-lined grass
   in panorama 16 and stays lawn.
 - **Gaps, lawn and walk crossings.** `added` records 107 plain slabs where the
@@ -128,7 +132,9 @@ photograph.
   aerial shows clear and are dropped (80). Named stones, reviewed headstones,
   stones with a laser-survey height and stones the private headstone review
   matched to a visible marker were kept for review; the straightened rows below
-  now move every one of them off the narrow walks.
+  now move every one of them off the narrow walks. A later Find a Grave row
+  estimate can still point to a removed slab. The directory and arrival view
+  identify those stops as row estimates without an individual mapped stone.
 - **Straightened rows.** The older blocks were drawn from individual slab
   estimates, which left each stone up to about half a metre off its neighbours.
   [`holy-rosary-alignment.json`](../world/holy-rosary-alignment.json) redraws

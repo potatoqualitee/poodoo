@@ -1,6 +1,6 @@
 import {
   dateFix, longDate, ownName, recordedAs, recordLinks, reportName, sourceLinks, surveyDateNote, surveyLabel, textLine,
-  surnameEvidence, type DateFix, type OwnName, type RecordLinks,
+  nameEvidence, surnameEvidence, type DateFix, type OwnName, type RecordLinks,
 } from './survey-label';
 import directory from '../../world/holy-rosary-memorials.json';
 import ownNames from '../../world/holy-rosary-own-names.json';
@@ -8,7 +8,7 @@ import newspapers from '../../world/holy-rosary-newspapers.json';
 import findagrave from '../../world/holy-rosary-findagrave.json';
 import links from '../../world/holy-rosary-record-links.json';
 import dateFixes from '../../world/holy-rosary-date-fixes.json';
-import { laterBurials, mausoleumAt, mausoleumSection, stoneAt, stoneNear } from './cemetery';
+import { laterBurials, mausoleumAt, mausoleumSection, rowWithoutStone, stoneAt, stoneNear } from './cemetery';
 import { carvedStone, fitCarving, headstone, headstones, inscriptions, type Inscription } from './inscription';
 import { renderSources, type Source } from './obituary-sources';
 import './memorial-card.css';
@@ -38,6 +38,7 @@ const personName = (entry: Entry) => entry.matches[0]?.name || entry.text;
 // "Holy Rosary · Stone 1297,1657", or the mausoleum section placed at that key.
 export function placeLabel(key: string) {
   const section = mausoleumSection(key);
+  if (rowWithoutStone(key)) return 'Holy Rosary · Estimated row location';
   return section ? `Holy Rosary · Mausoleum ${section}` : 'Holy Rosary · Stone ' + key;
 }
 const mausoleumNote = (section: string) =>
@@ -154,10 +155,8 @@ function personRecord(entry: Entry, marker: number[], close: () => void, read: R
   if (entry.surveyDates && !entry.matches.length) record.append(textLine('survey-date', surveyDateNote(entry)));
   if (surveyYears(entry) && !entry.matches.length) record.append(textLine('survey-years', surveyYears(entry)));
   if (entry.dates) record.append(textLine('survey-years', 'Find a Grave: ' + entry.dates));
-  if (entry.stone === 'surname') record.append(textLine('findagrave', (entry.findagrave ? `Find a Grave lists ${entry.findagrave}. ` : '')
-    + surnameEvidence));
-  else if (entry.stone === 'name') record.append(textLine('findagrave',
-    'Placed by the name and dates on this stone in June 2022 Street View.'));
+  if (entry.stone) record.append(textLine('findagrave', (entry.findagrave ? `Find a Grave lists ${entry.findagrave}. ` : '')
+    + (entry.stone === 'name' ? nameEvidence : surnameEvidence)));
   else if (entry.findagrave) record.append(textLine('findagrave', `Find a Grave lists ${entry.findagrave}. Which stone is an estimate.`));
   if (entry.sources?.length) record.append(sourceLinks(entry));
   if (!entry.reported) record.append(textLine('unconfirmed', 'Burial unconfirmed'));
@@ -369,12 +368,12 @@ export function setupArrival() {
       // Under the carved "Mrs. …", name each woman whose own name is known, and
       // link the public records of anyone else on the stone.
       for (const person of cards[key] ?? []) {
-        if (!person.survey && !person.sources?.length && person.stone !== 'surname') continue;
+        if (!person.survey && !person.sources?.length && !person.stone) continue;
         const caption = textLine('recorded-as stone-caption', recordedAs(person), 'div');
         const name = document.createElement('strong');
         name.textContent = person.text;
         caption.prepend(name, ' ');
-        if (person.stone === 'surname') caption.append(textLine('findagrave', surnameEvidence, 'div'));
+        if (person.stone) caption.append(textLine('findagrave', person.stone === 'name' ? nameEvidence : surnameEvidence, 'div'));
         if (person.surveyDates) caption.append(textLine('survey-date', surveyDateNote(person), 'div'));
         caption.append(sourceLinks(person, 'div'));
         dialog.append(caption);
@@ -388,6 +387,9 @@ export function setupArrival() {
       heading.id = 'arrival-name';
       heading.textContent = entry.text;
       header.append(heading);
+      if (entry.findagrave && rowWithoutStone(key)) {
+        header.append(textLine('findagrave', `Find a Grave lists ${entry.findagrave}. No individual stone is mapped here.`, 'p'));
+      }
       if (entry.birth && entry.death) header.append(lifeDates(entry));
       else if (surveyYears(entry)) header.append(textLine('survey-years', surveyYears(entry), 'div'));
       if (entry.sources?.length) header.append(sourceLinks(entry, 'div'));

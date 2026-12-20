@@ -81,8 +81,6 @@ type Stone = {
   named: boolean;
 };
 export const stones: Stone[] = [];
-// Stones with a directory entry or an approved carving carry a small brass
-// plate, so the ones that open a name can be found while walking.
 // Only surname matches follow a reviewed recipe. Row estimates retain their own keys.
 type LaterBurial = (typeof findagrave.stones)[keyof typeof findagrave.stones][number];
 export const laterBurials: Record<string, LaterBurial[]> = {};
@@ -92,7 +90,18 @@ for (const [key, entries] of Object.entries(findagrave.stones)) {
     (laterBurials[target] ??= []).push(entry);
   }
 }
+// Named stones carry a small brass plate.
 const namedKeys = new Set([...Object.keys(directory), ...Object.keys(laterBurials), ...Object.keys(inscriptions)]);
+const rebuiltMarkers = new Set(Object.keys(corrections.headstones.moved));
+
+export function markerPosition(stone: Stone) {
+  const recipe = headstones[stone.key];
+  if (!recipe) return stone.form?.end;
+  if (recipe.end === 'center') return 'center';
+  // The rebuilt northeast bays place the uprights back to back, away from the walks.
+  if (rebuiltMarkers.has(stone.key) && stone.form?.end) return stone.form.end;
+  return recipe.end ?? stone.form?.end ?? 'E';
+}
 // Match only the original walking coordinates. A positive rise is on the east.
 const surfaces = new Map(relief.map(([x, y, cm, end = 0]) =>
   [y*grid.width*16+x, { height: cm/100, endRise: end/100 }]));
@@ -160,6 +169,7 @@ for (const [x,y,length,width,angle,gray,form] of corrections.stones as RecordRow
 
 clearLane(stones);
 export const stoneByKey = new Map(stones.map(stone => [stone.key, stone]));
+export const rowWithoutStone = (key: string) => !stoneByKey.has(key) && !mausoleumSection(key);
 // Where a stone named by its key is drawn. Unknown keys stay where they are.
 export function placed(marker: number[]) {
   const stone = stoneByKey.get(marker.join(','));
@@ -437,7 +447,7 @@ const granite: Record<string, string> = {
 // fairy and palette slant covers its plate, so it keeps the small one.
 function plateSize(stone: Stone, plate: number) {
   if (plate < 2 || !stone.named || inscriptions[stone.key]?.design) return 1;
-  const room = stone.length/2 - (stone.form?.standing ? 5 : 2);
+  const room = stone.length/2 - (stone.form?.standing || markerPosition(stone) === 'center' ? 5 : 2);
   return Math.max(1, Math.min(2, Math.floor(room/4), Math.floor((stone.width-2)/2)));
 }
 
@@ -483,11 +493,10 @@ function monument(ctx: CanvasRenderingContext2D, x: number, y: number, stone: St
     box(light,u,v,3,1);
   }
   const recipe = headstones[stone.key];
+  const position = markerPosition(stone);
   if (stone.named) {
     // Brass plate on the foot end of the top surface, clear of the marker.
-    // A reviewed headstone stands at the east end unless recorded on the west.
-    const end = recipe ? recipe.end ?? stone.form?.end ?? 'E' : stone.form?.end;
-    const u = end === 'E' ? left+2 : left+length-2-4*plate;
+    const u = position === 'E' ? left+2 : left+length-2-4*plate;
     const v = back+offset(u)-h+Math.max(1, Math.floor(width/2)-plate);
     box('#3b2b2c',u-1,v-1,4*plate+2,2*plate+2);
     box('#d9a441',u,v,4*plate,2*plate);
@@ -507,7 +516,7 @@ function monument(ctx: CanvasRenderingContext2D, x: number, y: number, stone: St
     // The reviewed marker, face-on like the fairy and palette slant, at the
     // end where it stands. Keep it inside the footprint.
     const wide = sprite.grid[0].length, high = sprite.grid.length;
-    const west = (recipe.end ?? stone.form?.end) === 'W';
+    const west = position === 'W';
     // One wide monument over two mapped plots stands once, on the seam. The
     // southern plot draws it, after its northern neighbour.
     // Compare keys to choose the plot that draws, and drawn rows for the seam.
@@ -515,7 +524,7 @@ function monument(ctx: CanvasRenderingContext2D, x: number, y: number, stone: St
     const [ownX, ownY] = stone.key.split(',').map(Number);
     if (pair && (pair[1] > ownY || (pair[1] === ownY && pair[0] > ownX))) return;
     const lift = pair ? Math.max(-12, Math.round((placed(pair)[1] - stone.y) / 2)) : 0;
-    const u = west ? left + 1 : left + length - wide - 1;
+    const u = position === 'center' ? -Math.floor(wide / 2) : west ? left + 1 : left + length - wide - 1;
     const v = offset(u + (wide >> 1)) - h - high + 2 + lift;
     sprite.grid.forEach((row, j) => {
       for (let i = 0; i < row.length; i++) {
@@ -533,7 +542,8 @@ function monument(ctx: CanvasRenderingContext2D, x: number, y: number, stone: St
     }
     return;
   }
-  const form = stone.form;
+  // A reviewed flat slab must not inherit a provisional upright or cross.
+  const form = recipe && stone.form ? { ...stone.form, marker: undefined } : stone.form;
   if (!form) return;
   // The photographed end can vary across the same row. Keep raised details
   // inside the footprint and sort the whole monument by its ground contact.

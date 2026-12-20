@@ -633,6 +633,19 @@ test('source links open in a new tab without moving the visitor', async ({page, 
   await expect(reader).toBeHidden();
 });
 
+test('an estimated row with no surviving mapped slab is labeled before and after walking', async ({page}) => {
+  const {stones: later} = JSON.parse(readFileSync('world/holy-rosary-findagrave.json', 'utf8'));
+  const person = later['1262,726'][0];
+  await page.goto('/#holy-rosary');
+  await page.locator('#find-person').click();
+  await page.locator('#directory input[type=search]').fill(person.text);
+  const result = page.locator('#matches .walk-to').filter({hasText:'Row estimate only'}).first();
+  await expect(result).toContainText(person.findagrave);
+  await result.click();
+  await expect(page.locator('#arrival .findagrave')).toContainText('No individual stone is mapped here.', {timeout: 20000});
+  await expect(page.locator('#arrival .reader-actions')).toContainText('Estimated row location');
+});
+
 test('surname-only evidence follows each person from the card to the enlarged stone', async ({page}) => {
   const {stones: later} = JSON.parse(readFileSync('world/holy-rosary-findagrave.json', 'utf8')) as {
     stones: Record<string, {stone?: string; text: string}[]>
@@ -641,15 +654,13 @@ test('surname-only evidence follows each person from the card to the enlarged st
   expect(groups.map(([key, group]) => [key, group.length])).toEqual([
     ['1573,500', 1], ['1598,257', 1], ['1682,463', 2], ['1687,510', 1],
   ]);
-  // Willis Demette left his row estimate for the stone that shows his name and dates.
-  expect(Object.values(later).flat().filter(e => !e.stone)).toHaveLength(407);
   await page.goto('/#holy-rosary');
   const canvas = page.locator('#walk-canvas');
   await expect(canvas).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   const label = /family name only.*full name was not read/;
   for (const [original, key] of Object.entries({
-    '1598,257': '1595,256', '1682,463': '1682,461', '1687,510': '1682,505',
+    '1573,500': '1559,500', '1598,257': '1595,256', '1682,463': '1682,461', '1687,510': '1682,505',
   })) {
     const stone = stones.find(s => s.key === key)!;
     const point = await canvas.evaluate((el: HTMLCanvasElement, [x, y]) => {
@@ -667,12 +678,36 @@ test('surname-only evidence follows each person from the card to the enlarged st
     await expect(reader.locator('.stone-caption .findagrave')).toHaveText(evidence);
     await reader.getByRole('button', {name:'Close', exact:true}).click();
   }
-  // No corrected marker is assigned to this recipe. Its directory preview still works.
+  // The directory and the map must open the same corrected marker.
   await page.locator('#find-person').click();
   await page.locator('#directory input[type=search]').fill(later['1573,500'][0].text);
   await expect(page.locator('#matches .walk-to')).toContainText(label);
   await page.locator('#matches .preview-person').click();
   await expect(page.locator('#arrival .stone-caption .findagrave')).toHaveText(label);
+  await expect(page.locator('#arrival .reader-actions')).toContainText('1559,500');
+});
+
+test('a name and dates replace one row estimate without duplicating the memorial', async ({page}) => {
+  type Burial = {text: string; sources: string[]; stone?: string; findagrave?: string};
+  const {stones}: {stones: Record<string, Burial[]>} = JSON.parse(readFileSync('world/holy-rosary-findagrave.json', 'utf8'));
+  const entries = Object.values(stones).flat();
+  const ids = entries.map(e => e.sources[0].split('/')[4]);
+  expect(new Set(ids).size).toBe(entries.length);
+  expect(entries.filter(e => !e.stone)).toHaveLength(407);
+  expect(entries.filter(e => e.stone === 'name')).toHaveLength(7);
+  expect(entries.filter(e => e.stone === 'surname')).toHaveLength(5);
+  // Six newly located people and one former estimate from the same section and row.
+  const promoted = entries.filter(e => e.stone === 'name' && e.findagrave);
+  expect(promoted).toHaveLength(1);
+  expect(promoted[0].sources[0]).toContain('/memorial/196420713/');
+  expect(promoted[0].findagrave).toBe('Section C, Row 2');
+  expect(stones['1291,903']).toContain(promoted[0]);
+  await page.goto('/#holy-rosary');
+  await page.locator('#find-person').click();
+  await page.locator('#directory input[type=search]').fill(promoted[0].text);
+  await page.locator('#matches .preview-person').click();
+  await expect(page.locator('#arrival .stone-caption .findagrave')).toContainText('name and dates');
+  await expect(page.locator('#arrival .reader-actions')).toContainText('1291,903');
 });
 
 test('a later burial matched by the family name on a reviewed stone can be found and walked to', async ({page}) => {
@@ -697,20 +732,38 @@ test('a later burial matched by the family name on a reviewed stone can be found
   await expect(page.locator('#visit-status')).not.toHaveText('No clear route from here');
 });
 
-test('a later burial whose name and dates were read on a stone is listed once and can be walked to', async ({page}) => {
+test('a later burial whose name and dates were read on a stone shows that evidence and can be walked to', async ({page}) => {
   type Later = {text: string; sources?: string[]; stone?: string; birth?: string; death?: string};
-  const {stones}: {stones: Record<string, Later[]>} = JSON.parse(readFileSync('world/holy-rosary-findagrave.json', 'utf8'));
-  const named = Object.entries(stones).flatMap(([key, people]) =>
+  const {stones: later}: {stones: Record<string, Later[]>} = JSON.parse(readFileSync('world/holy-rosary-findagrave.json', 'utf8'));
+  const named = Object.entries(later).flatMap(([key, people]) =>
     people.filter(person => person.stone === 'name').map(person => ({key, ...person})));
   expect(named.length).toBeGreaterThan(0);
   for (const person of named) {
     // Full dates and their own memorial, on one stone only.
     expect(person.birth && person.death, person.text).toBeTruthy();
     expect(person.sources?.length === 1 && /^https:\/\/www\.findagrave\.com\/memorial\/\d+\//.test(person.sources[0]), person.text).toBe(true);
-    expect(Object.values(stones).flat().filter(other => other.sources?.[0] === person.sources![0]), person.text).toHaveLength(1);
+    expect(Object.values(later).flat().filter(other => other.sources?.[0] === person.sources![0]), person.text).toHaveLength(1);
   }
   const person = named.find(person => person.text === 'Willis Demette')!;
   await page.goto('/#holy-rosary');
+  const canvas = page.locator('#walk-canvas');
+  await expect(canvas).toBeVisible();
+  await page.keyboard.press('-');
+  await expect(canvas).toHaveAttribute('width', '960');
+  const stone = stones.find(s => s.key === person.key)!;
+  const point = await canvas.evaluate((el: HTMLCanvasElement, [x, y]) => {
+    const rect = el.getBoundingClientRect();
+    return {x: rect.left + el.clientLeft + el.clientWidth * (.5 + (x - 1400) / el.width),
+            y: rect.top + el.clientTop + el.clientHeight * (.5 + (y - 552) / el.height)};
+  }, [stone.x, stone.y]);
+  await page.mouse.move(point.x, point.y);
+  const card = page.locator('#memorial-card');
+  await expect(card.locator('.card-head')).toContainText(person.key);
+  await expect(card).toContainText(person.text);
+  await expect(card).toContainText('Matched by the name and dates on this stone in June 2022 Street View.');
+  await expect(card).not.toContainText('Which stone is an estimate');
+  await page.keyboard.press('0');
+  await expect(card).toBeHidden();
   await page.locator('#find-person').click();
   await page.locator('#directory input[type=search]').fill(person.text);
   await page.locator('.walk-to', {hasText: 'Walk to ' + person.text}).click();

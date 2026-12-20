@@ -1,6 +1,8 @@
 import { writeFileSync } from 'node:fs';
 import { route, walkable } from '../game/src/route';
-import { clearOfMemorials, fixtures, placed as drawnAt, roadsideCross, stoneByKey, stones, walkwayCross } from '../game/src/cemetery';
+import { clearOfMemorials, fixtures, markerPosition, placed as drawnAt, roadsideCross, stoneByKey, stones, walkwayCross } from '../game/src/cemetery';
+import corrections from '../world/holy-rosary-corrections.json' with { type: 'json' };
+import { headstones } from '../game/src/inscription';
 import alignment from '../world/holy-rosary-alignment.json' with { type: 'json' };
 import { expect, test, type Page } from '@playwright/test';
 import { canStand } from '../game/src/collision';
@@ -296,6 +298,20 @@ test('wider views enlarge the brass plates on named stones', async ({ page }) =>
   for (let i = 0; i < 4 && !await packed(); i++) await page.keyboard.press('-');
   expect(await packed()).toBe(true);
   await expect.poll(widest).toBe(8);
+});
+
+test('reviewed markers stay on their slab and off the northeast walks', () => {
+  const walks = corrections.walks.filter(([x,y,u]) => x === u && y > 900)
+    .map(([x]) => Math.round((x - grid.origin_northwest_m[0]) * 16 / grid.cell_metres));
+  expect(walks).toHaveLength(6);
+  for (const key of Object.keys(corrections.headstones.moved)) {
+    const stone = stoneByKey.get(key)!;
+    expect(headstones[key], key).toBeTruthy();
+    const nearest = walks.reduce((a,b) => Math.abs(a-stone.x) < Math.abs(b-stone.x) ? a : b);
+    expect(Math.abs(stone.x-nearest), key).toBeGreaterThanOrEqual(stone.length/2 + 5);
+    expect(markerPosition(stone), key).toBe(nearest < stone.x ? 'E' : 'W');
+  }
+  expect(markerPosition(stoneByKey.get('1468,1256')!)).toBe('center');
 });
 
 test('the published walk includes individual memorials without private survey records', () => {

@@ -3688,6 +3688,7 @@
    "1682,505": "1687,510",
    "1717,496": "1721,498",
    "1717,482": "1723,484",
+   "1559,500": "1573,500",
    "1742,455": "1744,460",
    "1742,503": "1747,507",
    "1778,358": "1782,361",
@@ -3696,7 +3697,7 @@
    "1841,468": "1844,462",
    "1841,481": "1845,480"
   },
-  "note": "Reviewed headstone recipes (holy-rosary-headstones.json) keyed to replaced stones, moved to the rebuilt stone within 1 m. New key to old key. Recipes with no one-to-one match stay unassigned until reviewed."
+  "note": "New key to old recipe key. All matches are within 1 m except 1559,500. The previous footprint crossed the concrete walk. The only west-end double in that bay on the same row also matches the purple flowers. This identifies the marker, not its occupants."
  },
  "omit": {
   "keys": [

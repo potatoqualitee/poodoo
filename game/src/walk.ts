@@ -1,4 +1,4 @@
-import { cemeteryGround, cemeteryObjects, outlineMausoleum, outlineStone, placed, stoneByKey as byKey } from './cemetery';
+import { cemeteryGround, cemeteryObjects, outlineMausoleum, outlineStone, placed, rowWithoutStone, stoneByKey as byKey } from './cemetery';
 import { cards, setupCards, setupArrival } from './memorial-card';
 import { headstones } from './inscription';
 import { hasSources } from './obituary-sources';
@@ -309,6 +309,7 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
       if (!path.length && !arrived) {
         arrived = true;
         if (destination.entry.inscription || hasSources(destination.entry) ||
+            (destination.entry.findagrave && rowWithoutStone(destination.marker.join(','))) ||
             headstones[destination.marker.join(',')]) {
           closeCard();
           arrival.show(destination.entry, destination.marker);
