@@ -208,6 +208,30 @@ The game imports the approved directory from `world/holy-rosary-memorials.json`
 on every build. The Site workflow tests the directory and offline reader before
 publishing to both hosts. Ordinary pushes need no manual export or deployment.
 
+## Find a Grave pages saved by hand
+
+Find a Grave lists Holy Rosary as Kaplan Cemetery (cemetery 2178689). Its terms
+rule out automated collection, so nothing fetches it. Open the cemetery's memorial
+search, scroll until the pages you want have loaded, select all, copy and save the
+text as a `.txt` file in `review/holy-rosary-db/findagrave/`. Then run
+
+```sh
+node scripts/python.mjs -m scripts.findagrave
+```
+
+Every saved file is read. A memorial copied twice is kept once, but Find a Grave's
+own identical duplicates in a single paste are kept. The folder gets
+`findagrave.csv`, `findagrave.sqlite` and `coverage.txt`, which lists the pages
+still missing. The console shows counts only.
+
+`survey_matches` pairs a memorial with a survey entry that has the same full
+death date, first name and family name. `plot_agreement` puts both locations side
+by side. Contributors' plot notes use the 1997 survey's section and row letters,
+and nearly all matched notes name the same section and row. A plot note is still
+a contributor's typing: a clue for review, not a location. Copied text carries no
+memorial IDs, so these rows cannot supply the public record links. Everything in
+the folder stays private.
+
 ## Automatic Vincent updates
 
 The **Vincent memorials** workflow runs daily at 10:23 UTC on GitHub.

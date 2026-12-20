@@ -1,0 +1,308 @@
+"""Read Find a Grave search pages the owner saved by hand into a private table.
+
+The owner copies the text of a cemetery's memorial search (select all, copy) and
+saves each copy as a .txt file in review/holy-rosary-db/findagrave/. Nothing is
+fetched: Find a Grave's terms rule out automated collection. Every file in the
+folder is parsed, repeated memorials are kept once, and the folder gets
+
+  findagrave.csv     one row per memorial, raw readings beside normalised values
+  findagrave.sqlite  the same rows, page coverage and survey comparisons
+  coverage.txt       pages read, pages still missing and parsing problems
+
+Copied text carries no memorial IDs, so these rows cannot become public links.
+Plot info is whatever a contributor typed. Treat it as a clue, never a location.
+
+Run: node scripts/python.mjs -m scripts.findagrave
+"""
+from __future__ import annotations
+
+import csv
+import re
+import sqlite3
+import sys
+import unicodedata
+from contextlib import closing
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+FOLDER = ROOT / 'review' / 'holy-rosary-db' / 'findagrave'
+MEMORIALS = ROOT / 'review' / 'memorials.sqlite'
+
+MONTHS = {m: i for i, m in enumerate(
+    'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(), 1)}
+DATE = r'(?:unknown|(?:\d{1,2} )?(?:[A-Z][a-z]{2}|\?\?\?) \d{4}|\d{4}|\d{1,2} [A-Z][a-z]{2})'
+LIFE = re.compile(rf'^({DATE}) – ({DATE})?$')
+NO_DATES = 'Birth and death dates unknown.'
+FLAGS = {
+    'No grave photo': 'no_photo',
+    'Recently Deceased': 'recent',
+    'VVeteran': 'veteran',
+    'Flowers have been left.': 'flowers',
+    'Sponsored': 'sponsored',
+    'Cenotaph': 'cenotaph',
+    'Famous': 'famous',
+}
+START = 'Skip past search results'
+STOP = 'Not finding the correct memorial'
+TITLES = {'dr', 'pvt', 'pfc', 'mrs', 'mr', 'maj', 'col', 'cpl', 'sgt', 'corp', 'a1c',
+          'cwo', 'en3', 'amn', 'rev', 'ms', 'miss', 'capt', 'lt', 'spc', 'sp4', 'cpt'}
+SUFFIXES = {'jr', 'sr', 'ii', 'iii', 'iv', 'v'}
+COLUMNS = ['key', 'page', 'name', 'given', 'surnames', 'nickname', 'birth', 'death',
+           'dates_raw', 'plot_raw', 'plot_kind', 'section', 'row', 'column',
+           'no_photo', 'recent', 'veteran', 'flowers', 'sponsored', 'cenotaph', 'famous',
+           'file']
+
+
+def iso(text: str | None) -> str:
+    """'31 Aug 1927' -> '1927-08-31', 'Dec 2009' -> '2009-12', '1898' -> '1898'.
+    Anything without a readable year ('unknown', '8 Sep') becomes ''."""
+    if not text or text == 'unknown':
+        return ''
+    parts = text.split()
+    if not re.fullmatch(r'\d{4}', parts[-1]):
+        return ''
+    year = parts[-1]
+    if len(parts) >= 2 and parts[-2] in MONTHS:
+        month = f'{year}-{MONTHS[parts[-2]]:02d}'
+        return f'{month}-{int(parts[0]):02d}' if len(parts) == 3 else month
+    return year
+
+
+def fold(text: str) -> str:
+    text = unicodedata.normalize('NFKD', text)
+    return ''.join(ch for ch in text if not unicodedata.combining(ch)).lower()
+
+
+def split_name(name: str) -> tuple[str, list[str], str]:
+    """Given name, remaining name words (middle and surnames) and nickname."""
+    nickname = ' / '.join(re.findall(r'[“"]([^”"]*)[”"]', name))
+    plain = re.sub(r'[“"][^”"]*[”"]', ' ', name)
+    words = [w for w in re.split(r'[\s,]+', plain) if w]
+    while words and fold(words[0]).strip('.') in TITLES and len(words) > 1:
+        words.pop(0)
+    while words and fold(words[-1]).strip('.') in SUFFIXES and len(words) > 1:
+        words.pop()
+    if len(words) == 1:  # a surname alone, as for some infants
+        return '', words, nickname
+    return (words[0] if words else ''), words[1:], nickname
+
+
+def parse_plot(raw: str) -> dict:
+    """Section, row and column where a contributor's note gives them plainly."""
+    text = re.sub(r'^Plot:\s*', '', raw.strip())
+    low = text.lower()
+    out = {'plot_kind': '', 'section': '', 'row': '', 'column': ''}
+    if 'catacomb' in low:
+        out['plot_kind'] = 'catacomb'
+    elif 'maus' in low:
+        out['plot_kind'] = 'mausoleum'
+    compact = re.fullmatch(r'([A-P])\s*-?\s*(\d{1,2})', text)
+    section = re.search(r'\bSec(?:tion)?\.?[:\s]+([A-P])\b', text)
+    row = re.search(r'\bRow[:\s]+([A-Z0-9]+)\b', text)
+    column = re.search(r'\bColumn\s*(\d+)', text)
+    if compact:
+        out['section'], out['row'] = compact.group(1), compact.group(2)
+    else:
+        out['section'] = section.group(1) if section else ''
+        out['row'] = row.group(1) if row and section else ''
+        out['column'] = column.group(1) if column and section else ''
+    if out['section'] and not out['plot_kind']:
+        out['plot_kind'] = 'ground'
+    return out
+
+
+def parse(text: str, file: str = '') -> tuple[list[dict], set[int], list[str]]:
+    """Memorial rows, page numbers seen and lines that could not be placed."""
+    lines = [ln.strip() for ln in text.replace('\r\n', '\n').split('\n')]
+    if START in lines:
+        lines = lines[lines.index(START) + 1:]
+    for i, ln in enumerate(lines):
+        if ln.startswith(STOP):
+            lines = lines[:i]
+            break
+    rows, pages, problems = [], set(), []
+    page, pending = 0, []
+    i = 0
+    while i < len(lines):
+        ln = lines[i]
+        i += 1
+        if not ln:
+            continue
+        m = re.fullmatch(r'Page (\d+)', ln)
+        if m:
+            page = int(m.group(1))
+            pages.add(page)
+            if pending:
+                problems.append(f'page {page}: stray {pending!r}')
+                pending = []
+            continue
+        if ln.startswith('Scroll up to see more') or ln.startswith('Are you a close relative'):
+            continue
+        life = LIFE.match(ln)
+        if not (life or ln == NO_DATES):
+            pending.append(ln)
+            continue
+        flags = {v: 0 for v in FLAGS.values()}
+        names = []
+        for p in pending:
+            if p in FLAGS:
+                flags[FLAGS[p]] = 1
+            else:
+                names.append(p)
+        pending = []
+        if len(names) != 1:
+            problems.append(f'page {page}: expected one name before {ln!r}, got {names!r}')
+            if not names:
+                continue
+        name = names[-1]
+        plot_raw = ''
+        while i < len(lines) and not lines[i]:
+            i += 1
+        if i < len(lines) and lines[i].startswith('Plot info:'):
+            plot_raw = lines[i][len('Plot info:'):].strip()
+            i += 1
+        given, rest, nickname = split_name(name)
+        birth_raw, death_raw = (life.group(1), life.group(2) or '') if life else ('', '')
+        row = {
+            'page': page, 'name': name, 'given': given, 'surnames': ' '.join(rest),
+            'nickname': nickname, 'birth': iso(birth_raw), 'death': iso(death_raw),
+            'dates_raw': ln, 'plot_raw': plot_raw, 'file': file, **flags,
+            **(parse_plot(plot_raw) if plot_raw else
+               {'plot_kind': '', 'section': '', 'row': '', 'column': ''}),
+        }
+        row['key'] = '|'.join([fold(name), ln, plot_raw])
+        rows.append(row)
+    if pending:
+        problems.append(f'end: stray {pending!r}')
+    return rows, pages, problems
+
+
+def survey_matches(rows: list[dict], memorials: Path) -> list[dict]:
+    """Survey entries with the same full death date, given name and a shared surname."""
+    if not memorials.exists():
+        return []
+    with closing(sqlite3.connect(memorials)) as db:
+        entries = db.execute(
+            "SELECT id, section, row_number, first_name, last_name, birth, death "
+            "FROM entries WHERE source='survey' AND length(death)=10").fetchall()
+    by_death: dict[str, list] = {}
+    for e in entries:
+        by_death.setdefault(e[6], []).append(e)
+    out = []
+    for r in rows:
+        if len(r['death']) != 10 or not r['given']:
+            continue
+        words = {fold(w).strip('.') for w in r['surnames'].split()}
+        hits = [e for e in by_death.get(r['death'], [])
+                if e[3] and fold(e[3].split()[0]) == fold(r['given'])
+                and e[4] and fold(e[4].split()[-1]) in words]
+        for e in hits:
+            birth_ok = not (len(r['birth']) == 10 and e[5] and len(e[5]) == 10
+                            and e[5] != r['birth'])
+            out.append({'key': r['key'], 'survey_id': e[0], 'survey_section': e[1],
+                        'survey_row': e[2] or '', 'birth_agrees': int(birth_ok),
+                        'unique': int(len(hits) == 1)})
+    return out
+
+
+def build(folder: Path = FOLDER, memorials: Path = MEMORIALS) -> dict:
+    files = sorted(f for f in folder.glob('*.txt') if f.name != 'coverage.txt')
+    # Find a Grave holds some identical duplicate memorials, so a repeat within one
+    # paste is kept. Across pastes the larger number of copies wins.
+    seen: dict[str, list[dict]] = {}
+    pages: set[int] = set()
+    problems: list[str] = []
+    for f in files:
+        rows, got, issues = parse(f.read_text(encoding='utf-8'), f.name)
+        pages |= got
+        problems += [f'{f.name}: {p}' for p in issues]
+        here: dict[str, list[dict]] = {}
+        for r in rows:
+            here.setdefault(r['key'], []).append(r)
+        for key, copies in here.items():
+            if len(copies) > len(seen.get(key, [])):
+                seen[key] = copies
+    rows = []
+    for key, copies in seen.items():
+        for n, r in enumerate(copies, 1):
+            rows.append({**r, 'key': key if n == 1 else f'{key}|copy {n}'})
+    rows.sort(key=lambda r: (r['page'], r['key']))
+    matches = survey_matches(rows, memorials)
+
+    with open(folder / 'findagrave.csv', 'w', newline='', encoding='utf-8') as fh:
+        w = csv.DictWriter(fh, COLUMNS)
+        w.writeheader()
+        w.writerows(rows)
+    target = folder / 'findagrave.sqlite'
+    target.unlink(missing_ok=True)
+    with closing(sqlite3.connect(target)) as db, db:
+        db.execute(f"CREATE TABLE memorials ({', '.join(c + ' TEXT' for c in COLUMNS)}, "
+                   "PRIMARY KEY(key))")
+        db.executemany(f"INSERT INTO memorials VALUES ({','.join('?' * len(COLUMNS))})",
+                       [[r[c] for c in COLUMNS] for r in rows])
+        db.execute("CREATE TABLE pages (page INTEGER PRIMARY KEY)")
+        db.executemany("INSERT INTO pages VALUES (?)", [(p,) for p in sorted(pages)])
+        db.execute("CREATE TABLE survey_matches (key TEXT, survey_id TEXT, survey_section TEXT, "
+                   "survey_row TEXT, birth_agrees INTEGER, \"unique\" INTEGER)")
+        db.executemany("INSERT INTO survey_matches VALUES (?,?,?,?,?,?)",
+                       [[m[k] for k in ('key', 'survey_id', 'survey_section', 'survey_row',
+                                        'birth_agrees', 'unique')] for m in matches])
+        db.execute("""CREATE VIEW plot_agreement AS
+            SELECT m.survey_section, f.section AS fag_section, m.survey_row, f.row AS fag_row,
+                   f.plot_kind, f.plot_raw, m.survey_id, f.key
+            FROM survey_matches m JOIN memorials f ON f.key = m.key
+            WHERE m."unique" = 1 AND m.birth_agrees = 1 AND f.plot_raw <> ''""")
+
+    total = max(pages) if pages else 0
+    missing = [p for p in range(1, total + 1) if p not in pages]
+    unique = [m for m in matches if m['unique'] and m['birth_agrees']]
+    with_plot = {r['key'] for r in rows if r['section']}
+    compared = [m for m in unique if m['key'] in with_plot]
+    by_key = {r['key']: r for r in rows}
+    same = [m for m in compared if by_key[m['key']]['section'] == m['survey_section']
+            and (by_key[m['key']]['row'] == m['survey_row']
+                 or m['survey_section'] in 'EFGH')]
+    stats = {
+        'files': len(files), 'memorials': len(rows), 'pages': len(pages),
+        'missing_pages': missing, 'problems': problems,
+        'with_plot': sum(1 for r in rows if r['plot_raw']),
+        'with_section': len(with_plot),
+        'survey_matches': len(unique), 'plot_compared': len(compared),
+        'plot_agrees': len(same),
+    }
+    with open(folder / 'coverage.txt', 'w', encoding='utf-8') as fh:
+        fh.write(report(stats))
+    return stats
+
+
+def ranges(nums: list[int]) -> str:
+    out, start = [], None
+    for i, n in enumerate(nums):
+        if start is None:
+            start = n
+        if i + 1 == len(nums) or nums[i + 1] != n + 1:
+            out.append(str(start) if start == n else f'{start}-{n}')
+            start = None
+    return ', '.join(out) or 'none'
+
+
+def report(s: dict) -> str:
+    lines = [
+        f"Files read: {s['files']}",
+        f"Memorials: {s['memorials']} from {s['pages']} pages",
+        f"Missing pages up to the last one read: {ranges(s['missing_pages'])}",
+        f"With plot info: {s['with_plot']} ({s['with_section']} give a section)",
+        f"Unique survey matches (death date, given name, surname): {s['survey_matches']}",
+        f"Of those with a section, same section and row as the survey: "
+        f"{s['plot_agrees']} of {s['plot_compared']}",
+        f"Parsing problems: {len(s['problems'])}",
+        *[f'  {p}' for p in s['problems']],
+    ]
+    return '\n'.join(lines) + '\n'
+
+
+if __name__ == '__main__':
+    folder = Path(sys.argv[1]) if len(sys.argv) > 1 else FOLDER
+    stats = build(folder)
+    # Counts only: no names reach the console or logs.
+    sys.stdout.write(report({**stats, 'problems': [p.split(':')[0] for p in stats['problems']]}))
