@@ -42,6 +42,8 @@ export function headstone(stone: Inscription) {
 // Every other reviewed stone is drawn from a street-view recipe. The names and
 // dates come from the directory, so only the stone's appearance is recorded.
 export const headstones = { ...recipes, ...details } as unknown as Record<string, Headstone>;
+// Stones drawn from a grave photo alone. A photo shows the stone, not its plot.
+export const photoOnly = new Set(Object.keys(details).filter(key => !(key in recipes)));
 // A recipe reviewed on a stone the imagery corrections rebuilt follows that
 // marker to its new key, along with the partner of a shared monument.
 const renamed = new Map(Object.entries(corrections.headstones.moved).map(([to, from]) => [from, to]));

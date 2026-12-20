@@ -6,7 +6,7 @@ import { clearLane, trees } from './scenery';
 import landmarks from '../../world/holy-rosary-landmarks.json' with { type: 'json' };
 import { building, culvert, drainage, flag, grate, pairedCrosses, sign } from './landmarks';
 import { drawRelief } from './devotional';
-import { headstones, inscriptions, reviewedStoneKey } from './inscription';
+import { headstones, inscriptions, photoOnly, reviewedStoneKey } from './inscription';
 import { walkingMarker } from './headstone-art';
 import corrections from '../../world/holy-rosary-corrections.json' with { type: 'json' };
 import directory from '../../world/holy-rosary-memorials.json' with { type: 'json' };
@@ -170,6 +170,9 @@ for (const [x,y,length,width,angle,gray,form] of corrections.stones as RecordRow
 clearLane(stones);
 export const stoneByKey = new Map(stones.map(stone => [stone.key, stone]));
 export const rowWithoutStone = (key: string) => !stoneByKey.has(key) && !mausoleumSection(key);
+// A grave photo cannot place a stone, so a row estimate with no mapped slab
+// shows no stone drawn from a photo alone.
+export const carvedAt = (key: string) => !!headstones[key] && !(photoOnly.has(key) && rowWithoutStone(key));
 // Where a stone named by its key is drawn. Unknown keys stay where they are.
 export function placed(marker: number[]) {
   const stone = stoneByKey.get(marker.join(','));

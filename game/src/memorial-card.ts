@@ -8,7 +8,7 @@ import newspapers from '../../world/holy-rosary-newspapers.json';
 import findagrave from '../../world/holy-rosary-findagrave.json';
 import links from '../../world/holy-rosary-record-links.json';
 import dateFixes from '../../world/holy-rosary-date-fixes.json';
-import { laterBurials, mausoleumAt, mausoleumSection, rowWithoutStone, stoneAt, stoneNear } from './cemetery';
+import { carvedAt, laterBurials, mausoleumAt, mausoleumSection, rowWithoutStone, stoneAt, stoneNear } from './cemetery';
 import { carvedStone, fitCarving, headstone, headstones, inscriptions, type Inscription } from './inscription';
 import { renderSources, type Source } from './obituary-sources';
 import './memorial-card.css';
@@ -336,7 +336,7 @@ export function setupArrival() {
 
   function show(entry: Entry, marker: number[], walk?: () => void) {
     const key = marker.join(',');
-    const carved = !entry.inscription && !entry.matches.length && headstones[key];
+    const carved = !entry.inscription && !entry.matches.length && carvedAt(key) && headstones[key];
     const people = carved ? carvedPeople(key) : [];
     const actions = document.createElement('div');
     actions.className = 'reader-actions';

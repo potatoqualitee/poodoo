@@ -1,8 +1,8 @@
 import type { Entry } from './memorial-card';
-import { headstones, headstoneThumbnail } from './inscription';
+import { headstoneThumbnail } from './inscription';
 import { hasSources } from './obituary-sources';
 import { nameEvidence, recordedAs, sourceLinks, surnameEvidence, textLine } from './survey-label';
-import { placed, rowWithoutStone } from './cemetery';
+import { carvedAt, placed, rowWithoutStone } from './cemetery';
 
 export type Memorial = { name: string; marker: number[]; stop: number[]; entry: Entry };
 type Survey = Record<string, Entry[]>;
@@ -74,7 +74,7 @@ export function setupDirectory(cards: Survey, preview: (entry: Entry, marker: nu
         ?? person.entry.matches.find(m => m.photo);
       const stone = person.entry.inscription;
       const key = person.marker.join(',');
-      const carved = headstones[key] ? key : undefined;
+      const carved = carvedAt(key) ? key : undefined;
       if (record?.photo || stone || carved) {
         const open = document.createElement('button');
         open.className = 'preview-person';

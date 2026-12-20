@@ -74,7 +74,8 @@ of the slab or a shared monument. Keep hand-drawn inscriptions intact.
 
 Run `python scripts/headstone_recipes.py --test` before rebuilding. The panorama
 recipes stay in `world/holy-rosary-headstones.json`. The renderer alone applies
-`world/holy-rosary-marker-details.json`. Check that regenerating the directory
+`world/holy-rosary-marker-details.json`. A detail on a row estimate with no mapped slab
+shows no stone, because a photo cannot place one. Check that regenerating the directory
 preserves every placement and source link before publishing.
 
 The catalog's `surname` also matches later Find a Grave burials to their stone, by family name only, when the run of `scripts/findagrave.py` finds the private catalog. The rules are in the [memorials guide](../../../../docs/memorials.md#find-a-grave-memorials). The surname itself stays out of tracked files: the card shows the Find a Grave name.
