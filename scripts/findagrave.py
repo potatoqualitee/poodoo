@@ -324,6 +324,8 @@ def build(folder: Path = FOLDER, memorials: Path = MEMORIALS) -> dict:
 WORLD = ROOT / 'world'
 PUBLISHED = WORLD / 'holy-rosary-findagrave.json'
 MAUSOLEUMS = 'EFGH'
+HEADSTONES = ROOT / 'review' / 'holy-rosary-headstones'
+PANORAMAS = '2022-06'  # When the reviewed Holy Rosary panoramas were taken.
 
 
 def in_survey(r: dict, survey: list) -> bool:
@@ -351,6 +353,78 @@ def newcomers(rows: list[dict], survey: list) -> list[dict]:
             and not in_survey(r, survey)]
 
 
+def last_name(text: str) -> str:
+    """The last word of a name that is not a suffix such as Jr. or III, folded."""
+    words = [fold(w).strip('.,') for w in text.replace('-', ' ').split()]
+    words = [w for w in words if w and w not in SUFFIXES]
+    return words[-1] if words else ''
+
+
+def family(r: dict) -> str:
+    """The family name a headstone carries: the last of the memorial's surnames."""
+    return last_name(r['surnames'])
+
+
+def readings(rows: list[dict], stones: set, checks: dict, views: dict) -> dict[str, dict]:
+    """Stone key -> {'names': family names, 'panels': name panels} from the June 2022
+    panorama review. Only high or medium lines whose plot is trusted, as for recipes."""
+    from scripts.headstone_recipes import checked, duplicate, offset, trust
+    out: dict[str, dict] = {}
+    for row in rows:
+        key, notes = row.get('key'), row.get('notes') or ''
+        if key not in stones or not row.get('surname') or row.get('confidence') not in trust:
+            continue
+        check = checks.get(str(row.get('pano')))
+        if duplicate.search(notes) or (offset(check, views.get((key, row.get('pano'))))
+                                       and row.get('batch') not in check.get('corrected', [])
+                                       and not checked.search(notes)):
+            continue
+        names = {fold(n).strip(' .,?') for n in re.split(r'[/&,]| and ', row['surname'])} - {''}
+        seen = out.setdefault(key, {'names': names, 'panels': 0})
+        if seen['names'] != names:
+            seen['names'] = set()  # Two readings disagree: no family name for this stone.
+        seen['panels'] = max(seen['panels'], int(row.get('panels') or 1))
+    return {k: v for k, v in out.items() if v['names']}
+
+
+def by_surname(rows: list[dict], survey: list, read: dict, where: dict, here: dict,
+               shared: dict) -> dict[str, list[dict]]:
+    """Stone key -> later burials matched to it by the family name on the stone alone.
+    A candidate died from 1997 on, is not in the survey, is no cenotaph and has no plot
+    note that points elsewhere: a section and row must be the stone's own row, and off
+    the survey's rows any note but a lettered section, catacomb or mausoleum fits. A
+    stone (a shared monument counts once) takes its candidates only when they fit the
+    name panels the survey's people of that family leave free, and nobody is a
+    candidate for two stones. Only people who died before the June 2022 panoramas are
+    placed. Everything else stays where it was."""
+    groups: dict[str, list[str]] = {}
+    for key in read:
+        groups.setdefault(min([key, *([shared[key]] if shared.get(key) in read else [])]), []).append(key)
+    found: dict[str, list[dict]] = {}
+    owners: dict[str, int] = {}
+    for first, keys in groups.items():
+        names = set().union(*(read[k]['names'] for k in keys))
+        rows_here = {where.get(k) for k in keys}
+        free = max(read[k]['panels'] for k in keys) - sum(
+            1 for k in keys for text in here.get(k, []) if last_name(text) in names)
+        cands = []
+        for r in rows:
+            if r['death'] < '1997' or int(r['cenotaph'] or 0) or family(r) not in names or in_survey(r, survey):
+                continue
+            if r['section']:
+                if r['plot_kind'] != 'ground' or (r['section'], r['row']) not in rows_here:
+                    continue
+            elif r['plot_kind'] or (r['plot_raw'] and rows_here != {None}):
+                continue
+            cands.append(r)
+            owners[r['key']] = owners.get(r['key'], 0) + 1
+        # Later deaths still count against the panels, but the panoramas cannot show them.
+        shown = [r for r in cands if r['death'][:4] < PANORAMAS[:4] or r['death'][:7] <= PANORAMAS]
+        if shown and len(cands) <= free:
+            found[first] = shown
+    return {k: v for k, v in found.items() if all(owners[r['key']] == 1 for r in v)}
+
+
 def plot_label(r: dict) -> str:
     parts = [f"Section {r['section']}", f"Row {r['row']}"]
     if r['column']:
@@ -358,7 +432,8 @@ def plot_label(r: dict) -> str:
     return ', '.join(parts)
 
 
-def entry(r: dict) -> dict:
+def entry(r: dict, stone: str = '') -> dict:
+    """A card entry. stone='surname' marks a stone matched by its family name."""
     out = {'text': r['name'], 'reported': True}
     if r.get('url'):
         out['sources'] = [r['url']]
@@ -366,7 +441,10 @@ def entry(r: dict) -> dict:
         out.update(birth=r['birth'], death=r['death'])
     else:
         out['dates'] = r['dates_raw']
-    out['findagrave'] = plot_label(r)
+    if r['section'] and r['row']:
+        out['findagrave'] = plot_label(r)
+    if stone:
+        out['stone'] = stone
     return out
 
 
@@ -461,13 +539,45 @@ def publish(folder: Path = FOLDER, review: Path = ROOT / 'review') -> dict:
     for name in ('memorials', 'newspapers', 'inscriptions', 'headstones'):
         taken |= set(json.loads((WORLD / f'holy-rosary-{name}.json').read_text(encoding='utf8')))
     sections = json.loads((WORLD / 'holy-rosary-mausoleums.json').read_text(encoding='utf8'))['sections']
-    people = newcomers(rows, survey)
-    output, skipped = place(people, row_points(info, stones), taken, sections)
+    lines = row_points(info, stones)
+    matched = surname_stones(rows, survey, lines, stones)
+    placed = {r['key'] for group in matched.values() for r in group}
+    people = [r for r in newcomers(rows, survey) if r['key'] not in placed]
+    output, skipped = place(people, lines, taken, sections)
+    for key, group in matched.items():
+        output.setdefault(key, []).extend(entry(r, 'surname') for r in group)
     linked = links(rows, survey, review)
     PUBLISHED.write_text(json.dumps({'stones': dict(sorted(output.items())), 'links': linked},
                                     indent=1, ensure_ascii=False) + '\n', encoding='utf8')
     return {'people': len(people) - len(skipped), 'stones': len(output), 'skipped': len(skipped),
-            'links': len(linked)}
+            'links': len(linked), 'by_surname': len(placed), 'surname_stones': len(matched)}
+
+
+def surname_stones(rows: list[dict], survey: list, lines: dict, stones: list,
+                   review: Path = HEADSTONES) -> dict[str, list[dict]]:
+    """Later burials matched by family name to stones read in the panorama review.
+    Without the private review folder nothing is matched."""
+    import json
+    from scripts.headstone_recipes import read
+    if not (review / 'catalog').is_dir():
+        return {}
+    checks_path, plan_path = review / 'pose-checks.json', review / 'plan.json'
+    checks = json.loads(checks_path.read_text(encoding='utf8')) if checks_path.exists() else {}
+    views = {}
+    if plan_path.exists():
+        for sheet in json.loads(plan_path.read_text(encoding='utf8'))['sheets']:
+            for stone in sheet['stones']:
+                for v in stone['views']:
+                    views[(stone['key'], v['n'])] = v
+    where = {f'{px},{py}': (section, str(i + 1))
+             for (section, i), points in lines.items() for py, px in points}
+    directory = json.loads((WORLD / 'holy-rosary-memorials.json').read_text(encoding='utf8'))
+    here = {k: [e['text'] for e in v] for k, v in directory.items()}
+    recipes = json.loads((WORLD / 'holy-rosary-headstones.json').read_text(encoding='utf8'))
+    shared = {k: v['shared'] for k, v in recipes.items() if v.get('shared')}
+    keys = {f'{s[0]},{s[1]}' for s in stones}
+    return by_surname(rows, survey, readings(read(review / 'catalog'), keys, checks, views),
+                      where, here, shared)
 
 
 def ranges(nums: list[int]) -> str:
@@ -507,4 +617,5 @@ if __name__ == '__main__':
         placed = publish()
         print(f"Published {placed['people']} later burials on {placed['stones']} stones "
               f"to {PUBLISHED.relative_to(ROOT)}; {placed['skipped']} have no row in the walk; "
-              f"{placed['links']} survey people linked to their memorial")
+              f"{placed['links']} survey people linked to their memorial; "
+              f"{placed['by_surname']} matched by family name to {placed['surname_stones']} reviewed stones")

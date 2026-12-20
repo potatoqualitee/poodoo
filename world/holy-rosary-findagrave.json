@@ -1339,6 +1339,18 @@
     "findagrave": "Section J, Row 1"
    }
   ],
+  "1573,500": [
+   {
+    "text": "Helen LeBlanc Richoux",
+    "reported": true,
+    "sources": [
+     "https://www.findagrave.com/memorial/203225222/helen-richoux"
+    ],
+    "birth": "1946-08-17",
+    "death": "2019-09-21",
+    "stone": "surname"
+   }
+  ],
   "158,752": [
    {
     "text": "Peggy Simon Broussard",
@@ -1361,6 +1373,18 @@
     "birth": "1946-01-30",
     "death": "2004-07-16",
     "findagrave": "Section D, Row 17"
+   }
+  ],
+  "1598,257": [
+   {
+    "text": "Carla Sue Monic",
+    "reported": true,
+    "sources": [
+     "https://www.findagrave.com/memorial/109578979/carla-sue-monic"
+    ],
+    "birth": "1949-09-20",
+    "death": "2011-04-12",
+    "stone": "surname"
    }
   ],
   "160,679": [
@@ -1453,6 +1477,73 @@
     "findagrave": "Section I, Row 1"
    }
   ],
+  "1682,463": [
+   {
+    "text": "Toni Marie Touchet Foreman",
+    "reported": true,
+    "sources": [
+     "https://www.findagrave.com/memorial/119808686/toni-marie-foreman"
+    ],
+    "birth": "1957-07-18",
+    "death": "2013-11-03",
+    "stone": "surname"
+   },
+   {
+    "text": "Christopher Wilbert Foreman",
+    "reported": true,
+    "sources": [
+     "https://www.findagrave.com/memorial/150659827/christopher-wilbert-foreman"
+    ],
+    "birth": "1986-03-17",
+    "death": "2015-08-11",
+    "stone": "surname"
+   }
+  ],
+  "1687,510": [
+   {
+    "text": "James “Jim” Sweet",
+    "reported": true,
+    "sources": [
+     "https://www.findagrave.com/memorial/160725944/james-sweet"
+    ],
+    "birth": "1950-07-23",
+    "death": "2016-04-03",
+    "stone": "surname"
+   }
+  ],
+  "1820,819": [
+   {
+    "text": "Harold Charles Roussel",
+    "reported": true,
+    "sources": [
+     "https://www.findagrave.com/memorial/221106729/harold-charles-roussel"
+    ],
+    "birth": "1949-09-02",
+    "death": "2021-01-13",
+    "stone": "surname"
+   },
+   {
+    "text": "Inez Dronet Roussel",
+    "reported": true,
+    "sources": [
+     "https://www.findagrave.com/memorial/48500588/inez-roussel"
+    ],
+    "dates": "24 May 1912 – 1999",
+    "stone": "surname"
+   }
+  ],
+  "1821,798": [
+   {
+    "text": "Judy Lynn DeBlanc",
+    "reported": true,
+    "sources": [
+     "https://www.findagrave.com/memorial/154235723/judy-lynn-deblanc"
+    ],
+    "birth": "1958-07-13",
+    "death": "2010-07-01",
+    "stone": "surname"
+   }
+  ],
   "1821,935": [
    {
     "text": "Devons P Vincent",
@@ -1523,6 +1614,18 @@
     "birth": "1929-05-19",
     "death": "2006-02-25",
     "findagrave": "Section D, Row 16"
+   }
+  ],
+  "1953,890": [
+   {
+    "text": "Rory&Arabella Hudson",
+    "reported": true,
+    "sources": [
+     "https://www.findagrave.com/memorial/172092641/roryarabella-hudson"
+    ],
+    "birth": "2013-09-09",
+    "death": "2016-10-23",
+    "stone": "surname"
    }
   ],
   "196,728": [
@@ -1691,6 +1794,18 @@
     "findagrave": "Section D, Row 16"
    }
   ],
+  "2013,1572": [
+   {
+    "text": "Lloyd Domengeaux Sr.",
+    "reported": true,
+    "sources": [
+     "https://www.findagrave.com/memorial/153560232/lloyd-domengeaux"
+    ],
+    "birth": "1940-03-01",
+    "death": "2008-02-06",
+    "stone": "surname"
+   }
+  ],
   "202,1568": [
    {
     "text": "Mabel Guidry",
@@ -1723,6 +1838,18 @@
     "birth": "1934-04-10",
     "death": "1998-12-01",
     "findagrave": "Section B, Row 16"
+   }
+  ],
+  "2035,1536": [
+   {
+    "text": "Rosa Lee “MaMa Rose” Rudd",
+    "reported": true,
+    "sources": [
+     "https://www.findagrave.com/memorial/119608130/rosa-lee-rudd"
+    ],
+    "birth": "1951-06-25",
+    "death": "2013-10-29",
+    "stone": "surname"
    }
   ],
   "220,607": [

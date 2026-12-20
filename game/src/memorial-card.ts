@@ -28,6 +28,8 @@ export type Entry = LifeDates & {
   // A burial after the 1997 survey, placed by a Find a Grave contributor's plot note such as
   // "Section C, Row 11", with the dates as Find a Grave gives them when they are not full.
   findagrave?: string; dates?: string;
+  // 'surname': matched to a reviewed stone by the family name on it in the June 2022 panoramas.
+  stone?: 'surname';
 };
 
 const personName = (entry: Entry) => entry.matches[0]?.name || entry.text;
@@ -151,7 +153,9 @@ function personRecord(entry: Entry, marker: number[], close: () => void, read: R
   if (entry.surveyDates && !entry.matches.length) record.append(textLine('survey-date', surveyDateNote(entry)));
   if (surveyYears(entry) && !entry.matches.length) record.append(textLine('survey-years', surveyYears(entry)));
   if (entry.dates) record.append(textLine('survey-years', 'Find a Grave: ' + entry.dates));
-  if (entry.findagrave) record.append(textLine('findagrave', `Find a Grave lists ${entry.findagrave}. Which stone is an estimate.`));
+  if (entry.stone === 'surname') record.append(textLine('findagrave', (entry.findagrave ? `Find a Grave lists ${entry.findagrave}. ` : '')
+    + 'Placed by the family name on this stone in June 2022 Street View. The full name was not read.'));
+  else if (entry.findagrave) record.append(textLine('findagrave', `Find a Grave lists ${entry.findagrave}. Which stone is an estimate.`));
   if (entry.sources?.length) record.append(sourceLinks(entry));
   if (!entry.reported) record.append(textLine('unconfirmed', 'Burial unconfirmed'));
   if (entry.inscription) {

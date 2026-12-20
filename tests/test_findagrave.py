@@ -175,6 +175,75 @@ class Publish(unittest.TestCase):
         self.assertEqual(out['5,5'][0]['findagrave'], 'Section E, Row C, Column 12')
 
 
+class Surname(unittest.TestCase):
+    """Later burials matched to reviewed stones by the family name read on them."""
+    def person(self, name, death, plot='', section='', row='', kind=''):
+        given, *rest = name.split()
+        return dict(key='memorial ' + name, name=name, given=given, surnames=' '.join(rest),
+                    birth='1940-01-01', death=death, dates_raw='', plot_raw=plot,
+                    plot_kind=kind, section=section, row=row, column='', cenotaph='0')
+
+    def line(self, key, surname, panels=2, confidence='high', notes='', pano=1):
+        return dict(key=key, surname=surname, panels=panels, confidence=confidence,
+                    notes=notes, pano=pano, batch='B01')
+
+    def test_readings_keep_trusted_lines_only(self):
+        rows = [self.line('1,1', 'ROBINSON / TURNER'), self.line('2,2', 'HEBERT', confidence='low'),
+                self.line('3,3', 'LANDRY', notes='This may be a duplicate of the next key.'),
+                self.line('4,4', 'MIRE', pano=7), self.line('5,5', 'DUHON'), self.line('5,5', 'DOUCET'),
+                self.line('9,9', 'GUIDRY')]
+        read = findagrave.readings(rows, {'1,1', '2,2', '3,3', '4,4', '5,5'}, {'7': {'offset': 'east'}}, {})
+        # Low confidence, a suspected duplicate, an offset pose, two readings that disagree
+        # and an unmapped key all drop out.
+        self.assertEqual(read, {'1,1': {'names': {'robinson', 'turner'}, 'panels': 2}})
+
+    def test_stone_takes_only_candidates_that_fit_its_panels(self):
+        rows = [
+            self.person('Ann Bell', '2010-05-01'),
+            self.person('Roy Bell', '2015-02-03'),
+            # A plot note elsewhere, a catacomb and an earlier death are not candidates.
+            self.person('Lee Bell', '2012-01-01', 'Section C, Row 3', 'C', '3', 'ground'),
+            self.person('Max Bell', '2001-01-01', 'Catacomb', kind='catacomb'),
+            self.person('Old Bell', '1980-01-01'),
+            # Maiden name only: the stone carries the family name.
+            self.person('Eve Bell Cole', '2011-01-01'),
+            self.person('Ida Dore', '2005-01-01'), self.person('Joe Dore', '2006-01-01'),
+            self.person('Kim Dore', '2007-01-01'),
+            self.person('Sam Fay', '2018-01-01'), self.person('Tom Fay', '2024-03-01'),
+            self.person('Ada Gray', '2009-01-01'), self.person('Al Hale', '2003-01-01'),
+        ]
+        read = {'1,1': {'names': {'bell'}, 'panels': 2},
+                '2,2': {'names': {'dore'}, 'panels': 2},
+                '3,3': {'names': {'fay'}, 'panels': 2},
+                '4,4': {'names': {'gray'}, 'panels': 1}, '5,5': {'names': {'gray'}, 'panels': 1},
+                '6,6': {'names': {'hale'}, 'panels': 2}, '7,7': {'names': {'hale'}, 'panels': 2}}
+        out = findagrave.by_surname(rows, [], read, {}, {}, {'6,6': '7,7', '7,7': '6,6'})
+        self.assertEqual({k: [r['name'] for r in v] for k, v in out.items()}, {
+            '1,1': ['Ann Bell', 'Roy Bell'],
+            # Three Dores for two panels: ambiguous. Two Grays stones: ambiguous.
+            # Tom Fay died after the June 2022 panoramas, so only Sam is placed.
+            '3,3': ['Sam Fay'],
+            # A shared monument is one stone, on its first key.
+            '6,6': ['Al Hale']})
+
+    def test_survey_people_of_the_family_fill_panels_and_rows_must_agree(self):
+        rows = [self.person('Ann Bell', '2010-05-01'),
+                self.person('Roy Cole', '2004-01-01', 'Section C, Row 2', 'C', '2', 'ground'),
+                self.person('Ida Cole', '2008-01-01', 'Assumption Section, Row 15')]
+        read = {'1,1': {'names': {'bell'}, 'panels': 2}, '2,2': {'names': {'cole'}, 'panels': 2}}
+        where = {'1,1': ('C', '1'), '2,2': ('C', '2')}
+        out = findagrave.by_surname(rows, [], read, where, {'1,1': ['Joe Bell Sr.', 'Unmarked']}, {})
+        self.assertEqual(out['1,1'][0]['name'], 'Ann Bell')
+        # In a survey row, a note naming a newer section points elsewhere.
+        self.assertEqual([r['name'] for r in out['2,2']], ['Roy Cole'])
+        out = findagrave.by_surname(rows, [], {**read, '1,1': {'names': {'bell'}, 'panels': 1}},
+                                    where, {'1,1': ['Joe Bell Sr.']}, {})
+        self.assertNotIn('1,1', out)
+        entry = findagrave.entry(out['2,2'][0], 'surname')
+        self.assertEqual((entry['findagrave'], entry['stone']), ('Section C, Row 2', 'surname'))
+        self.assertNotIn('findagrave', findagrave.entry(rows[0], 'surname'))
+
+
 EXPORT = """\ufeffmemorial_id,name,birth,death,plot,veteran,flowers,grave_photo,url
 11,Alma “T B” Example,31 Aug 1927,8 Aug 1993,"Section C, Row 10",Y,,Y,https://www.findagrave.com/memorial/11/alma-example
 12,Leo Sample,20 Jun 1949,2 Jan 2010,,,Y,N,https://www.findagrave.com/memorial/12/leo-sample

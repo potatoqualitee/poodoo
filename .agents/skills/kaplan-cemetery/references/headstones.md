@@ -61,6 +61,8 @@ Two recurring Holy Rosary designs are recognised from the notes and saved as voc
 
 When a new design keeps recurring in notes, add a shape or glyph for it and a rule here instead of drawing it once.
 
+The catalog's `surname` also matches later Find a Grave burials to their stone, by family name only, when the run of `scripts/findagrave.py` finds the private catalog. The rules are in the [memorials guide](../../../../docs/memorials.md#find-a-grave-memorials). The surname itself stays out of tracked files: the card shows the Find a Grave name.
+
 Name and date lettering comes from the existing directory at draw time. A stone recorded with two panels and one directory name leaves the second panel blank. Never fill it from a guess, an obituary or a photo.
 
 ## Draw and check

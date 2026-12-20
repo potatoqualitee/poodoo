@@ -632,3 +632,26 @@ test('source links open in a new tab without moving the visitor', async ({page, 
   await page.keyboard.press('Escape');
   await expect(reader).toBeHidden();
 });
+
+test('a later burial matched by the family name on a reviewed stone can be found and walked to', async ({page}) => {
+  type Later = {text: string; sources?: string[]; stone?: string; findagrave?: string};
+  const {stones}: {stones: Record<string, Later[]>} = JSON.parse(readFileSync('world/holy-rosary-findagrave.json', 'utf8'));
+  const recipes = JSON.parse(readFileSync('world/holy-rosary-headstones.json', 'utf8'));
+  const matched = Object.entries(stones).flatMap(([key, people]) =>
+    people.filter(person => person.stone).map(person => ({key, ...person})));
+  expect(matched.length).toBeGreaterThan(0);
+  for (const person of matched) {
+    // Only reviewed stones, and each person links their own memorial.
+    expect(person.stone, person.text).toBe('surname');
+    expect(recipes[person.key], person.key).toBeTruthy();
+    expect(person.sources?.length === 1 && /^https:\/\/www\.findagrave\.com\/memorial\/\d+\//.test(person.sources[0]), person.text).toBe(true);
+  }
+  const all = Object.values(stones).flat().map(person => person.text);
+  const person = matched.find(person => /^\p{Lu}\p{Ll}+( \p{Lu}\p{Ll}+)+$/u.test(person.text) && all.filter(t => t === person.text).length === 1)!;
+  await page.goto('/#holy-rosary');
+  await page.locator('#find-person').click();
+  await page.locator('#directory input[type=search]').fill(person.text);
+  await page.locator('.walk-to', {hasText: 'Walk to ' + person.text}).click();
+  await expect(page.locator('#visit-status')).toHaveText(/^(Walking to|Near) /);
+  await expect(page.locator('#visit-status')).not.toHaveText('No clear route from here');
+});
