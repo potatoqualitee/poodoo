@@ -1,4 +1,4 @@
-import { cemeteryGround, cemeteryObjects, outlineStone, placed, stoneByKey as byKey } from './cemetery';
+import { cemeteryGround, cemeteryObjects, outlineMausoleum, outlineStone, placed, stoneByKey as byKey } from './cemetery';
 import { cards, setupCards, setupArrival } from './memorial-card';
 import { headstones } from './inscription';
 import { hasSources } from './obituary-sources';
@@ -287,8 +287,10 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     objects.sort((a, b) => a.depth - b.depth).forEach(object => object.draw());
     const pointed = hovered !== highlighted && byKey.get(hovered);
     if (pointed) outlineStone(ctx, pointed, left, top, '#eaf6ff');
+    else if (hovered !== highlighted) outlineMausoleum(ctx, hovered, left, top, '#eaf6ff');
     const marked = highlighted && byKey.get(highlighted);
     if (marked) outlineStone(ctx, marked, left, top);
+    else if (highlighted) outlineMausoleum(ctx, highlighted, left, top);
     if (destination) {
       const [px,py] = placed(destination.marker);
       const radius = Math.max(destination.entry.inscription ? 17 : 12, canvas.width / 40);

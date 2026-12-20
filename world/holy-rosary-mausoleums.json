@@ -1,0 +1,10 @@
+{
+ "about": "The 1997 survey's four mausoleum sections, E to H, west of Irving. The survey gives no row numbers and no building for each letter, so each section is placed at one of the four buildings the walk draws west of Irving, the largest section at the largest footprint. These assignments are estimates. roof is west, south, east, north in local metres; key is a walking-pixel point on clear ground 2.5 m in front of the east face, the side the survey calls the front, nearest Irving.",
+ "basis": "Footprint area: 630, 288, 160 and 112 m2 against 266, 223, 138 and 92 survey entries. June 2022 panoramas 10, 20 and 81 show the hall as a walk-in mausoleum, the smaller building and the far-west building as roofed crypt walls, and the northern terrace as raised in-ground crypts. No section board was legible.",
+ "sections": {
+  "E": {"roof": [154, 808, 170, 826], "key": "1236,1240"},
+  "F": {"roof": [136, 810, 146, 826], "key": "1044,1232"},
+  "G": {"roof": [78, 836, 92, 844], "key": "612,1056"},
+  "H": {"roof": [160, 909, 181, 939], "key": "1324,384"}
+ }
+}

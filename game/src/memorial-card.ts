@@ -7,7 +7,7 @@ import ownNames from '../../world/holy-rosary-own-names.json';
 import newspapers from '../../world/holy-rosary-newspapers.json';
 import links from '../../world/holy-rosary-record-links.json';
 import dateFixes from '../../world/holy-rosary-date-fixes.json';
-import { stoneNear } from './cemetery';
+import { mausoleumAt, mausoleumSection, stoneAt, stoneNear } from './cemetery';
 import { carvedStone, fitCarving, headstone, headstones, inscriptions, type Inscription } from './inscription';
 import { renderSources, type Source } from './obituary-sources';
 import './memorial-card.css';
@@ -20,11 +20,26 @@ export type Entry = LifeDates & {
   // The survey's "Mrs." wording when text holds her own name, other spellings for
   // search, the public records her name comes from and any survey dates they correct.
   survey?: string; unmarked?: boolean; also?: string[]; sources?: string[]; surveyDates?: LifeDates;
+  // The years the survey gives when it has no full dates, such as ["1920", "1988"].
+  years?: string[];
   // Verified newspaper citations for this person only, from the local research export.
   newspapers?: Source[];
 };
 
 const personName = (entry: Entry) => entry.matches[0]?.name || entry.text;
+
+// "Holy Rosary · Stone 1297,1657", or the mausoleum section placed at that key.
+export function placeLabel(key: string) {
+  const section = mausoleumSection(key);
+  return section ? `Holy Rosary · Mausoleum ${section}` : 'Holy Rosary · Stone ' + key;
+}
+const mausoleumNote = (section: string) =>
+  `Section ${section} of the 1997 survey. Which building holds it is an estimate.`;
+
+// "1997 survey: 1920 – 1988" for someone the survey gives only years.
+function surveyYears(entry: Entry) {
+  return !(entry.birth && entry.death) && entry.years?.length ? '1997 survey: ' + entry.years.join(' – ') : '';
+}
 
 function lifeDates(record: LifeDates) {
   const dates = document.createElement('dl');
@@ -118,6 +133,7 @@ function personRecord(entry: Entry, marker: number[], close: () => void, read: R
   if (entry.inscription) record.append(textLine('nickname', '(' + entry.inscription.nickname + ')'));
   if (entry.inscription || (entry.birth && entry.death && !entry.matches.length)) record.append(lifeDates(entry));
   if (entry.surveyDates && !entry.matches.length) record.append(textLine('survey-date', surveyDateNote(entry)));
+  if (surveyYears(entry) && !entry.matches.length) record.append(textLine('survey-years', surveyYears(entry)));
   if (entry.sources?.length) record.append(sourceLinks(entry));
   if (!entry.reported) record.append(textLine('unconfirmed', 'Burial unconfirmed'));
   if (entry.inscription) {
@@ -147,9 +163,11 @@ export function renderCard(panel: HTMLElement, key: string, close: () => void, r
   const marker = key.split(',').map(Number);
   const head = document.createElement('header');
   head.className = 'card-head';
-  head.append(textLine('card-place', 'Holy Rosary · Stone ' + key, 'span'),
+  head.append(textLine('card-place', placeLabel(key), 'span'),
     reportButton(key, reportNames(key), -1, close));
   panel.replaceChildren(head);
+  const section = mausoleumSection(key);
+  if (section) panel.append(textLine('card-note', mausoleumNote(section), 'p'));
   if (!entries.length) panel.append(textLine('card-empty', 'No names available for this stone'));
   // Named people lead; a survey note such as "Inscription unreadable" follows them
   // so it never reads as a heading over someone else's name.
@@ -212,6 +230,9 @@ export function setupCards(canvas: HTMLCanvasElement, origin: () => number[] | u
     const perPixel = canvas.width / canvas.clientWidth;
     const x = start[0] + Math.floor(e.offsetX * perPixel);
     const y = start[1] + Math.floor(e.offsetY * canvas.height / canvas.clientHeight);
+    // A stone drawn in front of a mausoleum wins, then the mausoleum, then a stone nearby.
+    const vault = !stoneAt(x, y) && mausoleumAt(x, y);
+    if (vault) return vault;
     const stone = stoneNear(x, y, (e.pointerType === 'touch' ? reach.touch : reach.mouse) * perPixel);
     return stone ? stone.key : '';
   }
@@ -342,6 +363,7 @@ export function setupArrival() {
       heading.textContent = entry.text;
       header.append(heading);
       if (entry.birth && entry.death) header.append(lifeDates(entry));
+      else if (surveyYears(entry)) header.append(textLine('survey-years', surveyYears(entry), 'div'));
       if (entry.sources?.length) header.append(sourceLinks(entry, 'div'));
       section.append(header);
       dialog.append(section);
@@ -375,7 +397,8 @@ export function setupArrival() {
       dialog.append(wrap);
     }
     const note = document.createElement('small');
-    note.textContent = entry.inscription || !entry.matches.length ? 'Holy Rosary · Stone ' + key
+    note.textContent = entry.inscription || !entry.matches.length
+      ? placeLabel(key) + (mausoleumSection(key) ? ' · building estimated' : '')
       : entry.reported ? 'Possible match' : 'Possible match · Burial unconfirmed';
     const selected = cards[key]?.findIndex(candidate =>
       candidate === entry || candidate.matches.includes(entry.matches[0]));

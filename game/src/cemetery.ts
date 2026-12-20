@@ -11,6 +11,7 @@ import { walkingMarker } from './headstone-art';
 import corrections from '../../world/holy-rosary-corrections.json' with { type: 'json' };
 import directory from '../../world/holy-rosary-memorials.json' with { type: 'json' };
 import alignment from '../../world/holy-rosary-alignment.json' with { type: 'json' };
+import mausoleums from '../../world/holy-rosary-mausoleums.json' with { type: 'json' };
 
 const [west, north] = grid.origin_northwest_m;
 const scale = 16 / grid.cell_metres;
@@ -302,11 +303,30 @@ export function stoneNear(px: number, py: number, radius: number) {
   return best;
 }
 
+// The 1997 survey's mausoleum sections E to H. Each is placed at one of the
+// buildings west of Irving by estimate, and its people share the key in front of it.
+// The hit area covers the roof and the wall drawn above its north edge.
+const mausoleumBoxes = Object.entries(mausoleums.sections).map(([section, {roof: [w,s,e,n], key}]) => ({
+  section, key, left: eastPx(w), right: eastPx(e), top: southPx(n) - 44, bottom: southPx(s) + 4,
+}));
+export const mausoleumSection = (key: string) => mausoleumBoxes.find(box => box.key === key)?.section;
+export function mausoleumAt(px: number, py: number) {
+  return mausoleumBoxes.find(box => px >= box.left && px <= box.right && py >= box.top && py <= box.bottom)?.key;
+}
+export function outlineMausoleum(ctx: CanvasRenderingContext2D, key: string, left: number, top: number,
+                                 color = '#ffcd60') {
+  const box = mausoleumBoxes.find(box => box.key === key);
+  if (box) frame(ctx, box.left - left - 3, box.top - top - 3, box.right - box.left + 6, box.bottom - box.top + 6, color);
+}
+
 // A pixel frame around the footprint and any raised marker.
 export function outlineStone(ctx: CanvasRenderingContext2D, stone: Stone, left: number, top: number,
                              color = '#ffcd60') {
   const x = Math.round(stone.x - stone.length/2 - left) - 3, y = Math.round(stone.y - stone.width/2 - top) - 13;
-  const w = stone.length + 6, h = stone.width + 17;
+  frame(ctx, x, y, stone.length + 6, stone.width + 17, color);
+}
+
+function frame(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string) {
   ctx.fillStyle = '#171532';
   ctx.fillRect(x-1, y-1, w+2, 4); ctx.fillRect(x-1, y+h-3, w+2, 4);
   ctx.fillRect(x-1, y-1, 4, h+2); ctx.fillRect(x+w-3, y-1, 4, h+2);

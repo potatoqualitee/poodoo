@@ -267,6 +267,60 @@ const sameLine = (entry: Line, record: {survey: string; birth: string | null; de
   entry.text.trim().replace(/\s+/g, ' ') === record.survey &&
   (entry.birth ?? null) === record.birth && (entry.death ?? null) === record.death;
 
+type Mausoleums = {sections: Record<string, {roof: number[]; key: string}>};
+
+test('each mausoleum section waits on clear ground in front of its building, with its people', () => {
+  const directory: Record<string, Line[]> = JSON.parse(readFileSync('world/holy-rosary-memorials.json', 'utf8'));
+  const {sections}: Mausoleums = JSON.parse(readFileSync('world/holy-rosary-mausoleums.json', 'utf8'));
+  const grid = JSON.parse(readFileSync('world/generated/holy-rosary-tiles.json', 'utf8'));
+  const [west, north] = grid.origin_northwest_m;
+  expect(Object.keys(sections).sort()).toEqual(['E', 'F', 'G', 'H']);
+  for (const [section, {roof: [, s, e, n], key}] of Object.entries(sections)) {
+    expect(directory[key]?.length, section).toBeGreaterThan(20);
+    expect(stones.some(stone => stone.key === key), section).toBe(false);
+    const [px, py] = key.split(',').map(Number);
+    // In front of the east face, the side nearest Irving, level with the building.
+    expect(px / 8 + west, section).toBeGreaterThan(e);
+    expect(north - py / 8, section).toBeGreaterThan(s);
+    expect(north - py / 8, section).toBeLessThan(n);
+    const col = Math.floor(px / 16), row = Math.floor(py / 16);
+    expect(grid.terrain[row][col] && !grid.obstacles[row][col], section).toBeTruthy();
+  }
+});
+
+test('a mausoleum opens its section on hover, and a mausoleum person can be walked to', async ({page}, info) => {
+  test.skip(Boolean(info.project.use.hasTouch), 'hover is a mouse interaction');
+  const directory: Record<string, Line[]> = JSON.parse(readFileSync('world/holy-rosary-memorials.json', 'utf8'));
+  const {sections}: Mausoleums = JSON.parse(readFileSync('world/holy-rosary-mausoleums.json', 'utf8'));
+  await page.goto('/#holy-rosary');
+  const canvas = page.locator('#walk-canvas');
+  await expect(canvas).toBeVisible();
+  // The northern terrace, from the arrival view centred on walking pixel (1400,552).
+  const [w, s, e, n] = sections.H.roof.map((v, i) => i % 2 ? (972 - v) * 8 : (v - 18) * 8);
+  const point = await canvas.evaluate((el: HTMLCanvasElement, [x, y]) => {
+    const rect = el.getBoundingClientRect();
+    return { x: rect.left + el.clientLeft + el.clientWidth * (.5 + (x - 1400) / el.width),
+             y: rect.top + el.clientTop + el.clientHeight * (.5 + (y - 552) / el.height) };
+  }, [(w + e) / 2, (s + n) / 2]);
+  await page.mouse.move(point.x, point.y);
+  const panel = page.locator('#memorial-card');
+  await panel.waitFor({state: 'visible', timeout: 3000});
+  await expect(panel.locator('.card-head')).toHaveText(/Holy Rosary · Mausoleum H/);
+  await expect(panel.locator('.card-note')).toHaveText('Section H of the 1997 survey. Which building holds it is an estimate.');
+  expect(await panel.locator('.card-person').count()).toBeGreaterThanOrEqual(directory[sections.H.key].length);
+  await expect(panel.locator('.survey-years').first()).toHaveText(/^1997 survey: \d{4}( – \d{4})?$/);
+  await page.screenshot({path: info.outputPath('mausoleum-card.png')});
+  await page.mouse.move(5, 5);
+  // Someone whose name appears once in the whole directory.
+  const all = Object.values(directory).flat().map(entry => entry.text);
+  const person = directory[sections.E.key].find(entry => all.filter(text => text === entry.text).length === 1)!;
+  await page.locator('#find-person').click();
+  await page.locator('#directory input[type=search]').fill(person.text);
+  await page.locator('.walk-to', {hasText: 'Walk to ' + person.text}).click();
+  await expect(page.locator('#visit-status')).toHaveText(/^(Walking to|Near) /);
+  await expect(page.locator('#visit-status')).not.toHaveText('No clear route from here');
+});
+
 type DateFix = {survey: string; birth: string | null; death: string | null; fixed: {birth?: string; death?: string}; sources: string[]};
 
 test('every date fix belongs to one survey entry, and no one dies before birth once fixes apply', () => {

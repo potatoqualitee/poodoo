@@ -50,8 +50,10 @@
 #memorial-card .card-person { padding: 12px 16px 14px; }
 #memorial-card .card-person + .card-person { border-top: 1px solid var(--rule); }
 #memorial-card .card-empty { padding: 16px; font-style: italic; }
+#memorial-card .card-note { margin: 0; padding: 10px 16px; border-bottom: 1px solid var(--rule); color: var(--muted); font-size: 13.5px; font-style: italic; }
 #memorial-card .survey-note { font: italic 17px/1.3 Georgia, serif; color: var(--muted); }
 #memorial-card .recorded-as, #memorial-card .nickname { margin-top: 4px; font-size: 13.5px; font-style: italic; }
+#memorial-card .survey-years { margin-top: 6px; font-size: 14px; color: var(--muted); }
 #memorial-card .survey-date {
   margin: 0 0 10px;
   padding: 2px 0 2px 10px;
@@ -240,6 +242,7 @@ body:has(#arrival[open]) { overflow: hidden; }
 #arrival .stone-caption strong { color: #24233a; font: 18px/1.3 Georgia, serif; }
 #arrival .stone-caption .name-sources { margin-top: 4px; font-size: 14px; }
 #arrival .stone-caption .survey-date { margin-top: 4px; font-size: 14px; font-style: italic; }
+#arrival header .survey-years { margin-top: -8px; color: #625743; font: 15px/1.4 system-ui, sans-serif; }
 #arrival header .name-sources { margin-top: 10px; color: #625743; font: 14px/1.4 system-ui, sans-serif; }
 #arrival .headstone {
   display: block;

@@ -90,6 +90,9 @@
   {
    "text": "Ciba Lemaire",
    "reported": false,
+   "years": [
+    "1912"
+   ],
    "newspapers": [
     {
      "id": "np-e2a68b893bb3",
@@ -171,6 +174,9 @@
   {
    "text": "Nolia Duhon",
    "reported": false,
+   "years": [
+    "1917"
+   ],
    "newspapers": [
     {
      "id": "np-6f05a04b3bf8",
@@ -218,6 +224,9 @@
   {
    "text": "Agnes Kritzer",
    "reported": false,
+   "years": [
+    "1908"
+   ],
    "newspapers": [
     {
      "id": "np-fa1c5234091e",
@@ -267,6 +276,9 @@
   {
    "text": "Galvey Mire",
    "reported": false,
+   "years": [
+    "1923"
+   ],
    "newspapers": [
     {
      "id": "np-955d628cca32",
@@ -359,6 +371,9 @@
   {
    "text": "Ludy Marceaux",
    "reported": false,
+   "years": [
+    "1912"
+   ],
    "newspapers": [
     {
      "id": "np-97bd1f04739a",
@@ -579,6 +594,9 @@
   {
    "text": "Miguel Lege",
    "reported": false,
+   "years": [
+    "1907"
+   ],
    "newspapers": [
     {
      "id": "np-47ee8bcd6923",
@@ -614,6 +632,9 @@
   {
    "text": "Edith C. Saltzman",
    "reported": false,
+   "years": [
+    "1915"
+   ],
    "newspapers": [
     {
      "id": "np-4733112b6b43",
@@ -631,6 +652,9 @@
   {
    "text": "Freddie Racca",
    "reported": false,
+   "years": [
+    "1919"
+   ],
    "newspapers": [
     {
      "id": "np-e84692d467c4",
@@ -728,6 +752,9 @@
   {
    "text": "Advey Van Hargrave",
    "reported": false,
+   "years": [
+    "1921"
+   ],
    "newspapers": [
     {
      "id": "np-a059c409c024",
@@ -923,6 +950,9 @@
   {
    "text": "Whitney G. Broussard",
    "reported": false,
+   "years": [
+    "1910"
+   ],
    "newspapers": [
     {
      "id": "np-f0813cbece5a",
@@ -981,6 +1011,9 @@
   {
    "text": "Deussard Harrington",
    "reported": false,
+   "years": [
+    "1908"
+   ],
    "newspapers": [
     {
      "id": "np-1cf0d1a88cf3",
@@ -996,6 +1029,9 @@
   {
    "text": "Agnes H. Harrington",
    "reported": false,
+   "years": [
+    "1913"
+   ],
    "newspapers": [
     {
      "id": "np-8e243318bcea",
@@ -1337,6 +1373,9 @@
   {
    "text": "Gladue Hebert",
    "reported": false,
+   "years": [
+    "1910"
+   ],
    "newspapers": [
     {
      "id": "np-0d21efc2bffa",
@@ -1434,6 +1473,9 @@
   {
    "text": "Elton Mire",
    "reported": false,
+   "years": [
+    "1915"
+   ],
    "newspapers": [
     {
      "id": "np-5fc62dd3103c",
@@ -1492,6 +1534,9 @@
   {
    "text": "Nita F. Bonin",
    "reported": false,
+   "years": [
+    "1913"
+   ],
    "newspapers": [
     {
      "id": "np-5e6bd253f7ee",
@@ -1564,6 +1609,9 @@
   {
    "text": "Oliver Hargrave",
    "reported": false,
+   "years": [
+    "1906"
+   ],
    "newspapers": [
     {
      "id": "np-59d71a35e418",
@@ -1606,6 +1654,9 @@
   {
    "text": "Marian L. Schexnider",
    "reported": false,
+   "years": [
+    "1920"
+   ],
    "newspapers": [
     {
      "id": "np-9af9ecc70c4a",
@@ -1664,6 +1715,9 @@
   {
    "text": "Willis Mire",
    "reported": false,
+   "years": [
+    "1911"
+   ],
    "newspapers": [
     {
      "id": "np-fb2ade1eb761",
@@ -1729,6 +1783,9 @@
   {
    "text": "Walton Dartez",
    "reported": false,
+   "years": [
+    "1913"
+   ],
    "newspapers": [
     {
      "id": "np-a83ba271495b",
@@ -1828,6 +1885,9 @@
   {
    "text": "Lula Abshire",
    "reported": false,
+   "years": [
+    "1919"
+   ],
    "newspapers": [
     {
      "id": "np-ebefb8c3b888",
@@ -1877,6 +1937,9 @@
   {
    "text": "Mecelia D. Broussard",
    "reported": false,
+   "years": [
+    "1919"
+   ],
    "newspapers": [
     {
      "id": "np-f8a44cc6a4ce",
@@ -2031,6 +2094,9 @@
   {
    "text": "Willie J. Duhon",
    "reported": false,
+   "years": [
+    "1917"
+   ],
    "newspapers": [
     {
      "id": "np-cadd2623fb0e",
@@ -2048,6 +2114,9 @@
   {
    "text": "Lenora A. Duhon",
    "reported": false,
+   "years": [
+    "1913"
+   ],
    "newspapers": [
     {
      "id": "np-840ba7549fb8",
@@ -2122,6 +2191,9 @@
   {
    "text": "Allen Gallet",
    "reported": false,
+   "years": [
+    "1916"
+   ],
    "newspapers": [
     {
      "id": "np-c0ed2c3ca6e3",
@@ -2171,6 +2243,9 @@
   {
    "text": "Electa M. Lormand",
    "reported": false,
+   "years": [
+    "1916"
+   ],
    "newspapers": [
     {
      "id": "np-72a5788219b2",
@@ -2245,6 +2320,9 @@
   {
    "text": "Norris J. Roche",
    "reported": false,
+   "years": [
+    "1921"
+   ],
    "newspapers": [
     {
      "id": "np-82a943b0edc1",
@@ -2278,6 +2356,9 @@
   {
    "text": "Essie Primeaux",
    "reported": false,
+   "years": [
+    "1921"
+   ],
    "newspapers": [
     {
      "id": "np-63ec8405923a",
@@ -2327,6 +2408,9 @@
   {
    "text": "Theola B. Faulk",
    "reported": false,
+   "years": [
+    "1910"
+   ],
    "newspapers": [
     {
      "id": "np-330b188d1859",
@@ -2369,6 +2453,9 @@
   {
    "text": "Eve Lea B. Hartman",
    "reported": false,
+   "years": [
+    "1919"
+   ],
    "newspapers": [
     {
      "id": "np-92f9760bb408",
@@ -2484,6 +2571,9 @@
   {
    "text": "Rodolph Lege",
    "reported": false,
+   "years": [
+    "1915"
+   ],
    "newspapers": [
     {
      "id": "np-b23823758be8",
@@ -2517,6 +2607,9 @@
   {
    "text": "Elida M. Labry",
    "reported": false,
+   "years": [
+    "1908"
+   ],
    "newspapers": [
     {
      "id": "np-a45f9ebbbedd",
@@ -2559,6 +2652,9 @@
   {
    "text": "Joseph LeBlanc",
    "reported": false,
+   "years": [
+    "1919"
+   ],
    "newspapers": [
     {
      "id": "np-87829659424c",
@@ -2679,6 +2775,9 @@
   {
    "text": "Myrtis H. LeBlanc",
    "reported": false,
+   "years": [
+    "1928"
+   ],
    "newspapers": [
     {
      "id": "np-034829704890",
@@ -2744,6 +2843,9 @@
   {
    "text": "Ina H. Trahan",
    "reported": false,
+   "years": [
+    "1920"
+   ],
    "newspapers": [
     {
      "id": "np-5664b66245f7",
@@ -2777,6 +2879,9 @@
   {
    "text": "Edwin LeBlanc",
    "reported": false,
+   "years": [
+    "1920"
+   ],
    "newspapers": [
     {
      "id": "np-902c49c5dfd8",
@@ -2835,6 +2940,9 @@
   {
    "text": "Ednor Hargrave",
    "reported": false,
+   "years": [
+    "1937"
+   ],
    "newspapers": [
     {
      "id": "np-d740b3507d62",
@@ -2916,6 +3024,9 @@
   {
    "text": "Aline T. Dartez",
    "reported": false,
+   "years": [
+    "1928"
+   ],
    "newspapers": [
     {
      "id": "np-e29dbf0d8cfe",
@@ -2942,6 +3053,9 @@
   {
    "text": "Agnes B. Hargrave",
    "reported": false,
+   "years": [
+    "1911"
+   ],
    "newspapers": [
     {
      "id": "np-82065765d4f4",
@@ -3094,6 +3208,9 @@
   {
    "text": "Eddie LeBlanc",
    "reported": false,
+   "years": [
+    "1915"
+   ],
    "newspapers": [
     {
      "id": "np-42089ea88193",
@@ -3111,6 +3228,9 @@
   {
    "text": "Elinor Touchet Cashi",
    "reported": false,
+   "years": [
+    "1923"
+   ],
    "newspapers": [
     {
      "id": "np-028261d67657",
@@ -3194,6 +3314,9 @@
   {
    "text": "Eunice F. LaSalle",
    "reported": false,
+   "years": [
+    "1917"
+   ],
    "newspapers": [
     {
      "id": "np-1a6762ab3e5a",
@@ -3236,6 +3359,9 @@
   {
    "text": "Elix D. Jernigan",
    "reported": false,
+   "years": [
+    "1912"
+   ],
    "newspapers": [
     {
      "id": "np-891c3c229333",
@@ -3253,6 +3379,9 @@
   {
    "text": "Duna H. Faulk",
    "reported": false,
+   "years": [
+    "1921"
+   ],
    "newspapers": [
     {
      "id": "np-0c74ea5efeaa",
@@ -3295,6 +3424,9 @@
   {
    "text": "Elier Trahan",
    "reported": false,
+   "years": [
+    "1906"
+   ],
    "newspapers": [
     {
      "id": "np-09dd26f93dfc",
@@ -3376,6 +3508,9 @@
   {
    "text": "Ethel Mary Mouton Guidry",
    "reported": false,
+   "years": [
+    "1926"
+   ],
    "newspapers": [
     {
      "id": "np-e3accd944722",
@@ -3393,6 +3528,9 @@
   {
    "text": "Birley M. Mire",
    "reported": false,
+   "years": [
+    "1925"
+   ],
    "newspapers": [
     {
      "id": "np-dd5917222abc",
@@ -3492,6 +3630,9 @@
   {
    "text": "John O. Duhon",
    "reported": false,
+   "years": [
+    "1914"
+   ],
    "newspapers": [
     {
      "id": "np-c1b8e7fbb154",
@@ -3589,6 +3730,9 @@
   {
    "text": "Ramona LeBlanc Meaux",
    "reported": false,
+   "years": [
+    "1936"
+   ],
    "newspapers": [
     {
      "id": "np-f8ed0322238f",
@@ -3656,6 +3800,9 @@
   {
    "text": "Hubert Stelly",
    "reported": false,
+   "years": [
+    "1921"
+   ],
    "newspapers": [
     {
      "id": "np-4dcbdfbcfd4c",
@@ -3776,6 +3923,9 @@
   {
    "text": "Purvis Cormier",
    "reported": false,
+   "years": [
+    "1936"
+   ],
    "newspapers": [
     {
      "id": "np-c1d34588428f",
@@ -3802,6 +3952,9 @@
   {
    "text": "Helen M. Abshire Richard",
    "reported": false,
+   "years": [
+    "1923"
+   ],
    "newspapers": [
     {
      "id": "np-26fec0e04b6b",
@@ -3819,6 +3972,9 @@
   {
    "text": "Ida Turner Vincent",
    "reported": false,
+   "years": [
+    "1914"
+   ],
    "newspapers": [
     {
      "id": "np-e0727ba3f22c",
@@ -3909,6 +4065,9 @@
   {
    "text": "Neomie A. Hebert",
    "reported": false,
+   "years": [
+    "1927"
+   ],
    "newspapers": [
     {
      "id": "np-b7df44752ca0",
@@ -4054,6 +4213,9 @@
   {
    "text": "Azena B. Frederick",
    "reported": false,
+   "years": [
+    "1905"
+   ],
    "newspapers": [
     {
      "id": "np-56340a784f41",
@@ -4071,6 +4233,9 @@
   {
    "text": "Ednor Dronet",
    "reported": false,
+   "years": [
+    "1918"
+   ],
    "newspapers": [
     {
      "id": "np-b9e5bc3cccb2",
@@ -4088,6 +4253,9 @@
   {
    "text": "Daisy Mae Suire Trahan",
    "reported": false,
+   "years": [
+    "1917"
+   ],
    "newspapers": [
     {
      "id": "np-87254b5583f8",
@@ -4139,6 +4307,9 @@
   {
    "text": "Evelyn T. Vincent",
    "reported": false,
+   "years": [
+    "1918"
+   ],
    "newspapers": [
     {
      "id": "np-ac8215cddf40",
@@ -4284,6 +4455,9 @@
   {
    "text": "Enix H. Faulk",
    "reported": false,
+   "years": [
+    "1906"
+   ],
    "newspapers": [
     {
      "id": "np-8304e10b25f3",
@@ -4349,6 +4523,9 @@
   {
    "text": "Angelle D. Faulk",
    "reported": false,
+   "years": [
+    "1923"
+   ],
    "newspapers": [
     {
      "id": "np-ef6f4f97177f",
@@ -4617,6 +4794,9 @@
   {
    "text": "Angelle Cormier LeBlanc",
    "reported": false,
+   "years": [
+    "1907"
+   ],
    "newspapers": [
     {
      "id": "np-492a22918e8b",
@@ -4650,6 +4830,9 @@
   {
    "text": "Joseph Roam",
    "reported": false,
+   "years": [
+    "1926"
+   ],
    "newspapers": [
     {
      "id": "np-ec4c5899b291",
@@ -4916,6 +5099,9 @@
   {
    "text": "Eunice V. LeMaire",
    "reported": false,
+   "years": [
+    "1904"
+   ],
    "newspapers": [
     {
      "id": "np-00af89d92ef4",
@@ -4947,6 +5133,9 @@
   {
    "text": "Minos Dubois",
    "reported": false,
+   "years": [
+    "1915"
+   ],
    "newspapers": [
     {
      "id": "np-0a17827d5c14",
@@ -5176,6 +5365,9 @@
   {
    "text": "Sidney Richard",
    "reported": false,
+   "years": [
+    "1911"
+   ],
    "newspapers": [
     {
      "id": "np-ae0331e5284c",
@@ -5401,6 +5593,9 @@
   {
    "text": "Houston Touchet",
    "reported": false,
+   "years": [
+    "1916"
+   ],
    "newspapers": [
     {
      "id": "np-2f9560a5fc11",
@@ -5416,6 +5611,9 @@
   {
    "text": "Eve T. Bernard",
    "reported": false,
+   "years": [
+    "1914"
+   ],
    "newspapers": [
     {
      "id": "np-9ff11ccf6c6e",
@@ -5465,6 +5663,9 @@
   {
    "text": "Euphemie H. Hargrave",
    "reported": false,
+   "years": [
+    "1909"
+   ],
    "newspapers": [
     {
      "id": "np-4660b210a913",
@@ -5537,6 +5738,9 @@
   {
    "text": "Una V. Roy",
    "reported": false,
+   "years": [
+    "1925"
+   ],
    "newspapers": [
     {
      "id": "np-8c8703fb153c",
@@ -5689,6 +5893,9 @@
   {
    "text": "Mabel H. Guidry",
    "reported": false,
+   "years": [
+    "1915"
+   ],
    "newspapers": [
     {
      "id": "np-08a40cfb1ddb",
@@ -5761,6 +5968,9 @@
   {
    "text": "Nolia H. Broussard",
    "reported": false,
+   "years": [
+    "1914"
+   ],
    "newspapers": [
     {
      "id": "np-b52c7ef5f116",
@@ -6093,6 +6303,9 @@
   {
    "text": "Maxie Paul Trahan",
    "reported": false,
+   "years": [
+    "1927"
+   ],
    "newspapers": [
     {
      "id": "np-ccd0a13704bb",
@@ -6213,6 +6426,9 @@
   {
    "text": "James B. Simon",
    "reported": false,
+   "years": [
+    "1931"
+   ],
    "newspapers": [
     {
      "id": "np-679bd2fc4f1b",
@@ -6794,6 +7010,9 @@
   {
    "text": "Edward Breaux",
    "reported": false,
+   "years": [
+    "1913"
+   ],
    "newspapers": [
     {
      "id": "np-a92a6ee78a33",
@@ -6893,6 +7112,9 @@
   {
    "text": "Aubrey Cormier",
    "reported": false,
+   "years": [
+    "1916"
+   ],
    "newspapers": [
     {
      "id": "np-ead50b027bde",
@@ -6910,6 +7132,9 @@
   {
    "text": "Leroy J. Johnson",
    "reported": false,
+   "years": [
+    "1919"
+   ],
    "newspapers": [
     {
      "id": "np-ab7604411329",
@@ -6991,6 +7216,9 @@
   {
    "text": "Ulysse Viator",
    "reported": false,
+   "years": [
+    "1911"
+   ],
    "newspapers": [
     {
      "id": "np-c1fdbaedd7f4",
@@ -7090,6 +7318,9 @@
   {
    "text": "Jeanne Trahan Winchester",
    "reported": false,
+   "years": [
+    "1909"
+   ],
    "newspapers": [
     {
      "id": "np-d48698d89dcd",
@@ -7107,6 +7338,9 @@
   {
    "text": "Otto Trahan",
    "reported": false,
+   "years": [
+    "1913"
+   ],
    "newspapers": [
     {
      "id": "np-f32483729723",
@@ -7156,6 +7390,9 @@
   {
    "text": "Lucille P. Comeaux",
    "reported": false,
+   "years": [
+    "1911"
+   ],
    "newspapers": [
     {
      "id": "np-be431cb9cc32",
@@ -7173,6 +7410,9 @@
   {
    "text": "Roland Vincent",
    "reported": false,
+   "years": [
+    "1930"
+   ],
    "newspapers": [
     {
      "id": "np-f5bd037dd2e7",
@@ -7487,6 +7727,9 @@
   {
    "text": "Noamie C. DeBlanc",
    "reported": false,
+   "years": [
+    "1916"
+   ],
    "newspapers": [
     {
      "id": "np-4a1ba8c05762",
@@ -7563,6 +7806,9 @@
   {
    "text": "Lula Rost Hebert",
    "reported": false,
+   "years": [
+    "1904"
+   ],
    "newspapers": [
     {
      "id": "np-a21e05845116",
@@ -7774,6 +8020,9 @@
   {
    "text": "Eula Landry",
    "reported": false,
+   "years": [
+    "1928"
+   ],
    "newspapers": [
     {
      "id": "np-37cee7c699a4",
@@ -8079,6 +8328,9 @@
   {
    "text": "Emilda T. Roche",
    "reported": false,
+   "years": [
+    "1914"
+   ],
    "newspapers": [
     {
      "id": "np-0ee678410178",
@@ -8112,6 +8364,9 @@
   {
    "text": "Melazie D. Breaux",
    "reported": false,
+   "years": [
+    "1892"
+   ],
    "newspapers": [
     {
      "id": "np-590620cf5790",
@@ -8225,6 +8480,9 @@
   {
    "text": "Angelas LeMaire",
    "reported": false,
+   "years": [
+    "1909"
+   ],
    "newspapers": [
     {
      "id": "np-3e78ad38534c",
@@ -8448,6 +8706,9 @@
   {
    "text": "Billie M. Simon",
    "reported": false,
+   "years": [
+    "1921"
+   ],
    "newspapers": [
     {
      "id": "np-7b51dbaba5ea",
@@ -8972,6 +9233,9 @@
   {
    "text": "Maudry L. DeBlanc",
    "reported": false,
+   "years": [
+    "1928"
+   ],
    "newspapers": [
     {
      "id": "np-e10eb87ab07d",
@@ -9055,6 +9319,9 @@
   {
    "text": "Euna B. Campbell",
    "reported": false,
+   "years": [
+    "1927"
+   ],
    "newspapers": [
     {
      "id": "np-481c42d126da",
@@ -9152,6 +9419,9 @@
   {
    "text": "Lambert Landry",
    "reported": false,
+   "years": [
+    "1913"
+   ],
    "newspapers": [
     {
      "id": "np-3271bd179c91",
@@ -9185,6 +9455,9 @@
   {
    "text": "Royce P. Duhon",
    "reported": false,
+   "years": [
+    "1927"
+   ],
    "newspapers": [
     {
      "id": "np-f479d2ec918a",
@@ -9232,6 +9505,9 @@
   {
    "text": "Edita T. Breaux",
    "reported": false,
+   "years": [
+    "1910"
+   ],
    "newspapers": [
     {
      "id": "np-048b1df1b553",
@@ -9391,6 +9667,9 @@
   {
    "text": "Mary M. Gaspard",
    "reported": false,
+   "years": [
+    "1930"
+   ],
    "newspapers": [
     {
      "id": "np-aa5edbc5f4b7",
@@ -9540,6 +9819,9 @@
   {
    "text": "Bertha L. Bertrand",
    "reported": false,
+   "years": [
+    "1924"
+   ],
    "newspapers": [
     {
      "id": "np-f4b868341f19",
@@ -9648,6 +9930,9 @@
   {
    "text": "Theodore Primeaux",
    "reported": false,
+   "years": [
+    "1922"
+   ],
    "newspapers": [
     {
      "id": "np-d3bd1c2f2386",
@@ -9779,6 +10064,9 @@
   {
    "text": "Dudley Joseph Corner",
    "reported": false,
+   "years": [
+    "1936"
+   ],
    "newspapers": [
     {
      "id": "np-46843eb7f975",
@@ -10028,6 +10316,1260 @@
      "published": "1996-08-07",
      "page": "2",
      "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19960807_english_2&df=1&dt=1"
+    }
+   ]
+  }
+ ],
+ "1236,1240": [
+  {
+   "text": "Alice V. Dubois",
+   "reported": false,
+   "years": [
+    "1912"
+   ],
+   "newspapers": [
+    {
+     "id": "np-a617139e8485",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1999-10-05",
+     "page": "3",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19991005_english_3&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Helen Abshire",
+   "newspapers": [
+    {
+     "id": "np-eaccc0c4a857",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1999-03-07",
+     "page": "3",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19990307_english_3&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Saule Schexnider",
+   "newspapers": [
+    {
+     "id": "np-4b5218896109",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1994-06-30",
+     "page": "3",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19940630_english_3&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Odey LeMaire",
+   "newspapers": [
+    {
+     "id": "np-4a0737d5cece",
+     "type": "newspaper",
+     "category": "death_notice",
+     "publisher": "Abbeville Meridional",
+     "published": "1991-05-26",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19910526_english_2&df=1&dt=1"
+    },
+    {
+     "id": "np-83a500da3d87",
+     "type": "newspaper",
+     "category": "death_notice",
+     "publisher": "Kaplan Herald",
+     "published": "1991-05-29",
+     "page": "10",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19910529_english_10&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Lillian B. Meaux",
+   "reported": false,
+   "years": [
+    "1916"
+   ],
+   "newspapers": [
+    {
+     "id": "np-be32e5de6406",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "2008-05-14",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_20080514_english_2&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Odeon Meaux",
+   "newspapers": [
+    {
+     "id": "np-743bc045f4ea",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1977-08-18",
+     "page": "4",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19770818_english_4&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Noah Labry",
+   "newspapers": [
+    {
+     "id": "np-ba7b83e1fa0e",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1991-06-12",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19910612_english_2&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Innes Saltzman",
+   "reported": false,
+   "years": [
+    "1915"
+   ],
+   "newspapers": [
+    {
+     "id": "np-65f5e0475b3d",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Gueydan Journal",
+     "published": "2006-05-18",
+     "page": "1",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=gueydan_journal_usa_louisiana_gueydan_20060518_english_1&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Maria M. Saltzman",
+   "reported": false,
+   "years": [
+    "1917"
+   ],
+   "newspapers": [
+    {
+     "id": "np-edb0ac2fa783",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "2006-03-08",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_20060308_english_2&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Asan Trahan",
+   "newspapers": [
+    {
+     "id": "np-190af5aa5452",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1973-10-08",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19731008_english_2&df=1&dt=1"
+    },
+    {
+     "id": "np-1e7574a529d0",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1973-10-10",
+     "page": "19",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19731010_english_19&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Noela Abshire",
+   "reported": false,
+   "years": [
+    "1906"
+   ],
+   "newspapers": [
+    {
+     "id": "np-7e8d514867a9",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "2002-07-16",
+     "page": "3",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_20020716_english_3&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Eudes J. Mire",
+   "reported": false,
+   "years": [
+    "1920"
+   ],
+   "newspapers": [
+    {
+     "id": "np-fa9986c02e1b",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "2004-05-05",
+     "page": "3",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_20040505_english_3&df=1&dt=1"
+    },
+    {
+     "id": "np-6582c3808d65",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "2004-05-12",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_20040512_english_2&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Asa Broussard",
+   "newspapers": [
+    {
+     "id": "np-0a8180544788",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1987-06-17",
+     "page": "32",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19870617_english_32&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Gladys M. Broussard",
+   "reported": false,
+   "years": [
+    "1905"
+   ],
+   "newspapers": [
+    {
+     "id": "np-93dd9718006c",
+     "type": "newspaper",
+     "category": "death_notice",
+     "publisher": "Abbeville Meridional",
+     "published": "2002-08-27",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_20020827_english_2&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Holloway Bourque",
+   "newspapers": [
+    {
+     "id": "np-4ea5f08c0820",
+     "type": "newspaper",
+     "category": "death_notice",
+     "publisher": "Abbeville Meridional",
+     "published": "1994-02-08",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19940208_english_2&df=1&dt=1"
+    },
+    {
+     "id": "np-d8305c9fe63e",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1994-02-16",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19940216_english_2&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Eraste John Marceaux",
+   "newspapers": [
+    {
+     "id": "np-2e49b6d17374",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1968-08-15",
+     "page": "17",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19680815_english_17&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "William Douglas",
+   "newspapers": [
+    {
+     "id": "np-8b8f819b29e2",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1988-10-18",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19881018_english_2&df=1&dt=1"
+    },
+    {
+     "id": "np-9d12c53e3b7e",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1988-10-19",
+     "page": "31",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19881019_english_31&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Wilton Meaux",
+   "newspapers": [
+    {
+     "id": "np-cade6caf8677",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1986-01-22",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19860122_english_2&df=1&dt=1"
+    },
+    {
+     "id": "np-a925efd183e4",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1986-01-29",
+     "page": "12",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19860129_english_12&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Doles Saltzman",
+   "newspapers": [
+    {
+     "id": "np-89c7b321b6ef",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1992-07-31",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19920731_english_2&df=1&dt=1"
+    },
+    {
+     "id": "np-18b1674d32f4",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1992-08-05",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19920805_english_2&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Edna D. Marceaux",
+   "reported": false,
+   "years": [
+    "1906"
+   ],
+   "newspapers": [
+    {
+     "id": "np-6b5350d016d4",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1997-06-12",
+     "page": "3",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19970612_english_3&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Whitney Meaux",
+   "newspapers": [
+    {
+     "id": "np-98928907f461",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1995-06-06",
+     "page": "3",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19950606_english_3&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Maurice Broussard",
+   "newspapers": [
+    {
+     "id": "np-a7d64cb15ce5",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1983-11-03",
+     "page": "8",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19831103_english_8&df=1&dt=1"
+    }
+   ]
+  }
+ ],
+ "1044,1232": [
+  {
+   "text": "Theodule Landry",
+   "newspapers": [
+    {
+     "id": "np-3339a0d1aff8",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1977-07-13",
+     "page": "28",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19770713_english_28&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Percy Trahan",
+   "newspapers": [
+    {
+     "id": "np-d63d0b045b54",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1989-01-12",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19890112_english_2&df=1&dt=1"
+    },
+    {
+     "id": "np-acccb45340c2",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1989-01-18",
+     "page": "32",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19890118_english_32&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Alibie Broussard",
+   "newspapers": [
+    {
+     "id": "np-a43f9921574b",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1965-12-23",
+     "page": "5",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19651223_english_5&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Evest J. Meaux",
+   "newspapers": [
+    {
+     "id": "np-d72820e6e705",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1987-09-23",
+     "page": "32",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19870923_english_32&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Estelle Guidry",
+   "newspapers": [
+    {
+     "id": "np-035a386f7d97",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1986-05-21",
+     "page": "10",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19860521_english_10&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Estella Guidry",
+   "newspapers": [
+    {
+     "id": "np-dd0bda5d0920",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1986-08-26",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19860826_english_2&df=1&dt=1"
+    },
+    {
+     "id": "np-9bc1b597c337",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1986-08-27",
+     "page": "6",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19860827_english_6&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Mervis Fontenot",
+   "newspapers": [
+    {
+     "id": "np-6d71f3f06998",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1994-11-30",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19941130_english_2&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Ritter Trahan",
+   "newspapers": [
+    {
+     "id": "np-94d44d7c407e",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1982-10-06",
+     "page": "30",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19821006_english_30&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Isaac Chargois",
+   "newspapers": [
+    {
+     "id": "np-b41871f0ddd9",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1981-02-18",
+     "page": "41",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19810218_english_41&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "John Aube",
+   "newspapers": [
+    {
+     "id": "np-bd6bac33dc65",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1992-02-26",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19920226_english_2&df=1&dt=1"
+    },
+    {
+     "id": "np-3513f03a0948",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1992-03-04",
+     "page": "8",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19920304_english_8&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Jeanne D. Romaine",
+   "reported": false,
+   "years": [
+    "1899"
+   ],
+   "newspapers": [
+    {
+     "id": "np-4f5079e95280",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1998-11-18",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19981118_english_2&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Leroy P. Trahan",
+   "newspapers": [
+    {
+     "id": "np-3d6172174ea9",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1988-10-02",
+     "page": "3",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19881002_english_3&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Otis Charles Hebert",
+   "newspapers": [
+    {
+     "id": "np-3b5b01696298",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1984-06-06",
+     "page": "7",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19840606_english_7&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Cleo Arsement",
+   "newspapers": [
+    {
+     "id": "np-2f317c173016",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1977-12-14",
+     "page": "35",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19771214_english_35&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Gladys Guidry",
+   "reported": false,
+   "years": [
+    "1916"
+   ],
+   "newspapers": [
+    {
+     "id": "np-ad87472bb891",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "2008-04-30",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_20080430_english_2&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Remick Lormand",
+   "newspapers": [
+    {
+     "id": "np-8539ecbfa268",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1987-04-24",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19870424_english_2&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Dallas Manceaux",
+   "newspapers": [
+    {
+     "id": "np-8edbf27a513f",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1996-02-07",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19960207_english_2&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Amanda Hebert",
+   "newspapers": [
+    {
+     "id": "np-adce120f35e7",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1978-01-09",
+     "page": "7",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19780109_english_7&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Gladys Landry",
+   "reported": false,
+   "years": [
+    "1920"
+   ],
+   "newspapers": [
+    {
+     "id": "np-df64874e1feb",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1999-11-30",
+     "page": "3",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19991130_english_3&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Nelson Guidry",
+   "newspapers": [
+    {
+     "id": "np-4657e27ddf7a",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1974-10-14",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19741014_english_2&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Alice Simon",
+   "newspapers": [
+    {
+     "id": "np-41fcc16ed0d1",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1983-11-23",
+     "page": "12",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19831123_english_12&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Paul Mire",
+   "newspapers": [
+    {
+     "id": "np-3f801181d17f",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1995-09-05",
+     "page": "3",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19950905_english_3&df=1&dt=1"
+    },
+    {
+     "id": "np-0a07f28ece65",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1995-09-13",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19950913_english_2&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Isaac Duhon",
+   "newspapers": [
+    {
+     "id": "np-fee15cba3581",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1982-07-14",
+     "page": "15",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19820714_english_15&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Odette Duhon",
+   "newspapers": [
+    {
+     "id": "np-185fd842ca6c",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1995-03-03",
+     "page": "3",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19950303_english_3&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Emma Bertrand",
+   "newspapers": [
+    {
+     "id": "np-bc89e65bec2a",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1994-06-29",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19940629_english_2&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Louis Roy",
+   "newspapers": [
+    {
+     "id": "np-1151e3aba58b",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1986-07-25",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19860725_english_2&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Elton Mouton",
+   "newspapers": [
+    {
+     "id": "np-93db1dfacfc7",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1981-08-26",
+     "page": "5",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19810826_english_5&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Whitney Duhon",
+   "newspapers": [
+    {
+     "id": "np-55e16abdbd78",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1989-06-07",
+     "page": "11",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19890607_english_11&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Theodore Frederick",
+   "newspapers": [
+    {
+     "id": "np-043ceaa8d388",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1986-06-24",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19860624_english_2&df=1&dt=1"
+    }
+   ]
+  }
+ ],
+ "612,1056": [
+  {
+   "text": "Keith LeMaire",
+   "newspapers": [
+    {
+     "id": "np-738eddf83b22",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1990-06-27",
+     "page": "11",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19900627_english_11&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Asa Frederick",
+   "newspapers": [
+    {
+     "id": "np-c3cae3a23115",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1990-02-20",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19900220_english_2&df=1&dt=1"
+    },
+    {
+     "id": "np-ce98e577bc75",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1990-02-21",
+     "page": "10",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19900221_english_10&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Juanita M. Guidry",
+   "newspapers": [
+    {
+     "id": "np-cf4a84e56ff4",
+     "type": "newspaper",
+     "category": "death_notice",
+     "publisher": "Abbeville Meridional",
+     "published": "1994-08-11",
+     "page": "3",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19940811_english_3&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Joseph E. Lege",
+   "newspapers": [
+    {
+     "id": "np-e52805d31243",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1993-11-02",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19931102_english_2&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Exalton Broussard",
+   "reported": false,
+   "years": [
+    "1915"
+   ],
+   "newspapers": [
+    {
+     "id": "np-17bf8cd834ed",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "2003-02-02",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_20030202_english_2&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Betty Ann Baudoin",
+   "newspapers": [
+    {
+     "id": "np-7d209af76477",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1992-07-21",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19920721_english_2&df=1&dt=1"
+    },
+    {
+     "id": "np-5f745c6a2386",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1992-07-29",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19920729_english_2&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Rena S. Badon",
+   "reported": false,
+   "years": [
+    "1914"
+   ],
+   "newspapers": [
+    {
+     "id": "np-f8d8f7c1d7e8",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1998-04-07",
+     "page": "3",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19980407_english_3&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Otto Meaux",
+   "newspapers": [
+    {
+     "id": "np-be079fb0ebd5",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1986-10-16",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19861016_english_2&df=1&dt=1"
+    },
+    {
+     "id": "np-f9d410092b1f",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1986-10-22",
+     "page": "12",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19861022_english_12&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Ellender Hebert",
+   "reported": false,
+   "years": [
+    "1936"
+   ],
+   "newspapers": [
+    {
+     "id": "np-50d974f803ba",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "2007-09-19",
+     "page": "3",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_20070919_english_3&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Shirley A. Connor",
+   "reported": false,
+   "years": [
+    "1940"
+   ],
+   "newspapers": [
+    {
+     "id": "np-1a1fd91583f7",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "2004-07-14",
+     "page": "3",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_20040714_english_3&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Freddie Dubois",
+   "newspapers": [
+    {
+     "id": "np-7821610d2428",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1986-05-29",
+     "page": "12",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19860529_english_12&df=1&dt=1"
+    },
+    {
+     "id": "np-d0a500f234d6",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1986-06-04",
+     "page": "10",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19860604_english_10&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Louise C. Lege",
+   "reported": false,
+   "years": [
+    "1916"
+   ],
+   "newspapers": [
+    {
+     "id": "np-ae6c2959d32d",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "2000-10-01",
+     "page": "3",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_20001001_english_3&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Anna S. Simon",
+   "newspapers": [
+    {
+     "id": "np-1f166950a540",
+     "type": "newspaper",
+     "category": "death_notice",
+     "publisher": "Abbeville Meridional",
+     "published": "1994-09-11",
+     "page": "3",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19940911_english_3&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Willis J. Meaux",
+   "newspapers": [
+    {
+     "id": "np-69c6e9140256",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1991-11-26",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19911126_english_2&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Freddie J. Duhon",
+   "reported": false,
+   "years": [
+    "1909"
+   ],
+   "newspapers": [
+    {
+     "id": "np-ab9d53162a0d",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "2002-04-17",
+     "page": "3",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_20020417_english_3&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Sadie D. Lormand",
+   "newspapers": [
+    {
+     "id": "np-74207f969cb4",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1996-08-06",
+     "page": "3",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19960806_english_3&df=1&dt=1"
+    },
+    {
+     "id": "np-932b5cd6c130",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1996-08-07",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19960807_english_2&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Michael L. Vincent",
+   "newspapers": [
+    {
+     "id": "np-0cff03e8e5d2",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1984-02-29",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19840229_english_2&df=1&dt=1"
+    },
+    {
+     "id": "np-ff9ce79be8c7",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1984-03-07",
+     "page": "22",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19840307_english_22&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Joseph D. Huntsberry",
+   "newspapers": [
+    {
+     "id": "np-7924f6172b4b",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1987-12-08",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19871208_english_2&df=1&dt=1"
+    },
+    {
+     "id": "np-3998c049cefc",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "1987-12-16",
+     "page": "31",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_19871216_english_31&df=1&dt=1"
+    }
+   ]
+  }
+ ],
+ "1324,384": [
+  {
+   "text": "Victor Adams",
+   "newspapers": [
+    {
+     "id": "np-ae89e28ff006",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Abbeville Meridional",
+     "published": "1987-05-03",
+     "page": "3",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=abbeville_meridional_usa_louisiana_abbeville_19870503_english_3&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Gladys H. Schexnider",
+   "reported": false,
+   "years": [
+    "1913"
+   ],
+   "newspapers": [
+    {
+     "id": "np-1b33554bb774",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "2007-11-28",
+     "page": "3",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_20071128_english_3&df=1&dt=1"
+    }
+   ]
+  },
+  {
+   "text": "Woodley Duhon",
+   "reported": false,
+   "years": [
+    "1927"
+   ],
+   "newspapers": [
+    {
+     "id": "np-0105019b8547",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "2000-08-02",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_20000802_english_2&df=1&dt=1"
     }
    ]
   }

@@ -76,12 +76,13 @@ def cards(folder, portraits=None, research=None):
             LEFT JOIN obits o ON o.id=c.obit_id AND o.published=1
               AND (e.birth IS NULL OR o.birth IS NULL OR e.birth=o.birth)
               AND (e.death IS NULL OR o.death IS NULL OR e.death=o.death)
-            WHERE s.row_number IS NOT NULL
+            WHERE s.row_number IS NOT NULL OR s.section IN ('E', 'F', 'G', 'H')
         """):
             if not (reported or death or name or line in sources):
                 continue
             # Preserve the survey's given names but omit notes and unparsed fields.
-            line_body = body = re.sub(r'^\S+\s+\d+\s*\+?\s*', '', raw)
+            # The mausoleum sections E to H have no row number after the letter.
+            line_body = body = re.sub(r'^\S+\s+\d*\s*\+?\s*', '', raw)
             date = DATE.search(body)
             if date:
                 body = body[:date.start()]
@@ -91,12 +92,15 @@ def cards(folder, portraits=None, research=None):
             if re.search(r'(?i)\bof$', fields[0].strip()):
                 parent = re.search(r"([A-Za-z][A-Za-z.' ]*[A-Za-z.])\s*$", line_body[len(fields[0]):])
                 label = ' '.join([fields[0].strip()] + ([parent[1]] if parent else []))
-            key = f'{section}-{int(row)}-{pos}'
+            key = f'{section}-{int(row) if row else 0}-{pos}'
             entry = result.setdefault(key, dict(text=label,
                                                reported=bool(reported), matches=[]))
             # A single date in the survey may fall in the wrong column.
             if birth and death:
                 entry.update(birth=birth, death=death)
+            # Otherwise keep the years the survey gives, such as "1920    1988".
+            elif years := re.findall(r'\b(1[89]\d\d|20\d\d)\b', line_body):
+                entry['years'] = years[:2]
             if line in sources:
                 entry['newspapers'] = sources[line]
             if not name or not trusted(url, 'www.vincentfuneralhome.net'):
@@ -141,6 +145,19 @@ def associate(info, stones, entries):
     return output
 
 
+MAUSOLEUMS = ('E', 'F', 'G', 'H')
+
+
+def mausoleums(sections, entries):
+    """Each mausoleum section's people, in survey order, at its building's key."""
+    output = {}
+    for key in sorted(entries, key=lambda k: int(k.rsplit('-', 1)[1])):
+        letter, row, _ = key.split('-')
+        if letter in sections and row == '0':
+            output.setdefault(sections[letter]['key'], []).append(entries[key])
+    return output
+
+
 def directory(folder, portraits=None, research=None):
     from scripts.reconstruct import ROOT, reconstruct, read_rows
     import csv
@@ -149,7 +166,13 @@ def directory(folder, portraits=None, research=None):
     grid = json.loads((ROOT/'world/holy-rosary-survey-grid.json').read_text())
     stones = json.loads((ROOT/'world/holy-rosary-scene.json').read_text())['stones']
     info, _, _ = reconstruct(grid, rows, stones)
-    return associate(info, stones, cards(folder, portraits, research))
+    entries = cards(folder, portraits, research)
+    placed = associate(info, stones, entries)
+    # The building for each section is an estimate: see world/holy-rosary-mausoleums.json.
+    sections = json.loads((ROOT/'world/holy-rosary-mausoleums.json').read_text(encoding='utf8'))['sections']
+    for key, people in mausoleums(sections, entries).items():
+        placed.setdefault(key, []).extend(people)
+    return placed
 
 
 def newspaper_directory(folder):
@@ -157,7 +180,7 @@ def newspaper_directory(folder):
     research = folder / 'holy-rosary-db' / 'memorial-research.sqlite'
     if not research.exists():
         return {}
-    fields = ('text', 'reported', 'birth', 'death', 'newspapers')
+    fields = ('text', 'reported', 'birth', 'death', 'years', 'newspapers')
     return {key: people for key, group in directory(folder, research=research).items()
             if (people := [{k: e[k] for k in fields if k in e} for e in group if e.get('newspapers')])}
 

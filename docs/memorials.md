@@ -139,6 +139,20 @@ The directory comes from the 1997 survey and covers only rows that existed
 then. The newer sections north of the lanes have no survey rows, so their
 stones open no names. Obituaries alone never place a person at a stone.
 
+The survey's mausoleum sections E to H have no row numbers. The survey says
+only that they are four mausoleums west of Irving, so
+[`world/holy-rosary-mausoleums.json`](../world/holy-rosary-mausoleums.json)
+places each section at one of the four buildings the walk draws there, the
+largest section at the largest footprint. This is an estimate, and the card
+says so. No section board was legible in the June 2022 panoramas. Each
+section's people share one key on clear ground in front of the building's
+east face, the side nearest Irving that the survey calls the front, and keep
+survey order. Pointing at the building opens their card; **Find a person**
+walks to the key. As on the ground rows, someone without a "+" waits for a
+death date or a record. Where the survey gives only years, the card shows
+them as "1997 survey: 1920 – 1988". Move a section by changing its `roof`
+and `key` once a dated parish map or a legible board settles it.
+
 Under each name, **Obituaries** lists Vincent Funeral Home and verified
 newspaper notices for that person only. Death notices, funeral
 announcements, memorial notices and other references have their own

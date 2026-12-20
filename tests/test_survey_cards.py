@@ -49,6 +49,32 @@ class CardTests(unittest.TestCase):
             'A-1-1': ('Sample Example', '1901-07-02', '1970-03-04'),
             'A-2-1': ('Sample Ray Example', '1967-07-02', '1967-07-16')})
 
+    def test_mausoleum_sections(self):
+        # E to H have no row numbers; they keep survey order and their years. As on the
+        # ground rows, someone not yet buried in 1997 waits for a death date or a record.
+        lines = ['A    1    +    Example    Ground    Jan. 1, 1900    Jan. 2, 1980',
+                 'H        +    Example    Sample        1920    1988    ',
+                 'H             Example    Other        1919        ',
+                 'G        +    Example    Dated    Sep. 21, 1907    Apr. 29, 1987']
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            (folder/'holros.txt').write_text('\n'.join(lines) + '\n')
+            export = folder/'records.json'
+            export.write_text(json.dumps(dict(records=[dict(id='1', is_published=True, first_name='Other',
+                last_name='Person', display_name='Other Person', date_of_death='1990-01-01')])))
+            build(folder, export)
+            found = cards(folder)
+        self.assertEqual({k: (c['text'], c['reported'], c.get('birth'), c.get('years')) for k, c in found.items()}, {
+            'A-1-1': ('Ground Example', True, '1900-01-01', None),
+            'H-0-1': ('Sample Example', True, None, ['1920', '1988']),
+            'G-0-1': ('Dated Example', True, '1907-09-21', None)})
+
+    def test_mausoleum_placement(self):
+        from scripts.survey_cards import mausoleums
+        sections = {'H': {'key': '1324,384'}, 'E': {'key': '1236,1240'}}
+        entries = {'H-0-2': 'b', 'H-0-1': 'a', 'E-0-1': 'c', 'A-1-1': 'ground', 'H-0-10': 'd'}
+        self.assertEqual(mausoleums(sections, entries), {'1324,384': ['a', 'b', 'd'], '1236,1240': ['c']})
+
     def test_order(self):
         from scripts.survey_cards import associate
         info = dict(regions={'x':dict(s=900,n=972,axes=[20])},
