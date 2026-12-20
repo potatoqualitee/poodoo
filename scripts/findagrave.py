@@ -31,6 +31,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / 'review' / 'holy-rosary-db' / 'findagrave'
 MEMORIALS = ROOT / 'review' / 'memorials.sqlite'
+EXPORT_HEADER = 'memorial_id,name,birth,death,plot,veteran,flowers,grave_photo,url'
 
 MONTHS = {m: i for i, m in enumerate(
     'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(), 1)}
@@ -246,7 +247,9 @@ def cell(value):
 
 def build(folder: Path = FOLDER, memorials: Path = MEMORIALS) -> dict:
     files = sorted(f for f in folder.glob('*.txt') if f.name != 'coverage.txt')
-    exports = sorted(f for f in folder.glob('*.csv') if f.name != 'findagrave.csv')
+    # Only files with the export's own header count; worklists and notes in the folder do not.
+    exports = sorted(f for f in folder.glob('*.csv') if f.name != 'findagrave.csv'
+                     and f.read_text(encoding='utf-8-sig').split('\n', 1)[0].strip() == EXPORT_HEADER)
     # A full export has memorial IDs and links, so it replaces the hand-copied pages.
     if exports:
         files = exports
@@ -431,6 +434,30 @@ def by_surname(rows: list[dict], survey: list, read: dict, where: dict, here: di
     return {k: v for k, v in found.items() if all(owners[r['key']] == 1 for r in v)}
 
 
+def by_name(rows: list[dict], survey: list, read: list[dict], where: dict) -> dict[str, list[dict]]:
+    """Stone key -> the later burial whose full name and both dates were read on it.
+    Exactly one memorial must agree on given name, family name, birth and death. The
+    person died from 1997 until the panoramas, is not in the survey and is no cenotaph,
+    and a plot note with a section and row must be the stone's own row."""
+    found: dict[str, list[dict]] = {}
+    for line in read:
+        if line.get('confidence') not in ('high', 'medium'):
+            continue
+        given, last = fold(line['given'].split()[0]), fold(line['family'])
+        hits = [r for r in rows if family(r) == last and r['given'] and fold(r['given']) == given
+                and r['birth'] == line['birth'] and r['death'] == line['death']]
+        if len(hits) != 1:
+            continue
+        r = hits[0]
+        if not ('1997' <= r['death'] and r['death'][:7] <= PANORAMAS) or int(r['cenotaph'] or 0) \
+                or in_survey(r, survey) or r['plot_kind'] in ('catacomb', 'mausoleum'):
+            continue
+        if r['section'] and where.get(line['key']) not in (None, (r['section'], r['row'])):
+            continue
+        found.setdefault(line['key'], []).append(r)
+    return found
+
+
 def plot_label(r: dict) -> str:
     parts = [f"Section {r['section']}", f"Row {r['row']}"]
     if r['column']:
@@ -439,7 +466,8 @@ def plot_label(r: dict) -> str:
 
 
 def entry(r: dict, stone: str = '') -> dict:
-    """A card entry. stone='surname' marks a stone matched by its family name."""
+    """A card entry. stone='surname' marks a stone matched by its family name,
+    stone='name' one matched by the full name and dates read on it."""
     out = {'text': r['name'], 'reported': True}
     if r.get('url'):
         out['sources'] = [r['url']]
@@ -546,21 +574,41 @@ def publish(folder: Path = FOLDER, review: Path = ROOT / 'review') -> dict:
         taken |= set(json.loads((WORLD / f'holy-rosary-{name}.json').read_text(encoding='utf8')))
     sections = json.loads((WORLD / 'holy-rosary-mausoleums.json').read_text(encoding='utf8'))['sections']
     lines = row_points(info, stones)
-    matched = surname_stones(rows, survey, lines, stones)
-    placed = {r['key'] for group in matched.values() for r in group}
+    where = {f'{px},{py}': (section, str(i + 1))
+             for (section, i), points in lines.items() for py, px in points}
+    named = name_stones(rows, survey, where)
+    by_full = {r['key'] for group in named.values() for r in group}
+    rest = [r for r in rows if r['key'] not in by_full]
+    matched = surname_stones(rest, survey, lines, stones, exclude=set(named))
+    placed = by_full | {r['key'] for group in matched.values() for r in group}
     people = [r for r in newcomers(rows, survey) if r['key'] not in placed]
     output, skipped = place(people, lines, taken, sections)
+    for key, group in named.items():
+        output.setdefault(key, []).extend(entry(r, 'name') for r in group)
     for key, group in matched.items():
         output.setdefault(key, []).extend(entry(r, 'surname') for r in group)
     linked = links(rows, survey, review)
     PUBLISHED.write_text(json.dumps({'stones': dict(sorted(output.items())), 'links': linked},
                                     indent=1, ensure_ascii=False) + '\n', encoding='utf8')
     return {'people': len(people) - len(skipped), 'stones': len(output), 'skipped': len(skipped),
-            'links': len(linked), 'by_surname': len(placed), 'surname_stones': len(matched)}
+            'links': len(linked), 'by_name': len(by_full), 'name_stones': len(named),
+            'by_surname': len(placed - by_full), 'surname_stones': len(matched)}
+
+
+def name_stones(rows: list[dict], survey: list, where: dict,
+                review: Path = HEADSTONES) -> dict[str, list[dict]]:
+    """Later burials whose full name and dates were read on a stone in the panoramas,
+    from the private review/holy-rosary-headstones/names.jsonl. Without it, none."""
+    import json
+    path = review / 'names.jsonl'
+    if not path.exists():
+        return {}
+    read = [json.loads(line) for line in path.read_text(encoding='utf8').splitlines() if line.strip()]
+    return by_name(rows, survey, read, where)
 
 
 def surname_stones(rows: list[dict], survey: list, lines: dict, stones: list,
-                   review: Path = HEADSTONES) -> dict[str, list[dict]]:
+                   review: Path = HEADSTONES, exclude: set = frozenset()) -> dict[str, list[dict]]:
     """Later burials matched by family name to stones read in the panorama review.
     Without the private review folder nothing is matched."""
     import json
@@ -581,7 +629,7 @@ def surname_stones(rows: list[dict], survey: list, lines: dict, stones: list,
     here = {k: [e['text'] for e in v] for k, v in directory.items()}
     recipes = json.loads((WORLD / 'holy-rosary-headstones.json').read_text(encoding='utf8'))
     shared = {k: v['shared'] for k, v in recipes.items() if v.get('shared')}
-    keys = {f'{s[0]},{s[1]}' for s in stones}
+    keys = {f'{s[0]},{s[1]}' for s in stones} - set(exclude)
     return by_surname(rows, survey, readings(read(review / 'catalog'), keys, checks, views),
                       where, here, shared)
 
@@ -624,4 +672,5 @@ if __name__ == '__main__':
         print(f"Published {placed['people']} later burials on {placed['stones']} stones "
               f"to {PUBLISHED.relative_to(ROOT)}; {placed['skipped']} have no row in the walk; "
               f"{placed['links']} survey people linked to their memorial; "
+              f"{placed['by_name']} matched by full name and dates to {placed['name_stones']} stones; "
               f"{placed['by_surname']} matched by family name to {placed['surname_stones']} reviewed stones")

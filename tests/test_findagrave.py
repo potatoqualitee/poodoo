@@ -127,6 +127,8 @@ class Build(unittest.TestCase):
                     ('survey', '2', 'A', '1', None, 1, 'Jed', 'Sample', None,
                      '1877-02-16', '1954-11-15', ''),
                 ])
+            # A worklist saved beside the pages is not an export.
+            (folder / 'photo-worklist.csv').write_text('key,memorial_id,url\n1,2,x\n', encoding='utf-8')
             stats = findagrave.build(folder, memorials)
             self.assertEqual(stats['memorials'], 8)
             # Find a Grave can hold two identical memorials; one paste keeps both.
@@ -258,6 +260,37 @@ class Surname(unittest.TestCase):
         entry = findagrave.entry(out['2,2'][0], 'surname')
         self.assertEqual((entry['findagrave'], entry['stone']), ('Section C, Row 2', 'surname'))
         self.assertNotIn('findagrave', findagrave.entry(rows[0], 'surname'))
+
+
+class Name(unittest.TestCase):
+    """Later burials matched to a stone by the full name and both dates read on it."""
+    person = Surname.person
+    def read(self, key, given, family, death, birth='1940-01-01', confidence='high'):
+        return dict(key=key, given=given, family=family, birth=birth, death=death, confidence=confidence)
+
+    def test_name_and_both_dates_must_match_one_later_burial(self):
+        rows = [self.person('Ann Bell', '2010-05-01'),
+                self.person('Roy Bell', '2015-02-03', 'Section C, Row 2', 'C', '2', 'ground'),
+                # Two memorials with the same name and dates: ambiguous.
+                self.person('Ida Cole', '2005-01-01'), self.person('Ida Cole', '2005-01-01'),
+                self.person('Old Dore', '1990-01-01'), self.person('New Dore', '2023-01-01'),
+                self.person('Max Fay', '2001-01-01', 'Catacomb', kind='catacomb'),
+                self.person('Sam Gray', '2002-01-01')]
+        rows[-1]['cenotaph'] = '1'
+        survey = [('1', 'C', '9', 'Ann', 'Bell', '1940-01-01', None)]
+        where = {'1,1': ('C', '2'), '2,2': ('C', '3')}
+        read = [self.read('1,1', 'Roy', 'BELL', '2015-02-03'), self.read('2,2', 'Roy', 'Bell', '2015-02-03'),
+                self.read('3,3', 'Ann', 'Bell', '2010-05-01'), self.read('4,4', 'Ida', 'Cole', '2005-01-01'),
+                self.read('5,5', 'Old', 'Dore', '1990-01-01'), self.read('6,6', 'New', 'Dore', '2023-01-01'),
+                self.read('7,7', 'Max', 'Fay', '2001-01-01'), self.read('8,8', 'Sam', 'Gray', '2002-01-01'),
+                self.read('9,9', 'Roy', 'Bell', '2015-02-04'),
+                self.read('10,10', 'Roy', 'Bell', '2015-02-03', confidence='low')]
+        out = findagrave.by_name(rows, survey, read, where)
+        # Roy's note names row C 2, so only the stone in that row takes him. Ann is
+        # already in the survey; the rest are ambiguous, too early or late, in the
+        # catacomb, a cenotaph, misdated or a low reading.
+        self.assertEqual({k: [r['name'] for r in v] for k, v in out.items()}, {'1,1': ['Roy Bell']})
+        self.assertEqual(findagrave.entry(out['1,1'][0], 'name')['stone'], 'name')
 
 
 EXPORT = """\ufeffmemorial_id,name,birth,death,plot,veteran,flowers,grave_photo,url

@@ -262,6 +262,13 @@ The same run writes `world/holy-rosary-findagrave.json` for the walk.
   recipe to its corrected walk key when one exists. A recipe without a replacement
   in a rebuilt area remains available by directory preview. The private review folder
   `review/holy-rosary-headstones/` must be present; without it nothing is matched.
+- Where a reviewer could read a full name and both dates on a stone, the private
+  `review/holy-rosary-headstones/names.jsonl` records them. Exactly one memorial
+  must agree on given name, family name, birth and death. The person died from
+  1997 until the June 2022 panoramas, is not in the survey and is no cenotaph, and
+  a plot note with a section and row must be that stone's row. These matches come
+  first. They take the person off any row estimate, and the stone is left out of
+  family-name matching. The card says the stone was placed by its name and dates.
 
 ## Other sources for burials after 1997
 
@@ -290,7 +297,10 @@ as the search pages were saved, would give real positions, including for the
 named northern sections. Second, the Find a Grave headstone photos could be
 compared with the June 2022 panoramas. The export only says whether a memorial has
 a photo, so each photo would have to be saved by hand. For now the family names
-read in the panorama review place 5 later burials on 4 stones.
+read in the panorama review place 5 later burials on 4 stones. A December 2026 pass read
+267 stones seen face-on within 15 m at full resolution. Full names and dates place
+7 more later burials, one of them moved off its row estimate. Most legible stones
+belong to people already in the survey.
 
 ## Automatic Vincent updates
 

@@ -975,7 +975,7 @@
     "findagrave": "Section C, Row 3"
    }
   ],
-  "1289,917": [
+  "1291,903": [
    {
     "text": "Willis Demette",
     "reported": true,
@@ -984,7 +984,8 @@
     ],
     "birth": "1932-07-03",
     "death": "2010-09-24",
-    "findagrave": "Section C, Row 2"
+    "findagrave": "Section C, Row 2",
+    "stone": "name"
    }
   ],
   "1296,1547": [
@@ -1033,6 +1034,18 @@
     "birth": "2003-07-28",
     "death": "2003-09-10",
     "findagrave": "Section C, Row 1"
+   }
+  ],
+  "1313,810": [
+   {
+    "text": "Jailynn Ranae Anderson",
+    "reported": true,
+    "sources": [
+     "https://www.findagrave.com/memorial/100542357/jailynn-ranae-anderson"
+    ],
+    "birth": "2011-01-16",
+    "death": "2011-03-21",
+    "stone": "name"
    }
   ],
   "1313,828": [
@@ -1511,6 +1524,30 @@
     "stone": "surname"
    }
   ],
+  "1789,964": [
+   {
+    "text": "Cheryl Marie Clostio Roberson",
+    "reported": true,
+    "sources": [
+     "https://www.findagrave.com/memorial/149928028/cheryl-marie-roberson"
+    ],
+    "birth": "1947-05-20",
+    "death": "2008-07-26",
+    "stone": "name"
+   }
+  ],
+  "1821,863": [
+   {
+    "text": "Annie Mae Trahan Campbell",
+    "reported": true,
+    "sources": [
+     "https://www.findagrave.com/memorial/149900244/annie-mae-campbell"
+    ],
+    "birth": "1920-01-18",
+    "death": "2003-06-04",
+    "stone": "name"
+   }
+  ],
   "1821,935": [
    {
     "text": "Devons P Vincent",
@@ -1655,6 +1692,30 @@
     "findagrave": "Section D, Row 16"
    }
   ],
+  "1973,1560": [
+   {
+    "text": "Hayward Joseph Hebert",
+    "reported": true,
+    "sources": [
+     "https://www.findagrave.com/memorial/153560873/hayward-joseph-hebert"
+    ],
+    "birth": "1938-01-09",
+    "death": "2003-09-14",
+    "stone": "name"
+   }
+  ],
+  "1974,1499": [
+   {
+    "text": "Houston J Huntsberry",
+    "reported": true,
+    "sources": [
+     "https://www.findagrave.com/memorial/153562492/houston-j-huntsberry"
+    ],
+    "birth": "1913-03-13",
+    "death": "1998-07-04",
+    "stone": "name"
+   }
+  ],
   "198,1021": [
    {
     "text": "Audrey Doucet Guidry",
@@ -1677,6 +1738,18 @@
     "birth": "1928-12-17",
     "death": "2014-02-12",
     "findagrave": "Section B, Row 16"
+   }
+  ],
+  "1988,965": [
+   {
+    "text": "Aline Harrington Walker",
+    "reported": true,
+    "sources": [
+     "https://www.findagrave.com/memorial/283834291/aline-walker"
+    ],
+    "birth": "1920-10-03",
+    "death": "2004-03-04",
+    "stone": "name"
    }
   ],
   "199,1009": [
