@@ -6,7 +6,7 @@ import { clearLane, trees } from './scenery';
 import landmarks from '../../world/holy-rosary-landmarks.json' with { type: 'json' };
 import { building, culvert, drainage, flag, grate, pairedCrosses, sign } from './landmarks';
 import { drawRelief } from './devotional';
-import { headstones, inscriptions } from './inscription';
+import { headstones, inscriptions, reviewedStoneKey } from './inscription';
 import { walkingMarker } from './headstone-art';
 import corrections from '../../world/holy-rosary-corrections.json' with { type: 'json' };
 import directory from '../../world/holy-rosary-memorials.json' with { type: 'json' };
@@ -83,7 +83,16 @@ type Stone = {
 export const stones: Stone[] = [];
 // Stones with a directory entry or an approved carving carry a small brass
 // plate, so the ones that open a name can be found while walking.
-const namedKeys = new Set([...Object.keys(directory), ...Object.keys(findagrave.stones), ...Object.keys(inscriptions)]);
+// Only surname matches follow a reviewed recipe. Row estimates retain their own keys.
+type LaterBurial = (typeof findagrave.stones)[keyof typeof findagrave.stones][number];
+export const laterBurials: Record<string, LaterBurial[]> = {};
+for (const [key, entries] of Object.entries(findagrave.stones)) {
+  for (const entry of entries) {
+    const target = 'stone' in entry && entry.stone === 'surname' ? reviewedStoneKey(key) : key;
+    (laterBurials[target] ??= []).push(entry);
+  }
+}
+const namedKeys = new Set([...Object.keys(directory), ...Object.keys(laterBurials), ...Object.keys(inscriptions)]);
 // Match only the original walking coordinates. A positive rise is on the east.
 const surfaces = new Map(relief.map(([x, y, cm, end = 0]) =>
   [y*grid.width*16+x, { height: cm/100, endRise: end/100 }]));

@@ -44,6 +44,7 @@ export const headstones: Record<string, Headstone> = { ...recipes as unknown as 
 // A recipe reviewed on a stone the imagery corrections rebuilt follows that
 // marker to its new key, along with the partner of a shared monument.
 const renamed = new Map(Object.entries(corrections.headstones.moved).map(([to, from]) => [from, to]));
+export const reviewedStoneKey = (key: string) => renamed.get(key) ?? key;
 for (const [from, to] of renamed) {
   const recipe = { ...headstones[from] };
   if (recipe.shared) recipe.shared = renamed.get(recipe.shared) ?? recipe.shared;

@@ -326,6 +326,9 @@ PUBLISHED = WORLD / 'holy-rosary-findagrave.json'
 MAUSOLEUMS = 'EFGH'
 HEADSTONES = ROOT / 'review' / 'holy-rosary-headstones'
 PANORAMAS = '2022-06'  # When the reviewed Holy Rosary panoramas were taken.
+# Public walk keys awaiting independent confirmation of the occupants or location.
+# Keep them in candidate counts so a hold cannot make another stone look unique.
+SURNAME_HOLDS = {'1820,819', '2013,1572', '2035,1536'}
 
 
 def in_survey(r: dict, survey: list) -> bool:
@@ -394,7 +397,7 @@ def by_surname(rows: list[dict], survey: list, read: dict, where: dict, here: di
     note that points elsewhere: a section and row must be the stone's own row, and off
     the survey's rows any note but a lettered section, catacomb or mausoleum fits. A
     stone (a shared monument counts once) takes its candidates only when they fit the
-    name panels the survey's people of that family leave free, and nobody is a
+    name panels the survey's named people leave free, and nobody is a
     candidate for two stones. Only people who died before the June 2022 panoramas are
     placed. Everything else stays where it was."""
     groups: dict[str, list[str]] = {}
@@ -406,7 +409,7 @@ def by_surname(rows: list[dict], survey: list, read: dict, where: dict, here: di
         names = set().union(*(read[k]['names'] for k in keys))
         rows_here = {where.get(k) for k in keys}
         free = max(read[k]['panels'] for k in keys) - sum(
-            1 for k in keys for text in here.get(k, []) if last_name(text) in names)
+            1 for k in keys for text in here.get(k, []) if fold(text) not in {'unmarked', 'not legible'})
         cands = []
         for r in rows:
             if r['death'] < '1997' or int(r['cenotaph'] or 0) or family(r) not in names or in_survey(r, survey):
@@ -418,6 +421,9 @@ def by_surname(rows: list[dict], survey: list, read: dict, where: dict, here: di
                 continue
             cands.append(r)
             owners[r['key']] = owners.get(r['key'], 0) + 1
+        # A combined memorial cannot safely be counted as one name panel.
+        if SURNAME_HOLDS.intersection(keys) or any('&' in r['name'] for r in cands):
+            continue
         # Later deaths still count against the panels, but the panoramas cannot show them.
         shown = [r for r in cands if r['death'][:4] < PANORAMAS[:4] or r['death'][:7] <= PANORAMAS]
         if shown and len(cands) <= free:

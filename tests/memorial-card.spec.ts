@@ -633,6 +633,47 @@ test('source links open in a new tab without moving the visitor', async ({page, 
   await expect(reader).toBeHidden();
 });
 
+test('surname-only evidence follows each person from the card to the enlarged stone', async ({page}) => {
+  const {stones: later} = JSON.parse(readFileSync('world/holy-rosary-findagrave.json', 'utf8')) as {
+    stones: Record<string, {stone?: string; text: string}[]>
+  };
+  const groups = Object.entries(later).filter(([, group]) => group.some(e => e.stone === 'surname'));
+  expect(groups.map(([key, group]) => [key, group.length])).toEqual([
+    ['1573,500', 1], ['1598,257', 1], ['1682,463', 2], ['1687,510', 1],
+  ]);
+  expect(Object.values(later).flat().filter(e => !e.stone)).toHaveLength(408);
+  await page.goto('/#holy-rosary');
+  const canvas = page.locator('#walk-canvas');
+  await expect(canvas).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const label = /family name only.*full name was not read/;
+  for (const [original, key] of Object.entries({
+    '1598,257': '1595,256', '1682,463': '1682,461', '1687,510': '1682,505',
+  })) {
+    const stone = stones.find(s => s.key === key)!;
+    const point = await canvas.evaluate((el: HTMLCanvasElement, [x, y]) => {
+      const rect = el.getBoundingClientRect();
+      return {x: rect.left + el.clientLeft + el.clientWidth * (.5 + (x - 1400) / el.width),
+              y: rect.top + el.clientTop + el.clientHeight * (.5 + (y - 552) / el.height)};
+    }, [stone.x, stone.y]);
+    await page.mouse.move(point.x, point.y);
+    const card = page.locator('#memorial-card');
+    await expect(card.locator('.card-head')).toContainText(key);
+    const evidence = later[original].map(() => label);
+    await expect(card.locator('.card-person .findagrave')).toHaveText(evidence);
+    await card.getByRole('button', {name:'View headstone'}).click();
+    const reader = page.locator('#arrival');
+    await expect(reader.locator('.stone-caption .findagrave')).toHaveText(evidence);
+    await reader.getByRole('button', {name:'Close', exact:true}).click();
+  }
+  // No corrected marker is assigned to this recipe. Its directory preview still works.
+  await page.locator('#find-person').click();
+  await page.locator('#directory input[type=search]').fill(later['1573,500'][0].text);
+  await expect(page.locator('#matches .walk-to')).toContainText(label);
+  await page.locator('#matches .preview-person').click();
+  await expect(page.locator('#arrival .stone-caption .findagrave')).toHaveText(label);
+});
+
 test('a later burial matched by the family name on a reviewed stone can be found and walked to', async ({page}) => {
   type Later = {text: string; sources?: string[]; stone?: string; findagrave?: string};
   const {stones}: {stones: Record<string, Later[]>} = JSON.parse(readFileSync('world/holy-rosary-findagrave.json', 'utf8'));

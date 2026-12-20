@@ -253,10 +253,14 @@ The same run writes `world/holy-rosary-findagrave.json` for the walk.
   not in the survey and are no cenotaph. A plot note must not point elsewhere: a
   section and row has to be the stone's own row, and off the survey rows only an
   unlettered note such as "Assumption Section" fits. The stone takes them only
-  when they fit the name panels left free by the survey's people of that family,
+  when they fit the name panels left free by named survey occupants of any family,
   counting people who died later, and nobody may be a candidate for two stones. Only
-  deaths before the panoramas are placed. The card says the stone was matched by
-  the family name and that the full name was not read. The private review folder
+  deaths before the panoramas are placed. Stones on hold and candidates with
+  combined names joined by & still count against uniqueness but block placement.
+  The directory, card and enlarged headstone identify surname-only matches and
+  explain that the full name was not read. These entries follow the reviewed
+  recipe to its corrected walk key when one exists. A recipe without a replacement
+  in a rebuilt area remains available by directory preview. The private review folder
   `review/holy-rosary-headstones/` must be present; without it nothing is matched.
 
 ## Other sources for burials after 1997
@@ -286,7 +290,7 @@ as the search pages were saved, would give real positions, including for the
 named northern sections. Second, the Find a Grave headstone photos could be
 compared with the June 2022 panoramas. The export only says whether a memorial has
 a photo, so each photo would have to be saved by hand. For now the family names
-read in the panorama review place 11 later burials on 9 stones.
+read in the panorama review place 5 later burials on 4 stones.
 
 ## Automatic Vincent updates
 

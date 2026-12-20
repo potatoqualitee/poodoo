@@ -1,7 +1,7 @@
 import type { Entry } from './memorial-card';
 import { headstones, headstoneThumbnail } from './inscription';
 import { hasSources } from './obituary-sources';
-import { recordedAs, sourceLinks, textLine } from './survey-label';
+import { recordedAs, sourceLinks, surnameEvidence, textLine } from './survey-label';
 import { placed } from './cemetery';
 
 export type Memorial = { name: string; marker: number[]; stop: number[]; entry: Entry };
@@ -64,6 +64,7 @@ export function setupDirectory(cards: Survey, preview: (entry: Entry, marker: nu
         match.dataset.obituary = 'true';
       }
       if (!person.entry.reported) area.textContent += ' · Burial unconfirmed';
+      if (person.entry.stone === 'surname') area.textContent += ' · ' + surnameEvidence;
       match.append(area);
       const record = person.entry.matches.find(m => m.photo && m.obituary)
         ?? person.entry.matches.find(m => m.photo);

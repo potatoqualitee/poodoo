@@ -226,7 +226,23 @@ class Surname(unittest.TestCase):
             # A shared monument is one stone, on its first key.
             '6,6': ['Al Hale']})
 
-    def test_survey_people_of_the_family_fill_panels_and_rows_must_agree(self):
+    def test_unresolved_stones_still_block_other_matches(self):
+        rows = [self.person('Ann Bell', '2010-05-01')]
+        stone = {'names': {'bell'}, 'panels': 2}
+        for key in ('1820,819', '2013,1572', '2035,1536'):
+            with self.subTest(key=key):
+                self.assertEqual(findagrave.by_surname(rows, [], {key: stone}, {}, {}, {}), {})
+                self.assertEqual(findagrave.by_surname(rows, [], {key: stone, '1,1': stone}, {}, {}, {}), {})
+
+    def test_other_families_use_panels_and_combined_names_block_placement(self):
+        read = {'1,1': {'names': {'bell'}, 'panels': 2}}
+        rows = [self.person('Ann Bell', '2010-05-01')]
+        here = {'1,1': ['Joe Cole', 'Infant daughter of Sam Cole']}
+        self.assertEqual(findagrave.by_surname(rows, [], read, {}, here, {}), {})
+        rows.append(self.person('Roy&Sue Bell', '2024-01-01'))
+        self.assertEqual(findagrave.by_surname(rows, [], read, {}, {}, {}), {})
+
+    def test_survey_people_fill_panels_and_rows_must_agree(self):
         rows = [self.person('Ann Bell', '2010-05-01'),
                 self.person('Roy Cole', '2004-01-01', 'Section C, Row 2', 'C', '2', 'ground'),
                 self.person('Ida Cole', '2008-01-01', 'Assumption Section, Row 15')]

@@ -1,6 +1,6 @@
 import {
   dateFix, longDate, ownName, recordedAs, recordLinks, reportName, sourceLinks, surveyDateNote, surveyLabel, textLine,
-  type DateFix, type OwnName, type RecordLinks,
+  surnameEvidence, type DateFix, type OwnName, type RecordLinks,
 } from './survey-label';
 import directory from '../../world/holy-rosary-memorials.json';
 import ownNames from '../../world/holy-rosary-own-names.json';
@@ -8,7 +8,7 @@ import newspapers from '../../world/holy-rosary-newspapers.json';
 import findagrave from '../../world/holy-rosary-findagrave.json';
 import links from '../../world/holy-rosary-record-links.json';
 import dateFixes from '../../world/holy-rosary-date-fixes.json';
-import { mausoleumAt, mausoleumSection, stoneAt, stoneNear } from './cemetery';
+import { laterBurials, mausoleumAt, mausoleumSection, stoneAt, stoneNear } from './cemetery';
 import { carvedStone, fitCarving, headstone, headstones, inscriptions, type Inscription } from './inscription';
 import { renderSources, type Source } from './obituary-sources';
 import './memorial-card.css';
@@ -88,7 +88,7 @@ function withNewspapers(key: string, entries: Entry[]): Entry[] {
 const published = directory as Cards;
 // Later burials from Find a Grave plot notes, on unnamed stones in their row, and
 // Find a Grave memorials for survey people, keyed by the survey wording and dates.
-const later = findagrave.stones as Record<string, Omit<Entry, 'matches'>[]>;
+const later = laterBurials as Record<string, Omit<Entry, 'matches'>[]>;
 const memorials = findagrave.links as RecordLinks[];
 // Add the Find a Grave memorial to any public records the entry already has,
 // unless one of them is the same memorial under another address.
@@ -154,7 +154,7 @@ function personRecord(entry: Entry, marker: number[], close: () => void, read: R
   if (surveyYears(entry) && !entry.matches.length) record.append(textLine('survey-years', surveyYears(entry)));
   if (entry.dates) record.append(textLine('survey-years', 'Find a Grave: ' + entry.dates));
   if (entry.stone === 'surname') record.append(textLine('findagrave', (entry.findagrave ? `Find a Grave lists ${entry.findagrave}. ` : '')
-    + 'Placed by the family name on this stone in June 2022 Street View. The full name was not read.'));
+    + surnameEvidence));
   else if (entry.findagrave) record.append(textLine('findagrave', `Find a Grave lists ${entry.findagrave}. Which stone is an estimate.`));
   if (entry.sources?.length) record.append(sourceLinks(entry));
   if (!entry.reported) record.append(textLine('unconfirmed', 'Burial unconfirmed'));
@@ -366,11 +366,12 @@ export function setupArrival() {
       // Under the carved "Mrs. …", name each woman whose own name is known, and
       // link the public records of anyone else on the stone.
       for (const person of cards[key] ?? []) {
-        if (!person.survey && !person.sources?.length) continue;
+        if (!person.survey && !person.sources?.length && person.stone !== 'surname') continue;
         const caption = textLine('recorded-as stone-caption', recordedAs(person), 'div');
         const name = document.createElement('strong');
         name.textContent = person.text;
         caption.prepend(name, ' ');
+        if (person.stone === 'surname') caption.append(textLine('findagrave', surnameEvidence, 'div'));
         if (person.surveyDates) caption.append(textLine('survey-date', surveyDateNote(person), 'div'));
         caption.append(sourceLinks(person, 'div'));
         dialog.append(caption);

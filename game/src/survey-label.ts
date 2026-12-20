@@ -1,3 +1,5 @@
+export const surnameEvidence = 'Matched by family name only in June 2022 Street View. The full name was not read.';
+
 // Survey descriptions sometimes appear in surname-first order.
 const notes = new Map([
   ['unmarked', 'Unmarked grave'], ['unmarked grave', 'Unmarked grave'],
