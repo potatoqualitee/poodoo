@@ -84,12 +84,22 @@ function withNewspapers(key: string, entries: Entry[]): Entry[] {
 }
 
 const published = directory as Cards;
-// Later burials from Find a Grave plot notes, on unnamed stones in their row.
-const later = findagrave as Record<string, Omit<Entry, 'matches'>[]>;
+// Later burials from Find a Grave plot notes, on unnamed stones in their row, and
+// Find a Grave memorials for survey people, keyed by the survey wording and dates.
+const later = findagrave.stones as Record<string, Omit<Entry, 'matches'>[]>;
+const memorials = findagrave.links as RecordLinks[];
+// Add the Find a Grave memorial to any public records the entry already has,
+// unless one of them is the same memorial under another address.
+const memorialId = (url: string) => url.match(/findagrave\.com\/memorial\/(\d+)/)?.[1] ?? url;
+function withMemorial<T extends { sources?: string[] }>(entry: Parameters<typeof recordLinks>[0], card: T): T {
+  const known = new Set((card.sources ?? []).map(memorialId));
+  const extra = (recordLinks(entry, memorials).sources ?? []).filter(url => !known.has(memorialId(url)));
+  return extra.length ? { ...card, sources: [...card.sources ?? [], ...extra] } : card;
+}
 export const cards: Cards = Object.fromEntries(
   [...new Set([...Object.keys(published), ...Object.keys(papers), ...Object.keys(later)])].map(key => [
     key, [...withNewspapers(key, published[key] ?? []), ...(later[key] ?? []).map(entry => ({ ...entry, matches: [] }))]
-      .map(entry => ({ ...entry, ...surveyLabel(entry.text), ...recordLinks(entry, links as RecordLinks[]),
+      .map(entry => withMemorial(entry, { ...entry, ...surveyLabel(entry.text), ...recordLinks(entry, links as RecordLinks[]),
         ...dateFix(entry, dateFixes as DateFix[]), ...ownName(entry, ownNames as OwnName[]) })),
   ]),
 );

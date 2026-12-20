@@ -208,39 +208,46 @@ The game imports the approved directory from `world/holy-rosary-memorials.json`
 on every build. The Site workflow tests the directory and offline reader before
 publishing to both hosts. Ordinary pushes need no manual export or deployment.
 
-## Find a Grave pages saved by hand
+## Find a Grave memorials
 
 Find a Grave lists Holy Rosary as Kaplan Cemetery (cemetery 2178689). Its terms
-rule out automated collection, so nothing fetches it. Open the cemetery's memorial
-search, scroll until the pages you want have loaded, select all, copy and save the
-text as a `.txt` file in `review/holy-rosary-db/findagrave/`. Then run
+rule out automated collection, so nothing here fetches it. Save the cemetery's
+memorial export as a `.csv` in `review/holy-rosary-db/findagrave/`, with the columns
+`memorial_id,name,birth,death,plot,veteran,flowers,grave_photo,url` and dates as
+Find a Grave prints them. Then run
 
 ```sh
 node scripts/python.mjs -m scripts.findagrave
 ```
 
-Every saved file is read. A memorial copied twice is kept once, but Find a Grave's
-own identical duplicates in a single paste are kept. The folder gets
-`findagrave.csv`, `findagrave.sqlite` and `coverage.txt`, which lists the pages
-still missing. The console shows counts only.
+Without an export, the script reads search pages copied as text into `.txt` files
+in the same folder. Those carry no memorial IDs, so no links. An export replaces
+them. The folder gets `findagrave.csv`, `findagrave.sqlite` and `coverage.txt`.
+The console shows counts only.
 
 `survey_matches` pairs a memorial with a survey entry that has the same full
 death date, first name and family name. `plot_agreement` puts both locations side
 by side. Contributors' plot notes use the 1997 survey's section and row letters,
 and nearly all matched notes name the same section and row. A plot note is still
-a contributor's typing, not a surveyed location. Copied text carries no memorial
-IDs, so these rows cannot supply the public record links.
+a contributor's typing, not a surveyed location.
 
-The same run writes `world/holy-rosary-findagrave.json` for the walk. It holds
-people who died from 1997 on, have a section and row, and match no survey entry
-by name with the same birth or death date or the same row. In a ground row they
-take the stones that have no other name, spread evenly in order of death, as the
-survey's own estimates are. Rows past the survey's last row, such as D 14 to 18,
-use the reconstruction's extra row lines. Find a Grave's sections E and F, with
-lettered rows and numbered columns, are the mausoleum sections, so those people
-join the building's key. The card says which section and row Find a Grave gives
-and that the stone is an estimate. Earlier deaths missing from the survey stay out
-of the walk: most are the same person spelled or dated differently.
+The same run writes `world/holy-rosary-findagrave.json` for the walk.
+
+- `links` gives survey people their Find a Grave memorial, keyed by the survey
+  wording and dates the directory shows. A memorial links when the first and family
+  names agree, a full death date matches, or a full birth date where the survey
+  has none, and no full birth date disagrees. Each memorial and survey line pair
+  only once. The card adds the link to the person's sources.
+- `stones` holds people who died from 1997 on, have a section and row, and match no
+  survey entry by name with the same birth or death date or the same row. In a
+  ground row they take the stones that have no other name, spread evenly in order
+  of death, as the survey's own estimates are. Rows past the survey's last row,
+  such as D 14 to 18, use the reconstruction's extra row lines. Find a Grave's
+  sections E and F, with lettered rows and numbered columns, are the mausoleum
+  sections, so those people join the building's key. The card links the memorial,
+  says which section and row Find a Grave gives and that the stone is an estimate.
+  Earlier deaths missing from the survey stay out of the walk: most are the same
+  person spelled or dated differently.
 
 ## Automatic Vincent updates
 

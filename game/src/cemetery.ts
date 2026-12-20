@@ -83,7 +83,7 @@ type Stone = {
 export const stones: Stone[] = [];
 // Stones with a directory entry or an approved carving carry a small brass
 // plate, so the ones that open a name can be found while walking.
-const namedKeys = new Set([...Object.keys(directory), ...Object.keys(findagrave), ...Object.keys(inscriptions)]);
+const namedKeys = new Set([...Object.keys(directory), ...Object.keys(findagrave.stones), ...Object.keys(inscriptions)]);
 // Match only the original walking coordinates. A positive rise is on the east.
 const surfaces = new Map(relief.map(([x, y, cm, end = 0]) =>
   [y*grid.width*16+x, { height: cm/100, endRise: end/100 }]));

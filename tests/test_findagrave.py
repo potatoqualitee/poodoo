@@ -175,5 +175,54 @@ class Publish(unittest.TestCase):
         self.assertEqual(out['5,5'][0]['findagrave'], 'Section E, Row C, Column 12')
 
 
+EXPORT = """\ufeffmemorial_id,name,birth,death,plot,veteran,flowers,grave_photo,url
+11,Alma “T B” Example,31 Aug 1927,8 Aug 1993,"Section C, Row 10",Y,,Y,https://www.findagrave.com/memorial/11/alma-example
+12,Leo Sample,20 Jun 1949,2 Jan 2010,,,Y,N,https://www.findagrave.com/memorial/12/leo-sample
+13,Ida Example,Birth and death dates unknown.,,Catacomb,,,N,https://example.com/memorial/13/ida
+14,Nora Example,1917,,,,,Y,https://www.findagrave.com/memorial/14/nora-example
+15,Alma Example,1 Jan 1930,8 Aug 1993,,,,Y,https://www.findagrave.com/memorial/15/alma-example
+"""
+
+
+class Export(unittest.TestCase):
+    def rows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'export.csv'
+            path.write_text(EXPORT, encoding='utf-8')
+            return findagrave.read_export(path)
+
+    def test_export_fields(self):
+        alma, leo, ida, nora, _ = self.rows()
+        self.assertEqual((alma['key'], alma['given'], alma['nickname'], alma['veteran']),
+                         ('memorial 11', 'Alma', 'T B', 1))
+        self.assertEqual((alma['section'], alma['row'], alma['death']), ('C', '10', '1993-08-08'))
+        self.assertEqual((leo['no_photo'], leo['flowers']), (1, 1))
+        # Only a findagrave.com memorial link for that memorial ID is kept.
+        self.assertEqual((ida['url'], ida['dates_raw'], ida['plot_kind']),
+                         ('', 'Birth and death dates unknown.', 'catacomb'))
+        self.assertEqual((nora['birth'], nora['death'], nora['dates_raw']), ('1917', '', '1917 – unknown'))
+
+    def test_export_replaces_copied_pages(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / 'pages.txt').write_text(PAGE, encoding='utf-8')
+            (folder / 'export.csv').write_text(EXPORT, encoding='utf-8')
+            stats = findagrave.build(folder, folder / 'none.sqlite')
+            self.assertEqual((stats['memorials'], stats['exports']), (5, 1))
+            stats = findagrave.build(folder, folder / 'none.sqlite')  # its own output is not re-read
+            self.assertEqual(stats['memorials'], 5)
+
+    def test_survey_links_are_one_to_one(self):
+        survey = [('1', 'C', '10', 'Alma', 'Example', '1927-08-31', '1993-08-08'),
+                  ('2', 'C', '11', 'Leo', 'Sample', '1949-06-20', None),
+                  ('3', 'D', '1', 'Nora', 'Example', None, None)]
+        links = findagrave.link_survey(self.rows(), survey)
+        # Memorial 15 shares the death date but its birth disagrees, so 11 alone links line 1.
+        self.assertEqual(links, {'1': 'https://www.findagrave.com/memorial/11/alma-example',
+                                 '2': 'https://www.findagrave.com/memorial/12/leo-sample'})
+        twins = survey + [('4', 'C', '12', 'Alma', 'Example', None, '1993-08-08')]
+        self.assertNotIn('1', findagrave.link_survey(self.rows(), twins))
+
+
 if __name__ == '__main__':
     unittest.main()

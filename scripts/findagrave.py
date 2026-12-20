@@ -1,20 +1,20 @@
-"""Read Find a Grave search pages the owner saved by hand into a private table.
+"""Read a Find a Grave memorial export, or search pages copied by hand, into a private table.
 
-The owner copies the text of a cemetery's memorial search (select all, copy) and
-saves each copy as a .txt file in review/holy-rosary-db/findagrave/. Nothing is
-fetched: Find a Grave's terms rule out automated collection. Every file in the
-folder is parsed, repeated memorials are kept once, and the folder gets
+The owner saves a memorial export (.csv with memorial IDs and links) or copies the
+text of the cemetery's memorial search into .txt files in
+review/holy-rosary-db/findagrave/. Nothing is fetched: Find a Grave's terms rule out
+automated collection. An export replaces copied pages. The folder gets
 
   findagrave.csv     one row per memorial, raw readings beside normalised values
   findagrave.sqlite  the same rows, page coverage and survey comparisons
   coverage.txt       pages read, pages still missing and parsing problems
 
-Copied text carries no memorial IDs, so these rows cannot become public links.
+Copied text carries no memorial IDs, so only an export can supply links.
 Plot info is whatever a contributor typed. Treat it as a clue, never a location.
 
 Run from the default folder, the script also writes world/holy-rosary-findagrave.json:
 burials after the survey with a section and row, placed on unnamed stones in that row
-or at their mausoleum section's key.
+or at their mausoleum section's key, and Find a Grave links for survey people.
 
 Run: node scripts/python.mjs -m scripts.findagrave
 """
@@ -51,7 +51,7 @@ STOP = 'Not finding the correct memorial'
 TITLES = {'dr', 'pvt', 'pfc', 'mrs', 'mr', 'maj', 'col', 'cpl', 'sgt', 'corp', 'a1c',
           'cwo', 'en3', 'amn', 'rev', 'ms', 'miss', 'capt', 'lt', 'spc', 'sp4', 'cpt'}
 SUFFIXES = {'jr', 'sr', 'ii', 'iii', 'iv', 'v'}
-COLUMNS = ['key', 'page', 'name', 'given', 'surnames', 'nickname', 'birth', 'death',
+COLUMNS = ['key', 'memorial_id', 'url', 'page', 'name', 'given', 'surnames', 'nickname', 'birth', 'death',
            'dates_raw', 'plot_raw', 'plot_kind', 'section', 'row', 'column',
            'no_photo', 'recent', 'veteran', 'flowers', 'sponsored', 'cenotaph', 'famous',
            'file']
@@ -168,6 +168,7 @@ def parse(text: str, file: str = '') -> tuple[list[dict], set[int], list[str]]:
         given, rest, nickname = split_name(name)
         birth_raw, death_raw = (life.group(1), life.group(2) or '') if life else ('', '')
         row = {
+            'memorial_id': '', 'url': '',
             'page': page, 'name': name, 'given': given, 'surnames': ' '.join(rest),
             'nickname': nickname, 'birth': iso(birth_raw), 'death': iso(death_raw),
             'dates_raw': ln, 'plot_raw': plot_raw, 'file': file, **flags,
@@ -179,6 +180,33 @@ def parse(text: str, file: str = '') -> tuple[list[dict], set[int], list[str]]:
     if pending:
         problems.append(f'end: stray {pending!r}')
     return rows, pages, problems
+
+
+def read_export(path: Path) -> list[dict]:
+    """Rows of a cemetery memorial export: memorial_id, name, birth, death, plot,
+    veteran, flowers, grave_photo and url, with dates as Find a Grave prints them."""
+    rows = []
+    with open(path, encoding='utf-8-sig', newline='') as fh:
+        for raw in csv.DictReader(fh):
+            url = raw['url'].strip()
+            if not url.startswith(f"https://www.findagrave.com/memorial/{raw['memorial_id']}/"):
+                url = ''
+            birth, death = raw['birth'].strip(), raw['death'].strip()
+            dates = NO_DATES if NO_DATES in (birth, death) else f"{birth or 'unknown'} – {death or 'unknown'}"
+            plot_raw = raw['plot'].strip()
+            given, rest, nickname = split_name(raw['name'].strip())
+            rows.append({
+                'key': 'memorial ' + raw['memorial_id'], 'memorial_id': raw['memorial_id'], 'url': url,
+                'page': '', 'name': raw['name'].strip(), 'given': given, 'surnames': ' '.join(rest),
+                'nickname': nickname, 'birth': iso(birth), 'death': iso(death), 'dates_raw': dates,
+                'plot_raw': plot_raw, 'file': path.name,
+                'no_photo': int(raw['grave_photo'] == 'N'), 'recent': 0,
+                'veteran': int(raw['veteran'] == 'Y'), 'flowers': int(raw['flowers'] == 'Y'),
+                'sponsored': 0, 'cenotaph': 0, 'famous': 0,
+                **(parse_plot(plot_raw) if plot_raw else
+                   {'plot_kind': '', 'section': '', 'row': '', 'column': ''}),
+            })
+    return rows
 
 
 def survey_matches(rows: list[dict], memorials: Path) -> list[dict]:
@@ -218,13 +246,20 @@ def cell(value):
 
 def build(folder: Path = FOLDER, memorials: Path = MEMORIALS) -> dict:
     files = sorted(f for f in folder.glob('*.txt') if f.name != 'coverage.txt')
+    exports = sorted(f for f in folder.glob('*.csv') if f.name != 'findagrave.csv')
+    # A full export has memorial IDs and links, so it replaces the hand-copied pages.
+    if exports:
+        files = exports
     # Find a Grave holds some identical duplicate memorials, so a repeat within one
     # paste is kept. Across pastes the larger number of copies wins.
     seen: dict[str, list[dict]] = {}
     pages: set[int] = set()
     problems: list[str] = []
     for f in files:
-        rows, got, issues = parse(f.read_text(encoding='utf-8'), f.name)
+        if f.suffix == '.csv':
+            rows, got, issues = read_export(f), set(), []
+        else:
+            rows, got, issues = parse(f.read_text(encoding='utf-8'), f.name)
         pages |= got
         problems += [f'{f.name}: {p}' for p in issues]
         here: dict[str, list[dict]] = {}
@@ -274,7 +309,7 @@ def build(folder: Path = FOLDER, memorials: Path = MEMORIALS) -> dict:
             and (by_key[m['key']]['row'] == m['survey_row']
                  or m['survey_section'] in 'EFGH')]
     stats = {
-        'files': len(files), 'memorials': len(rows), 'pages': len(pages),
+        'files': len(files), 'exports': len(exports), 'memorials': len(rows), 'pages': len(pages),
         'missing_pages': missing, 'problems': problems,
         'with_plot': sum(1 for r in rows if r['plot_raw']),
         'with_section': len(with_plot),
@@ -325,6 +360,8 @@ def plot_label(r: dict) -> str:
 
 def entry(r: dict) -> dict:
     out = {'text': r['name'], 'reported': True}
+    if r.get('url'):
+        out['sources'] = [r['url']]
     if len(r['birth']) == 10 and len(r['death']) == 10:
         out.update(birth=r['birth'], death=r['death'])
     else:
@@ -355,6 +392,55 @@ def place(people: list[dict], lines: dict, taken: set, sections: dict) -> tuple[
     return output, skipped
 
 
+def link_survey(rows: list[dict], survey: list) -> dict[str, str]:
+    """Survey line -> memorial URL. Names must agree and a full death date match, or a
+    full birth date where the survey has no death; a full birth on both must agree.
+    Only one-to-one pairs count."""
+    pairs: dict[str, list[str]] = {}
+    lines: dict[str, list[str]] = {}
+    for r in rows:
+        if not r.get('url') or not r['given']:
+            continue
+        words = {fold(w).strip('.') for w in r['surnames'].split()}
+        hits = []
+        for line, _, _, first, last, birth, death in survey:
+            if not (first and last) or fold(first.split()[0]) != fold(r['given']):
+                continue
+            if fold(last.split()[-1]) not in words:
+                continue
+            if len(r['birth']) == 10 and birth and len(birth) == 10 and birth != r['birth']:
+                continue
+            if (len(r['death']) == 10 and death == r['death']) or (
+                    not death and len(r['birth']) == 10 and birth == r['birth']):
+                hits.append(line)
+        if len(hits) == 1:
+            pairs.setdefault(r['url'], []).append(hits[0])
+            lines.setdefault(hits[0], []).append(r['url'])
+    return {line: urls[0] for line, urls in lines.items()
+            if len(urls) == 1 and len(pairs[urls[0]]) == 1}
+
+
+def links(rows: list[dict], survey: list, review: Path) -> list[dict]:
+    """Find a Grave links keyed like world/holy-rosary-record-links.json: the survey
+    wording and dates the directory shows. Wording shared by two entries is skipped."""
+    from scripts.survey_cards import cards
+    found = link_survey(rows, survey)
+    shown = cards(review)
+    with closing(sqlite3.connect(review / 'memorials.sqlite')) as db:
+        order = db.execute('SELECT line_id, section, row_number, transcript_position FROM survey_order').fetchall()
+    ident = lambda e: (' '.join(e['text'].split()), e.get('birth'), e.get('death'))
+    seen: dict[tuple, int] = {}
+    for e in shown.values():
+        seen[ident(e)] = seen.get(ident(e), 0) + 1
+    out = []
+    for line, section, row, pos in order:
+        e = shown.get(f'{section}-{int(row) if row else 0}-{pos}')
+        if e and line in found and seen[ident(e)] == 1:
+            text, birth, death = ident(e)
+            out.append({'survey': text, 'birth': birth, 'death': death, 'sources': [found[line]]})
+    return sorted(out, key=lambda r: (r['survey'], r['birth'] or '', r['death'] or ''))
+
+
 def publish(folder: Path = FOLDER, review: Path = ROOT / 'review') -> dict:
     """Write world/holy-rosary-findagrave.json from the private table and the survey rows."""
     import json
@@ -377,9 +463,11 @@ def publish(folder: Path = FOLDER, review: Path = ROOT / 'review') -> dict:
     sections = json.loads((WORLD / 'holy-rosary-mausoleums.json').read_text(encoding='utf8'))['sections']
     people = newcomers(rows, survey)
     output, skipped = place(people, row_points(info, stones), taken, sections)
-    PUBLISHED.write_text(json.dumps(dict(sorted(output.items())), indent=1, ensure_ascii=False) + '\n',
-                         encoding='utf8')
-    return {'people': len(people) - len(skipped), 'stones': len(output), 'skipped': len(skipped)}
+    linked = links(rows, survey, review)
+    PUBLISHED.write_text(json.dumps({'stones': dict(sorted(output.items())), 'links': linked},
+                                    indent=1, ensure_ascii=False) + '\n', encoding='utf8')
+    return {'people': len(people) - len(skipped), 'stones': len(output), 'skipped': len(skipped),
+            'links': len(linked)}
 
 
 def ranges(nums: list[int]) -> str:
@@ -396,8 +484,10 @@ def ranges(nums: list[int]) -> str:
 def report(s: dict) -> str:
     lines = [
         f"Files read: {s['files']}",
-        f"Memorials: {s['memorials']} from {s['pages']} pages",
-        f"Missing pages up to the last one read: {ranges(s['missing_pages'])}",
+        *([f"Memorials: {s['memorials']} from {s['exports']} export(s); copied pages ignored"]
+          if s.get('exports') else
+          [f"Memorials: {s['memorials']} from {s['pages']} pages",
+           f"Missing pages up to the last one read: {ranges(s['missing_pages'])}"]),
         f"With plot info: {s['with_plot']} ({s['with_section']} give a section)",
         f"Unique survey matches (death date, given name, surname): {s['survey_matches']}",
         f"Of those with a section, same section and row as the survey: "
@@ -416,4 +506,5 @@ if __name__ == '__main__':
     if folder == FOLDER:
         placed = publish()
         print(f"Published {placed['people']} later burials on {placed['stones']} stones "
-              f"to {PUBLISHED.relative_to(ROOT)}; {placed['skipped']} have no row in the walk")
+              f"to {PUBLISHED.relative_to(ROOT)}; {placed['skipped']} have no row in the walk; "
+              f"{placed['links']} survey people linked to their memorial")
