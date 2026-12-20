@@ -575,16 +575,17 @@ export function sizeOf(h: Headstone) {
   const tall = h.height === 'tall', low = h.height === 'low';
   const wide = h.width === 'wide', narrow = h.width === 'narrow';
   const shape = h.shape;
-  // Close enough that the stone fills the card, as on the artist's stone.
-  let w = wide ? 200 : narrow ? 140 : 180;
-  let ht = tall ? 124 : low ? 86 : 106;
+  // A wide stone nearly fills the card, as on the artist's stone. Medium and
+  // narrow markers leave more of the slab showing, as the grave photos do.
+  let w = wide ? 200 : narrow ? 116 : 160;
+  let ht = tall ? 124 : low ? 74 : 104;
   if (shape === 'heart' || shape === 'double-heart') ht += 10;
   if (shape === 'double-heart' || shape === 'double' || shape === 'book' || shape === 'companion') w = Math.max(w, 192);
   if (shape === 'cross' || shape === 'celtic') { w = Math.min(w, 124); ht = Math.max(ht, 124); }
   if (shape === 'obelisk' || shape === 'column') ht = Math.max(ht, 124);
   // A low pedestal leaves room for the figure standing on it.
   if (shape === 'statue') { ht = 60; w = Math.min(w, 130); }
-  if (shape === 'slant' || shape === 'bevel' || shape === 'pillow') ht = shape === 'slant' ? 84 : 64;
+  if (shape === 'slant' || shape === 'bevel' || shape === 'pillow') ht = shape === 'slant' ? (low ? 70 : 84) : low ? 50 : 64;
   if (shape === 'flat' || shape === 'none') ht = 0;
   if (h.vases === 'both') w = Math.min(w, 156);
   else if (h.vases === 'left' || h.vases === 'right') w = Math.min(w, 184);
@@ -623,7 +624,8 @@ export function drawHeadstone(h: Headstone, key = ''): Drawn {
   let panels: Box[] = [];
   if (h.shape === 'flat' || h.shape === 'none') {
     // A plaque lying on the slab, seen from above at a low angle.
-    const p = { x: W / 2 - 84, y: top + 18, w: 168, h: 52 };
+    const pw = h.width === 'wide' ? 196 : h.width === 'narrow' ? 112 : 150;
+    const p = { x: W / 2 - pw / 2, y: top + 18, w: pw, h: 52 };
     const [k, deep, d, , f, l, hi] = tones(stone);
     ctx.fillStyle = '#00000030'; ctx.fillRect(p.x + 3, p.y + 3, p.w + 2, p.h + 2);
     ctx.fillStyle = k; ctx.fillRect(p.x - 1, p.y - 1, p.w + 2, p.h + 4);
