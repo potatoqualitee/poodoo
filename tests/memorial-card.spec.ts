@@ -126,16 +126,26 @@ test('select a named stone from beside it, then walk there', async ({page,contex
   });
   expect(await gold()).toBe(0);
   const panel = page.locator('#memorial-card');
+  // A pale frame shows the stone under the finger before the card opens.
+  const pale = () => canvas.evaluate((el: HTMLCanvasElement) => {
+    const data = el.getContext('2d')!.getImageData(0, 0, el.width, el.height).data;
+    let n = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i] === 234 && data[i+1] === 246 && data[i+2] === 255) n++;
+    return n;
+  });
   if (info.project.use.hasTouch) {
     // A quick tap opens a named stone; a long press is no longer needed.
     const session = await context.newCDPSession(page);
     await session.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[point]});
+    await expect.poll(pale).toBeGreaterThan(20);
     await session.send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
   } else {
     await page.mouse.move(point.x, point.y);
+    await expect(canvas).toHaveCSS('cursor', 'pointer');
   }
   await panel.waitFor({state:'visible', timeout:3000});
   await expect.poll(gold).toBeGreaterThan(20);
+  expect(await pale()).toBe(0);
   const before = await canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
   await panel.getByRole('button', {name:'Walk here'}).click();
   await expect(panel).toBeHidden();

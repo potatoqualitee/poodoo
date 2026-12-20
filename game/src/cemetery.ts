@@ -20,7 +20,9 @@ const southPx = (y: number) => Math.round((north - y) * scale);
 const replaced = corrections.replace.map(({area: [w,s,e,n], keep}) => ({
   left: eastPx(w), right: eastPx(e), top: southPx(n), bottom: southPx(s), keep: new Set(keep),
 }));
-const superseded = (x: number, y: number) => replaced.some(r =>
+// Single unnamed stones that the newer aerial shows as open lawn.
+const omitted = new Set(corrections.omit.keys);
+const superseded = (x: number, y: number) => omitted.has(x + ',' + y) || replaced.some(r =>
   x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && !r.keep.has(x + ',' + y));
 function landmark([east,northing]: number[], draw: typeof flag, halfWidth: number, halfDepth: number) {
   return { x: eastPx(east), y: southPx(northing), draw, halfWidth, halfDepth };
@@ -227,32 +229,36 @@ export function cemeteryGround(ctx: CanvasRenderingContext2D, left: number, top:
 // Allocate small sheets as stones come into view. The padding includes raised
 // markers and the shadow below the footprint, matching the culling bounds.
 const spriteWidth = 40, spriteHeight = 56, anchorX = 20, anchorY = 35, columns = 16;
-const sprites = new Map<Stone, { sheet: HTMLCanvasElement; x: number; y: number }>();
-let sheet: HTMLCanvasElement;
-function stoneSprite(stone: Stone) {
-  const cached = sprites.get(stone);
+// Wider views use a second copy of each named stone with a larger plate.
+type Sprite = { sheet: HTMLCanvasElement; x: number; y: number };
+const sprites = [new Map<Stone, Sprite>(), new Map<Stone, Sprite>()];
+let sheet: HTMLCanvasElement, painted = 0;
+function stoneSprite(stone: Stone, plate: number) {
+  const size = plateSize(stone, plate);
+  const cached = sprites[size-1].get(stone);
   if (cached) return cached;
-  const slot = sprites.size % (columns * columns);
+  const slot = painted++ % (columns * columns);
   if (!slot) {
     sheet = document.createElement('canvas');
     sheet.width = columns * spriteWidth;
     sheet.height = columns * spriteHeight;
   }
   const x = slot % columns * spriteWidth, y = Math.floor(slot / columns) * spriteHeight;
-  monument(sheet.getContext('2d')!, x + anchorX, y + anchorY, stone);
+  monument(sheet.getContext('2d')!, x + anchorX, y + anchorY, stone, size);
   const sprite = { sheet, x, y };
-  sprites.set(stone, sprite);
+  sprites[size-1].set(stone, sprite);
   return sprite;
 }
 
 // Test opaque sprite pixels in the same depth order used for painting.
 const visibleStones: Stone[] = [];
+const shown = new Map<Stone, Sprite>();
 export function stoneAt(px: number, py: number) {
   for (let i = visibleStones.length - 1; i >= 0; i--) {
     const stone = visibleStones[i];
     const x = px - stone.x + anchorX, y = py - stone.y + anchorY;
     if (x < 0 || y < 0 || x >= spriteWidth || y >= spriteHeight) continue;
-    const sprite = sprites.get(stone)!;
+    const sprite = shown.get(stone)!;
     if (sprite.sheet.getContext('2d')!.getImageData(sprite.x+x, sprite.y+y, 1, 1).data[3]) return stone;
   }
 }
@@ -278,19 +284,21 @@ export function stoneNear(px: number, py: number, radius: number) {
 }
 
 // A pixel frame around the footprint and any raised marker.
-export function outlineStone(ctx: CanvasRenderingContext2D, stone: Stone, left: number, top: number) {
+export function outlineStone(ctx: CanvasRenderingContext2D, stone: Stone, left: number, top: number,
+                             color = '#ffcd60') {
   const x = Math.round(stone.x - stone.length/2 - left) - 3, y = Math.round(stone.y - stone.width/2 - top) - 13;
   const w = stone.length + 6, h = stone.width + 17;
   ctx.fillStyle = '#171532';
   ctx.fillRect(x-1, y-1, w+2, 4); ctx.fillRect(x-1, y+h-3, w+2, 4);
   ctx.fillRect(x-1, y-1, 4, h+2); ctx.fillRect(x+w-3, y-1, 4, h+2);
-  ctx.fillStyle = '#ffcd60';
+  ctx.fillStyle = color;
   ctx.fillRect(x, y, w, 2); ctx.fillRect(x, y+h-2, w, 2);
   ctx.fillRect(x, y, 2, h); ctx.fillRect(x+w-2, y, 2, h);
 }
 
 type Layer = { depth: number; draw: () => void };
-export function cemeteryObjects(ctx: CanvasRenderingContext2D, left: number, top: number, objects: Layer[]) {
+export function cemeteryObjects(ctx: CanvasRenderingContext2D, left: number, top: number, objects: Layer[],
+                                plate = 1) {
   visibleStones.length = 0;
   for (const f of fixtures) {
     const x = f.x-left, y = f.y-top;
@@ -306,9 +314,10 @@ export function cemeteryObjects(ctx: CanvasRenderingContext2D, left: number, top
   for (const p of stones) {
     const x = p.x-left-anchorX, y = p.y-top-anchorY;
     if (x+spriteWidth <= 0 || x >= ctx.canvas.width || y+spriteHeight <= 0 || y >= ctx.canvas.height) continue;
-    const sprite = stoneSprite(p);
+    const sprite = stoneSprite(p, plate);
     objects.push({depth:p.y+p.width/2, draw: () => {
       visibleStones.push(p);
+      shown.set(p, sprite);
       ctx.drawImage(sprite.sheet, sprite.x, sprite.y, spriteWidth, spriteHeight, x, y, spriteWidth, spriteHeight);
     }});
   }
@@ -373,7 +382,17 @@ const granite: Record<string, string> = {
   k:'#47445e', s:'#797f9c', m:'#a0b2ca', w:'#d3e2ea', h:'#fff4d8', d:'#353549', r:'#b65e44',
 };
 
-function monument(ctx: CanvasRenderingContext2D, x: number, y: number, stone: Stone) {
+// Wider views double a named stone's plate where it fits in the foot half of
+// the slab, so the stones that open a name stay findable. A standing marker
+// sits mid-slab and keeps a few pixels of room. A carved design such as the
+// fairy and palette slant covers its plate, so it keeps the small one.
+function plateSize(stone: Stone, plate: number) {
+  if (plate < 2 || !stone.named || inscriptions[stone.x + ',' + stone.y]?.design) return 1;
+  const room = stone.length/2 - (stone.form?.standing ? 5 : 2);
+  return Math.max(1, Math.min(2, Math.floor(room/4), Math.floor((stone.width-2)/2)));
+}
+
+function monument(ctx: CanvasRenderingContext2D, x: number, y: number, stone: Stone, plate = 1) {
   const {tone, length, width, gray} = stone;
   const [light,face,front,side,ink] = stoneColors[tone];
   const top = `rgb(${gray},${gray},${gray-3})`;
@@ -419,11 +438,11 @@ function monument(ctx: CanvasRenderingContext2D, x: number, y: number, stone: St
     // Brass plate on the foot end of the top surface, clear of the marker.
     // A reviewed headstone stands at the east end unless recorded on the west.
     const end = recipe ? recipe.end ?? stone.form?.end ?? 'E' : stone.form?.end;
-    const u = end === 'E' ? left+2 : left+length-6;
-    const v = back+offset(u)-h+Math.max(1, Math.floor(width/2)-1);
-    box('#3b2b2c',u-1,v-1,6,4);
-    box('#d9a441',u,v,4,2);
-    box('#ffe39a',u,v,3,1);
+    const u = end === 'E' ? left+2 : left+length-2-4*plate;
+    const v = back+offset(u)-h+Math.max(1, Math.floor(width/2)-plate);
+    box('#3b2b2c',u-1,v-1,4*plate+2,2*plate+2);
+    box('#d9a441',u,v,4*plate,2*plate);
+    box('#ffe39a',u,v,3*plate,plate);
   }
   if (inscriptions[stone.x + ',' + stone.y]?.design === 'fairy-palette') {
     const right = left + length;

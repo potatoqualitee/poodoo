@@ -175,7 +175,8 @@ const longPress = 450;
 
 export function setupCards(canvas: HTMLCanvasElement, origin: () => number[] | undefined,
                            read: ReadEntry, walk?: (marker: number[]) => void,
-                           highlight: (key: string) => void = () => {}) {
+                           highlight: (key: string) => void = () => {},
+                           preview: (key: string) => void = () => {}) {
   const panel = document.createElement('aside');
   panel.id = 'memorial-card';
   panel.hidden = true;
@@ -185,6 +186,7 @@ export function setupCards(canvas: HTMLCanvasElement, origin: () => number[] | u
     clearTimeout(timer);
     clearTimeout(hold);
     if (current) highlight('');
+    preview('');
     current = '';
     panel.hidden = true;
   }
@@ -213,13 +215,21 @@ export function setupCards(canvas: HTMLCanvasElement, origin: () => number[] | u
     if (e.pointerType === 'touch' || e.buttons) return;
     clearTimeout(timer);
     const key = target(e);
+    // Frame the stone under the pointer at once; its card follows.
+    canvas.style.cursor = key ? 'pointer' : '';
+    preview(key);
     if (key !== current) timer = window.setTimeout(() => key ? show(key,e.clientX,e.clientY) : close(), 200);
   });
   const leave = () => {
     clearTimeout(timer);
     timer = window.setTimeout(close, 300);
   };
-  canvas.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') leave(); });
+  canvas.addEventListener('pointerleave', e => {
+    if (e.pointerType === 'touch') return;
+    canvas.style.cursor = '';
+    preview('');
+    leave();
+  });
   panel.onpointerenter = () => clearTimeout(timer);
   // Links and buttons inside the card never reach the walking canvas.
   panel.addEventListener('click', e => e.stopPropagation());
@@ -236,6 +246,8 @@ export function setupCards(canvas: HTMLCanvasElement, origin: () => number[] | u
     if (e.pointerType !== 'touch') return;
     const key = target(e);
     if (key) {
+      // Show which stone the finger landed on before the card opens.
+      preview(key);
       pressed = { key, x: e.clientX, y: e.clientY, time: e.timeStamp };
       hold = window.setTimeout(() => {
         held = true;
@@ -245,6 +257,7 @@ export function setupCards(canvas: HTMLCanvasElement, origin: () => number[] | u
   });
   canvas.addEventListener('pointerup', e => {
     clearTimeout(hold);
+    if (e.pointerType === 'touch') preview('');
     const tap = pressed;
     pressed = undefined;
     if (!tap || held || e.pointerType !== 'touch' || !cards[tap.key]?.length) return;
@@ -252,7 +265,10 @@ export function setupCards(canvas: HTMLCanvasElement, origin: () => number[] | u
     held = true;
     show(tap.key, tap.x, tap.y);
   });
-  canvas.addEventListener('pointercancel', () => clearTimeout(hold));
+  canvas.addEventListener('pointercancel', () => {
+    clearTimeout(hold);
+    preview('');
+  });
   canvas.addEventListener('click', e => {
     if (held) e.stopImmediatePropagation();
     held = false;

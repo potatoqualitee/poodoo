@@ -33,8 +33,9 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     const cy = fixed ? grid.height * cell / 2 : Math.round(y * cell);
     return [cx - canvas.width / 2, cy - canvas.height / 2];
   }
-  // The stone under the pointer, or the one chosen with Walk here.
-  let highlighted = '';
+  // The stone whose card is open, or the one chosen with Walk here, and the
+  // stone under the pointer or finger before its card opens.
+  let highlighted = '', hovered = '';
   const byKey = new Map(stones.map(stone => [stone.x + ',' + stone.y, stone]));
   const closeCard = setupCards(canvas, () => active === 'rosary'
     ? cameraOrigin() : undefined,
@@ -46,15 +47,22 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     key => {
       highlighted = key;
       wake();
+    },
+    key => {
+      if (hovered === key) return;
+      hovered = key;
+      wake();
     });
   const out = document.querySelector<HTMLButtonElement>('#zoom-out')!;
   const closer = document.querySelector<HTMLButtonElement>('#zoom-in')!;
   const scale = document.querySelector<HTMLElement>('#scale')!;
   // Change the visible world span. Coordinates, speed and the active route
   // stay in walking cells so zooming never moves the visitor.
-  const spans = [320, 480, 640, 960, overview];
+  // Arrive at 320. The two closer spans enlarge the stones and the visitor.
+  const spans = [160, 240, 320, 480, 640, 960, overview];
+  const walking = spans.indexOf(320);
   // Show the surrounding rows on a direct visit, even at the open crossroads.
-  let level = startWide ? 2 : 0;
+  let level = spans.indexOf(startWide ? 640 : 320);
   function zoom(delta: number) {
     closeCard();
     if (active !== 'rosary') return;
@@ -150,10 +158,11 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     const [left, top] = cameraOrigin();
     const u = (left + event.offsetX / canvas.clientWidth * canvas.width) / cell;
     const v = (top + event.offsetY / canvas.clientHeight * canvas.height) / cell;
-    // The visitor may be on the opposite edge of the overview.
+    // The visitor may be on the opposite edge of the overview. Close views
+    // keep the walking view's room to detour around rows.
     const span = canvas.width === overview
       ? Math.max(640, 32 * (Math.max(Math.abs(x-u), Math.abs(y-v)) + 12))
-      : canvas.width;
+      : Math.max(spans[walking], canvas.width);
     path = route(x,y,u,v,span);
     wake();
   });
@@ -263,7 +272,9 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     const objects = visibleTrees(left, top, canvas.width, canvas.height).map(t => ({
       depth: t.y, draw: () => tree(ctx, t.x - left, t.y - top, Math.round((t.x + t.y) / cell)),
     }));
-    cemeteryObjects(ctx, left, top, objects);
+    // Enlarge brass plates once the view packs more than one walking pixel
+    // into a screen pixel, so they stay a few screen pixels wide.
+    cemeteryObjects(ctx, left, top, objects, canvas.width > canvas.clientWidth ? 2 : 1);
     if (path.length) {
       ctx.fillStyle = '#fff1aa';
       for (let i=0; i<path.length; i+=5) {
@@ -272,6 +283,8 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     }
     objects.push({ depth: y * cell, draw: () => drawVisitor(Math.round(x*cell)-left, Math.round(y*cell)-top, (x-oldX)*cell, (y-oldY)*cell) });
     objects.sort((a, b) => a.depth - b.depth).forEach(object => object.draw());
+    const pointed = hovered !== highlighted && byKey.get(hovered);
+    if (pointed) outlineStone(ctx, pointed, left, top, '#eaf6ff');
     const marked = highlighted && byKey.get(highlighted);
     if (marked) outlineStone(ctx, marked, left, top);
     if (destination) {
@@ -324,7 +337,7 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     if (active === 'rosary' && !e.ctrlKey && !e.metaKey && !e.altKey &&
         ['-', '+', '=', '0'].includes(e.key)) {
       e.preventDefault();
-      if (!e.repeat) zoom(e.key === '0' ? -level : e.key === '-' ? 1 : -1);
+      if (!e.repeat) zoom(e.key === '0' ? walking-level : e.key === '-' ? 1 : -1);
       return;
     }
     const direction = keys[e.code];
@@ -367,7 +380,7 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
         if (!walkable(u, v)) continue;
         x = u;
         y = v;
-        zoom(-level);
+        zoom(walking-level);
         destination = { marker, name, stop: [x,y], entry: entry ?? { text: name, reported: false, matches: [] } };
         arrived = true;
         return;

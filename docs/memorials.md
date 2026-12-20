@@ -127,9 +127,13 @@ or choose **Close** to dismiss.
 
 A short tap opens a stone with a name; a short tap on the ground or on an
 unnamed stone still walks. A pointer just beside a small stone selects it,
-with more reach for touch. Stones with a name carry a small brass plate, and
-the selected stone gets a gold frame. **Walk here** at the foot of the card
-routes to the nearest clear ground beside it.
+with more reach for touch. A pale frame and a pointer cursor mark the stone
+under the mouse at once, and a finger shows the same frame while pressing.
+Stones with a name carry a small brass plate. Once the view packs more than
+one walking pixel into a screen pixel, the plate doubles where the slab has
+room, so named stones stay visible when zoomed out. A carved design keeps its
+own face. The open card's stone gets a gold frame. **Walk here** at the foot
+of the card routes to the nearest clear ground beside it.
 
 The directory comes from the 1997 survey and covers only rows that existed
 then. The newer sections north of the lanes have no survey rows, so their

@@ -157,12 +157,29 @@ test('zoom keeps the visitor in place and the walk controls available', async ({
   const entrance = await frame();
   const out = page.getByRole('button', {name: 'Zoom out'});
   const closer = page.getByRole('button', {name: 'Zoom in'});
+  // Closer views enlarge the stones and the visitor without moving them.
+  for (const metres of [30, 20]) {
+    if (info.project.name.endsWith('mobile')) await closer.tap();
+    else if (metres === 30) await page.keyboard.press('+');
+    else {
+      await canvas.hover();
+      await page.mouse.wheel(0, -100);
+    }
+    await expect(canvas).toHaveAttribute('width', String(metres*8));
+    await expect(page.locator('#scale')).toContainText(metres + ' m across');
+  }
   await expect(closer).toBeDisabled();
+  await page.screenshot({path: info.outputPath('walking-closest.png')});
+  await page.keyboard.press('0');
+  await expect(canvas).toHaveAttribute('width', '320');
+  await expect.poll(async () => (await frame()) === entrance).toBe(true);
   for (const metres of [60, 80, 120]) {
     if (info.project.name.endsWith('mobile')) await out.tap();
     else if (metres === 60) await out.click();
     else if (metres === 80) await page.keyboard.press('-');
     else {
+      // One flick zooms one step: wheel events within 180 ms are ignored.
+      await page.waitForTimeout(200);
       await canvas.hover();
       await page.mouse.wheel(0, 100);
     }
@@ -253,9 +270,39 @@ test('walk controls move the camera and release cleanly', async ({ page }, testI
   await expect(page.getByRole('button', { name: 'Explore map' })).toBeVisible();
 });
 
+// Once a view packs more than one walking pixel into a screen pixel, named
+// stones carry a plate twice as wide so they can still be found.
+test('wider views enlarge the brass plates on named stones', async ({ page }) => {
+  await page.goto('/#holy-rosary');
+  const canvas = page.locator('#walk-canvas');
+  await expect(canvas).toBeVisible();
+  const widest = () => canvas.evaluate((el: HTMLCanvasElement) => {
+    const {data, width, height} = el.getContext('2d')!.getImageData(0, 0, el.width, el.height);
+    let best = 0;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0, run = 0; x < width; x++) {
+        const i = (y*width + x)*4;
+        run = data[i] === 0xd9 && data[i+1] === 0xa4 && data[i+2] === 0x41 ? run+1 : 0;
+        best = Math.max(best, run);
+      }
+    }
+    return best;
+  });
+  const packed = () => canvas.evaluate((el: HTMLCanvasElement) => el.width > el.clientWidth);
+  for (let i = 0; i < 4 && await packed(); i++) await page.keyboard.press('+');
+  expect(await packed()).toBe(false);
+  await expect.poll(widest).toBe(4);
+  for (let i = 0; i < 4 && !await packed(); i++) await page.keyboard.press('-');
+  expect(await packed()).toBe(true);
+  await expect.poll(widest).toBe(8);
+});
+
 test('the published walk includes individual memorials without private survey records', () => {
   const forms = stones.flatMap(s => s.form ? [s.form] : []);
-  expect(stones).toHaveLength(3062);
+  // 3,062 published stones, less 15 single stones the 2023 aerial shows as
+  // lawn and 80 plain boxes straddling narrow walks it shows clear, plus 107
+  // older-block slabs it shows that the scene lacked.
+  expect(stones).toHaveLength(3074);
   expect(forms).toHaveLength(446);
   expect(forms.filter(f => f.marker === 'cross')).toHaveLength(20);
   expect(forms.filter(f => f.flowers)).toHaveLength(111);

@@ -85,7 +85,9 @@ correction `stones` (walking pixels, same row format), `walks`, `trees` and
 tile was captured on 2023-05-26 and downloaded on 2026-12-19. Of the 96 local
 street panoramas downloaded on 2026-12-19, 93 were photographed in June 2022.
 The three photographed in January 2025 lie outside the grounds. A download date
-says nothing about when the ground looked that way.
+says nothing about when the ground looked that way. Some June 2022 frames carry
+a later Google copyright year in the image; the capture metadata still dates the
+photograph.
 
 - **Northeast block.** Six north–south concrete walks and a front walk follow the
   aerial. Each bay holds two rows of graves with feet toward the walks and
@@ -105,6 +107,27 @@ says nothing about when the ground looked that way.
   2022.
 - **East column.** Five plain slabs east of the last mapped column of the east
   block, from the aerial.
+- **Narrow walks in the older blocks.** Fifty 0.8 m concrete walks run north–south
+  between the double grave rows of the six western and eastern blocks, every
+  7.5–7.8 m. Their centre lines come from the aerial's column profile, and
+  panorama 13 shows them between the rows. They stop at mapped roofs. The east
+  section between Irving and the east lane keeps its single central walk, plus a
+  short stub north of it. The detail walk on the east block's centre moves from
+  286 m to 284.8 m east, the aerial's centre line, off a column of stones.
+- **Central walk south of the cross (held).** Panorama 47 shows the central walk
+  continuing south at about 222 m east to the lane. Eight named scene stones sit
+  on that line, so it stays undrawn until their placement is reviewed. The
+  east–west aisle near 853 m north beside the walkway cross is curb-lined grass
+  in panorama 16 and stays lawn.
+- **Gaps, lawn and walk crossings.** `added` records 107 plain slabs where the
+  aerial shows pale east–west slabs in gaps of the older blocks. `omit` drops
+  15 unnamed scene stones whose footprints are open lawn in the aerial. Plain
+  unnamed stones that reached at least 0.4 m into a narrow walk move east or
+  west, at most 1 m, where they fit (19); the rest straddled walk concrete the
+  aerial shows clear and are dropped (80). Named stones, reviewed headstones,
+  stones with a laser-survey height and stones the private headstone review
+  matched to a visible marker stay for review, including 76 that still reach
+  into a narrow walk.
 
 The walk does not draw the board fence with brick pillars beside the main road
 north of the west lane (panoramas 04 and 05). It lies outside the walkable
@@ -200,8 +223,10 @@ play by the clearance checks. The candidate contains only playable geometry.
 After reviewing and approving a release, copy the candidate into `world/`
 under the same filename. A routine build never reads the local survey.
 
-Tap a spot in the walking view to route within the visible area. A blocked tap
-can resolve to a nearby reachable spot. Directional input cancels the route.
+Tap a spot in the walking view to route within the visible area. The 20 and
+30 metre views search the 40 metre walking area, leaving room to detour. A
+blocked tap can resolve to a nearby reachable spot. Directional input cancels
+the route.
 Run `node scripts/check-cemetery-walk.mjs` to flood
 from spawn using the same two-pixel steps. Check for an open point within each
 slab's bounds expanded by six pixels per side, blocked centres and reachable
