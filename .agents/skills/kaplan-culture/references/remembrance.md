@@ -8,7 +8,7 @@ The important moment can be recognizing a name from down the row and pausing. De
 - Keep an uncertain letter unresolved. Check the authorized original privately. Do not repair it from a list of common surnames or guess what an engraving says. If two sources disagree, preserve both readings privately until the owner settles it.
 - Repeated surnames alone establish neither kinship nor a shared grave. A carved name does not establish a burial, death date, spouse, faith, preferred language or personal story. A household, marker, person and memory need separate evidence.
 - Never populate the cast or cemetery from public obituary lists, local directories, online grave indexes, school rosters or a random Cajun last-name generator. Never add decorative endings to make names sound local.
-- Keep personal references, identifying filenames, names, quotations and derivatives out of tracked content, logs, network requests and browser builds without explicit owner approval for the particular use and destination. Treat a private review and a public appearance as different decisions. Never send these materials to an art provider. For real subjects use only the authorized local workflow.
+- Keep personal references, identifying filenames, quotations and derivatives out of tracked content, logs, network requests and browser builds without explicit owner approval for the particular use and destination. Treat a private review and a public appearance as different decisions. Never send these materials to an art provider. For real subjects use only the authorized local workflow.
 
 ## Design an anonymous marker study
 

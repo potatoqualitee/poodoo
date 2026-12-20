@@ -43,7 +43,7 @@ For a real view, match what is there. Never assign a symbol to a person, invent 
 
 ## Review before handing off
 
-1. Compare site, time, silhouettes, spacing, symbols, inscription and actions with their respective sources. Keep real plots out of the map without specific evidence and permission. Never turn obituary or survey data into game content by default.
-2. Keep personal names, stories, source images and derivatives out of tracked files, logs, network requests and browser builds without explicit owner approval for that use and destination. Use anonymous IDs in working notes. Preserve existing approvals. Use `generated-assets/` for candidates and `review/` for local decisions.
+1. Compare site, time, silhouettes, spacing, symbols, inscription and actions with their respective sources. Keep real plots out of the map without specific evidence and permission.
+2. Keep stories, source images and derivatives out of tracked files, logs, network requests and browser builds without explicit owner approval for that use and destination. Use anonymous IDs in working notes. Preserve existing approvals. Use `generated-assets/` for candidates and `review/` for local decisions.
 3. For art, inspect the result at native size and close up. Check that the visitor can stand beside the memorial, that the lane remains clear and that no stray letters or invented dates appear. Keep graves and devotional objects free of loot, jokes and horror effects.
 4. Return the corrected brief or review with **what is supported**, **what is a design choice** and **what still needs evidence**. Identify the source and year when they matter. If only a brief was checked, say so. Use `$kaplan-map` for geometry, `$kaplan-art` for art production and `$kaplan-review` for candidate comparisons as needed.

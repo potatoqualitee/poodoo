@@ -272,8 +272,7 @@ node scripts/python.mjs -m scripts.cache_portraits
 node scripts/python.mjs -m scripts.survey_cards
 ```
 
-Review the candidate privately. Only after approval for public Git history
-and the game, replace `world/holy-rosary-memorials.json` with that candidate.
+Review the candidate, then replace `world/holy-rosary-memorials.json` with that candidate.
 Run `npm run check` and commit the reviewed snapshot. Keep the database,
 source exports, portrait cache and reconstruction files out of Git.
 
