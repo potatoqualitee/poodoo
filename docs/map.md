@@ -132,7 +132,7 @@ photograph.
 - **Straightened rows.** The older blocks were drawn from individual slab
   estimates, which left each stone up to about half a metre off its neighbours.
   [`holy-rosary-alignment.json`](../world/holy-rosary-alignment.json) redraws
-  2,879 of them on the grid the 2023 aerial shows, block by block:
+  2,891 of them on the grid the 2023 aerial shows, block by block:
   1. *Walks.* In each block of narrow walks, a low-percentile column profile of
      the aerial shows the concrete as a bright plateau. One regular comb per
      block fits it with a pitch of about 7.63 m (25 ft); the irregular east
@@ -157,7 +157,7 @@ photograph.
   4. *Limits.* Most moves stay within 1 m (median 0.28 m, 90% under 0.8 m).
      Where the evidence is doubtful, alignment wins. A stone whose estimate overlapped a neighbour
      or sat on walk concrete the aerial shows clear takes the nearest free row
-     up to 2 m away, or 3 m for one on a walk. Twenty-two stones with no free row
+     up to 2 m away, or 3 m for one on a walk. Eleven stones with no free row
      keep their estimated place. A private list under `review/` records every
      move over 1 m and every stone held.
   5. *Northeast block.* The rebuilt block already stands on straight columns.
@@ -169,6 +169,20 @@ photograph.
      0.1–0.6 m south, on the rows of the column back to back with it, and
      `1660,481` also moves 3 px west onto the column line. The rest of the
      block is unchanged.
+  6. *Small slabs by the street.* The row of small slabs along the west side
+     of the central street is one straight line in the aerial and the June
+     2022 panoramas. Below the gap in that row, at about key `1313,806`, the
+     line sits about 0.4 m further east. The small slabs there are drawn on
+     that line, x 1313.
+  7. *South-east corner.* South of the east–west walk at y 1440, the
+     aerial shows the 222 m walk running on to the grass at y 1652. It is
+     drawn there now. Its columns narrow toward the east lane, so the
+     single 3.9 m comb no longer fits. The columns follow the aerial's own
+     lines at x 1601, 1663, 1692, 1807 and 1831; the last moves 1.6 m west
+     off the grass. Nine stones whose estimates sat on the walk take the
+     nearest free row in the column either side, about 4 m away. Which
+     side is the closest fit, not a reading. Every stone that kept an
+     estimated tilt is now square.
 
   A straightened stone keeps its key, the walking-pixel centre it had in the
   scene or corrections. Names, newspapers, reviewed headstones, laser heights,

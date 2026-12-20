@@ -330,8 +330,9 @@ test('straightened stones keep their keys and stay clear of each other', () => {
     const [kx, ky] = key.split(',').map(Number);
     expect(drawnAt([kx, ky])).toEqual([x, y]);
     // Most move well under a metre. A stone whose estimate sat on walk
-    // concrete the aerial shows clear may take a free row up to 3 m away.
-    expect(Math.hypot(x - kx, y - ky), key).toBeLessThanOrEqual(24);
+    // concrete the aerial shows clear takes a free row in the nearest
+    // column, which beside the central walk is about 4 m away.
+    expect(Math.hypot(x - kx, y - ky), key).toBeLessThanOrEqual(34);
   }
   expect(stoneByKey.size).toBe(stones.length);
   const moved = new Set(entries.map(([key]) => key));
