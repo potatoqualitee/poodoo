@@ -12,6 +12,10 @@ folder is parsed, repeated memorials are kept once, and the folder gets
 Copied text carries no memorial IDs, so these rows cannot become public links.
 Plot info is whatever a contributor typed. Treat it as a clue, never a location.
 
+Run from the default folder, the script also writes world/holy-rosary-findagrave.json:
+burials after the survey with a section and row, placed on unnamed stones in that row
+or at their mausoleum section's key.
+
 Run: node scripts/python.mjs -m scripts.findagrave
 """
 from __future__ import annotations
@@ -282,6 +286,102 @@ def build(folder: Path = FOLDER, memorials: Path = MEMORIALS) -> dict:
     return stats
 
 
+WORLD = ROOT / 'world'
+PUBLISHED = WORLD / 'holy-rosary-findagrave.json'
+MAUSOLEUMS = 'EFGH'
+
+
+def in_survey(r: dict, survey: list) -> bool:
+    """A survey entry with the same names and the same full birth or death date, or in
+    the same section and row. The game already shows that person from the survey."""
+    words = {fold(w).strip('.') for w in r['surnames'].split()}
+    for _, section, row, first, last, birth, death in survey:
+        if not (first and last and r['given']) or fold(first.split()[0]) != fold(r['given']):
+            continue
+        if fold(last.split()[-1]) not in words:
+            continue
+        if ((len(r['death']) == 10 and r['death'] == death)
+                or (len(r['birth']) == 10 and r['birth'] == birth)
+                or (section == r['section'] and (row or '') == r['row'])):
+            return True
+    return False
+
+
+def newcomers(rows: list[dict], survey: list) -> list[dict]:
+    """Burials after the January 1997 survey with a section and row, not in the survey.
+    Earlier deaths missing from the survey are usually a spelling or date the survey
+    reads differently, so they stay out rather than appear twice."""
+    return [r for r in rows if r['section'] and r['row'] and r['death'] >= '1997'
+            and (r['plot_kind'] == 'ground' or r['section'] in MAUSOLEUMS)
+            and not in_survey(r, survey)]
+
+
+def plot_label(r: dict) -> str:
+    parts = [f"Section {r['section']}", f"Row {r['row']}"]
+    if r['column']:
+        parts.append(f"Column {r['column']}")
+    return ', '.join(parts)
+
+
+def entry(r: dict) -> dict:
+    out = {'text': r['name'], 'reported': True}
+    if len(r['birth']) == 10 and len(r['death']) == 10:
+        out.update(birth=r['birth'], death=r['death'])
+    else:
+        out['dates'] = r['dates_raw']
+    out['findagrave'] = plot_label(r)
+    return out
+
+
+def place(people: list[dict], lines: dict, taken: set, sections: dict) -> tuple[dict, list]:
+    """Stone key -> entries. A mausoleum section's people share its building's key.
+    In a ground row people take the row's unnamed stones, spread evenly in order of
+    death like the survey's own estimates; a full row shares its stones."""
+    output, skipped = {}, []
+    by_row: dict[tuple, list] = {}
+    for r in people:
+        if r['section'] in MAUSOLEUMS:
+            output.setdefault(sections[r['section']]['key'], []).append(entry(r))
+        elif r['row'].isdigit() and lines.get((r['section'], int(r['row']) - 1)):
+            by_row.setdefault((r['section'], int(r['row']) - 1), []).append(r)
+        else:
+            skipped.append(r)
+    for line, group in sorted(by_row.items()):
+        stones = [f'{px},{py}' for py, px in lines[line]]
+        free = [k for k in stones if k not in taken] or stones
+        group.sort(key=lambda r: (r['death'], r['name']))
+        for j, r in enumerate(group):
+            output.setdefault(free[int((j + .5) * len(free) / len(group))], []).append(entry(r))
+    return output, skipped
+
+
+def publish(folder: Path = FOLDER, review: Path = ROOT / 'review') -> dict:
+    """Write world/holy-rosary-findagrave.json from the private table and the survey rows."""
+    import json
+    from scripts.reconstruct import reconstruct, read_rows
+    from scripts.survey_cards import row_points
+    with closing(sqlite3.connect(folder / 'findagrave.sqlite')) as db:
+        db.row_factory = sqlite3.Row
+        rows = [dict(r) for r in db.execute('SELECT * FROM memorials')]
+    with closing(sqlite3.connect(review / 'memorials.sqlite')) as db:
+        survey = db.execute("SELECT id, section, row_number, first_name, last_name, birth, death "
+                            "FROM entries WHERE source='survey'").fetchall()
+    with (review / 'survey_rows.csv').open(encoding='utf8') as fh:
+        counts = read_rows(csv.DictReader(fh))
+    grid = json.loads((WORLD / 'holy-rosary-survey-grid.json').read_text())
+    stones = json.loads((WORLD / 'holy-rosary-scene.json').read_text())['stones']
+    info, _, _ = reconstruct(grid, counts, stones)
+    taken = set()
+    for name in ('memorials', 'newspapers', 'inscriptions', 'headstones'):
+        taken |= set(json.loads((WORLD / f'holy-rosary-{name}.json').read_text(encoding='utf8')))
+    sections = json.loads((WORLD / 'holy-rosary-mausoleums.json').read_text(encoding='utf8'))['sections']
+    people = newcomers(rows, survey)
+    output, skipped = place(people, row_points(info, stones), taken, sections)
+    PUBLISHED.write_text(json.dumps(dict(sorted(output.items())), indent=1, ensure_ascii=False) + '\n',
+                         encoding='utf8')
+    return {'people': len(people) - len(skipped), 'stones': len(output), 'skipped': len(skipped)}
+
+
 def ranges(nums: list[int]) -> str:
     out, start = [], None
     for i, n in enumerate(nums):
@@ -313,3 +413,7 @@ if __name__ == '__main__':
     stats = build(folder)
     # Counts only: no names reach the console or logs.
     sys.stdout.write(report({**stats, 'problems': [p.split(':')[0] for p in stats['problems']]}))
+    if folder == FOLDER:
+        placed = publish()
+        print(f"Published {placed['people']} later burials on {placed['stones']} stones "
+              f"to {PUBLISHED.relative_to(ROOT)}; {placed['skipped']} have no row in the walk")

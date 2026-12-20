@@ -123,8 +123,9 @@ def cards(folder, portraits=None, research=None):
     return result
 
 
-def associate(info, stones, entries):
-    """Group survey entries by relative rank within a proposed row."""
+def row_points(info, stones):
+    """Stone centres on each reconstructed row line, in survey reading order.
+    Keys are (section letter, zero-based row) and include lines the survey never numbered."""
     groups = {}
     axes = [(x, region['s'], region['n'], name, i)
             for name, region in info['regions'].items()
@@ -135,10 +136,18 @@ def associate(info, stones, entries):
                        if s <= y <= n and abs(x-ax) <= 1.5), default=None)
         if nearest:
             groups.setdefault(nearest[1:], []).append((py, px))
+    return {(letter, i): sorted(groups.get((name, i), []), reverse=letter < 'I')
+            for letter, name in info['layouts']['paired'].items()
+            for i in range(len(info['regions'][name]['axes']))}
+
+
+def associate(info, stones, entries):
+    """Group survey entries by relative rank within a proposed row."""
+    lines = row_points(info, stones)
     output = {}
-    for letter, name in info['layouts']['paired'].items():
+    for letter in info['layouts']['paired']:
         for i, count in enumerate(info['rows'][letter]):
-            points = sorted(groups.get((name, i), []), reverse=letter < 'I')
+            points = lines[letter, i]
             if not points:
                 continue
             for j in range(count):

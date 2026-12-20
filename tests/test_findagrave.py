@@ -143,5 +143,37 @@ class Build(unittest.TestCase):
                           (folder / 'coverage.txt').read_text(encoding='utf-8'))
 
 
+class Publish(unittest.TestCase):
+    def row(self, name, given, surnames, birth, death, section, row, column='', kind='ground'):
+        return dict(name=name, given=given, surnames=surnames, birth=birth, death=death,
+                    dates_raw=f'{birth} – {death}', section=section, row=row, column=column,
+                    plot_kind=kind)
+
+    def test_later_burials_take_unnamed_stones_in_their_row(self):
+        survey = [('1', 'C', '2', 'Alma', 'Example', '1927-08-31', '1993-08-08'),
+                  ('2', 'C', '2', 'Leo', 'Sample', '1949-06-20', None)]
+        rows = [
+            self.row('Alma Example', 'Alma', 'Example', '1927-08-31', '1993-08-08', 'C', '2'),
+            # Pre-cut in the survey with a birth date only: already shown.
+            self.row('Leo Sample', 'Leo', 'Sample', '1949-06-20', '2010-01-02', 'C', '2'),
+            self.row('Rita Example', 'Rita', 'Example', '1945-09-22', '2004-10-03', 'C', '2'),
+            self.row('Ida Example', 'Ida', 'Example', '1900', '2001', 'C', '2'),
+            self.row('Paul Sample', 'Paul', 'Sample', '1930-01-01', '2002-02-02', 'E', 'C', '12'),
+            self.row('Nora Example', 'Nora', 'Example', '1950-01-01', '2003-03-03', 'C', '9'),
+            self.row('Old Example', 'Old', 'Example', '1900-01-01', '1950-01-01', 'C', '2'),
+        ]
+        people = findagrave.newcomers(rows, survey)
+        self.assertEqual([r['name'] for r in people],
+                         ['Rita Example', 'Ida Example', 'Paul Sample', 'Nora Example'])
+        lines = {('C', 1): [(10, 1), (20, 1), (30, 1), (40, 1)]}
+        out, skipped = findagrave.place(people, lines, {'1,10', '1,30'},
+                                        {'E': {'key': '5,5'}})
+        self.assertEqual([r['name'] for r in skipped], ['Nora Example'])
+        self.assertEqual(out['1,20'], [{'text': 'Ida Example', 'reported': True,
+                                        'dates': '1900 – 2001', 'findagrave': 'Section C, Row 2'}])
+        self.assertEqual(out['1,40'][0]['birth'], '1945-09-22')
+        self.assertEqual(out['5,5'][0]['findagrave'], 'Section E, Row C, Column 12')
+
+
 if __name__ == '__main__':
     unittest.main()

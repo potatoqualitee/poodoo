@@ -12,6 +12,7 @@ import corrections from '../../world/holy-rosary-corrections.json' with { type: 
 import directory from '../../world/holy-rosary-memorials.json' with { type: 'json' };
 import alignment from '../../world/holy-rosary-alignment.json' with { type: 'json' };
 import mausoleums from '../../world/holy-rosary-mausoleums.json' with { type: 'json' };
+import findagrave from '../../world/holy-rosary-findagrave.json' with { type: 'json' };
 
 const [west, north] = grid.origin_northwest_m;
 const scale = 16 / grid.cell_metres;
@@ -82,7 +83,7 @@ type Stone = {
 export const stones: Stone[] = [];
 // Stones with a directory entry or an approved carving carry a small brass
 // plate, so the ones that open a name can be found while walking.
-const namedKeys = new Set([...Object.keys(directory), ...Object.keys(inscriptions)]);
+const namedKeys = new Set([...Object.keys(directory), ...Object.keys(findagrave), ...Object.keys(inscriptions)]);
 // Match only the original walking coordinates. A positive rise is on the east.
 const surfaces = new Map(relief.map(([x, y, cm, end = 0]) =>
   [y*grid.width*16+x, { height: cm/100, endRise: end/100 }]));

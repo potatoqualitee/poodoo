@@ -228,9 +228,19 @@ still missing. The console shows counts only.
 death date, first name and family name. `plot_agreement` puts both locations side
 by side. Contributors' plot notes use the 1997 survey's section and row letters,
 and nearly all matched notes name the same section and row. A plot note is still
-a contributor's typing: a clue for review, not a location. Copied text carries no
-memorial IDs, so these rows cannot supply the public record links. Everything in
-the folder stays private.
+a contributor's typing, not a surveyed location. Copied text carries no memorial
+IDs, so these rows cannot supply the public record links.
+
+The same run writes `world/holy-rosary-findagrave.json` for the walk. It holds
+people who died from 1997 on, have a section and row, and match no survey entry
+by name with the same birth or death date or the same row. In a ground row they
+take the stones that have no other name, spread evenly in order of death, as the
+survey's own estimates are. Rows past the survey's last row, such as D 14 to 18,
+use the reconstruction's extra row lines. Find a Grave's sections E and F, with
+lettered rows and numbered columns, are the mausoleum sections, so those people
+join the building's key. The card says which section and row Find a Grave gives
+and that the stone is an estimate. Earlier deaths missing from the survey stay out
+of the walk: most are the same person spelled or dated differently.
 
 ## Automatic Vincent updates
 

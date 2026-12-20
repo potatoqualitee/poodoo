@@ -5,6 +5,7 @@ import {
 import directory from '../../world/holy-rosary-memorials.json';
 import ownNames from '../../world/holy-rosary-own-names.json';
 import newspapers from '../../world/holy-rosary-newspapers.json';
+import findagrave from '../../world/holy-rosary-findagrave.json';
 import links from '../../world/holy-rosary-record-links.json';
 import dateFixes from '../../world/holy-rosary-date-fixes.json';
 import { mausoleumAt, mausoleumSection, stoneAt, stoneNear } from './cemetery';
@@ -24,6 +25,9 @@ export type Entry = LifeDates & {
   years?: string[];
   // Verified newspaper citations for this person only, from the local research export.
   newspapers?: Source[];
+  // A burial after the 1997 survey, placed by a Find a Grave contributor's plot note such as
+  // "Section C, Row 11", with the dates as Find a Grave gives them when they are not full.
+  findagrave?: string; dates?: string;
 };
 
 const personName = (entry: Entry) => entry.matches[0]?.name || entry.text;
@@ -80,9 +84,11 @@ function withNewspapers(key: string, entries: Entry[]): Entry[] {
 }
 
 const published = directory as Cards;
+// Later burials from Find a Grave plot notes, on unnamed stones in their row.
+const later = findagrave as Record<string, Omit<Entry, 'matches'>[]>;
 export const cards: Cards = Object.fromEntries(
-  [...new Set([...Object.keys(published), ...Object.keys(papers)])].map(key => [
-    key, withNewspapers(key, published[key] ?? [])
+  [...new Set([...Object.keys(published), ...Object.keys(papers), ...Object.keys(later)])].map(key => [
+    key, [...withNewspapers(key, published[key] ?? []), ...(later[key] ?? []).map(entry => ({ ...entry, matches: [] }))]
       .map(entry => ({ ...entry, ...surveyLabel(entry.text), ...recordLinks(entry, links as RecordLinks[]),
         ...dateFix(entry, dateFixes as DateFix[]), ...ownName(entry, ownNames as OwnName[]) })),
   ]),
@@ -134,6 +140,8 @@ function personRecord(entry: Entry, marker: number[], close: () => void, read: R
   if (entry.inscription || (entry.birth && entry.death && !entry.matches.length)) record.append(lifeDates(entry));
   if (entry.surveyDates && !entry.matches.length) record.append(textLine('survey-date', surveyDateNote(entry)));
   if (surveyYears(entry) && !entry.matches.length) record.append(textLine('survey-years', surveyYears(entry)));
+  if (entry.dates) record.append(textLine('survey-years', 'Find a Grave: ' + entry.dates));
+  if (entry.findagrave) record.append(textLine('findagrave', `Find a Grave lists ${entry.findagrave}. Which stone is an estimate.`));
   if (entry.sources?.length) record.append(sourceLinks(entry));
   if (!entry.reported) record.append(textLine('unconfirmed', 'Burial unconfirmed'));
   if (entry.inscription) {
