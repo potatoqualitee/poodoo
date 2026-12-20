@@ -2,7 +2,7 @@ import scene from '../../world/holy-rosary-scene.json' with { type: 'json' };
 import relief from '../../world/holy-rosary-relief.json' with { type: 'json' };
 import detail from '../../world/holy-rosary-detail.json' with { type: 'json' };
 import grid from '../../world/generated/holy-rosary-tiles.json' with { type: 'json' };
-import { trees } from './scenery';
+import { clearLane, trees } from './scenery';
 import landmarks from '../../world/holy-rosary-landmarks.json' with { type: 'json' };
 import { building, culvert, drainage, flag, grate, pairedCrosses, sign } from './landmarks';
 import { drawRelief } from './devotional';
@@ -102,7 +102,7 @@ const aligned = alignment.stones as Record<string, number[]>;
 function addStone(data: Omit<Stone, 'tone' | 'survey' | 'named' | 'key'>) {
   const key = data.x + ',' + data.y;
   const survey = data.form ? undefined : surfaces.get(data.y*grid.width*16+data.x);
-  const placed = estimates ? undefined : aligned[key];
+  const placed = aligned[key];
   const stone = { ...data, key, survey, named: namedKeys.has(key),
     tone: Math.max(0, Math.min(5, Math.round((data.gray-140)/22))) };
   if (placed) [stone.x, stone.y, stone.length, stone.width, stone.angle] = placed;
@@ -147,6 +147,7 @@ for (const [x,y,length,width,angle,gray,form] of corrections.stones as RecordRow
   addStone({ x, y, length, width, angle, gray, form });
 }
 
+clearLane(stones);
 export const stoneByKey = new Map(stones.map(stone => [stone.key, stone]));
 // Where a stone named by its key is drawn. Unknown keys stay where they are.
 export function placed(marker: number[]) {

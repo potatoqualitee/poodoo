@@ -189,7 +189,13 @@ photograph.
   inscriptions, `#holy-rosary/KEY` links and correction reports all use that
   key. The walk draws the stone at its aligned place, and search, walking,
   arrival and the memorial card look up where the key is drawn. Local survey
-  drafts ignore the file.
+  drafts use it too, for every draft stone whose key it lists, so the
+  development walk keeps stones off the narrow walks as the release does.
+
+  The orange service lanes are an illustrated verge around 2 m centre cells.
+  The verge stops 2 px beside each stone and 6 px above and below it, and fills
+  gaps of up to 5 m within a stone column unless a lane centre crosses the gap,
+  so a column beside a lane keeps a straight lawn edge.
 
 The walk does not draw the board fence with brick pillars beside the main road
 north of the west lane (panoramas 04 and 05). It lies outside the walkable

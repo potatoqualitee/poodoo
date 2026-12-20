@@ -5,7 +5,7 @@ import alignment from '../world/holy-rosary-alignment.json' with { type: 'json' 
 import { expect, test, type Page } from '@playwright/test';
 import { canStand } from '../game/src/collision';
 import grid from '../world/generated/holy-rosary-tiles.json' with { type: 'json' };
-import { clearOfTrees, trees } from '../game/src/scenery';
+import { clearOfTrees, onLane, trees } from '../game/src/scenery';
 
 test('collision checks the full footprint against boundaries and obstacles', () => {
   expect(canStand(grid, grid.spawn[0] + .5, grid.spawn[1] + .5)).toBe(true);
@@ -346,6 +346,17 @@ test('straightened stones keep their keys and stay clear of each other', () => {
       expect(l < r2 && l2 < r && t < b2 && t2 < b, a.key + ' overlaps ' + other.key).toBe(false);
     }
   }
+});
+
+// The drawn lane verge stops at the stones beside it instead of running under them.
+test('no stone stands on a drawn lane', () => {
+  const onIt = stones.filter(s => {
+    for (let y = Math.ceil(s.y - s.width/2); y < s.y + s.width/2; y++) {
+      for (let x = Math.ceil(s.x - s.length/2); x < s.x + s.length/2; x++) if (onLane(x, y)) return true;
+    }
+    return false;
+  });
+  expect(onIt.map(s => s.key)).toEqual([]);
 });
 
 test('the flag, paired monument and section boards leave room for visitors', () => {

@@ -35,6 +35,44 @@ for (let py = 0; py < patchRows; py++) for (let px = 0; px < patchCols; px++) {
   if (nearest < 17 + variation) lane[py * patchCols + px] = 1;
 }
 
+// The stones follow the newer aerial, so the verge stops at their edge
+// instead of running under them. The lawn reaches 6 px above and below
+// each stone and fills gaps of up to 5 m between stones of one column, so
+// a column beside a lane keeps a straight edge. A gap that a mapped lane
+// centre crosses stays open.
+type Footprint = { x: number; y: number; length: number; width: number };
+function lawn(left: number, top: number, right: number, bottom: number) {
+  const l = Math.max(0, Math.floor(left / patch)), r = Math.min(patchCols - 1, Math.floor(right / patch));
+  const t = Math.max(0, Math.floor(top / patch)), b = Math.min(patchRows - 1, Math.floor(bottom / patch));
+  for (let py = t; py <= b; py++) lane.fill(0, py * patchCols + l, py * patchCols + r + 1);
+}
+export function clearLane(footprints: Footprint[]) {
+  const byX = [...footprints].sort((a, b) => a.x - b.x || a.y - b.y);
+  byX.forEach((a, i) => {
+    lawn(a.x - a.length / 2 - 2, a.y - a.width / 2 - 6, a.x + a.length / 2 + 2, a.y + a.width / 2 + 6);
+    let below: Footprint | undefined;
+    for (let j = i + 1; j < byX.length && byX[j].x - a.x <= 3; j++) {
+      if (byX[j].y > a.y && (!below || byX[j].y < below.y)) below = byX[j];
+    }
+    for (let j = i - 1; j >= 0 && a.x - byX[j].x <= 3; j--) {
+      if (byX[j].y > a.y && (!below || byX[j].y < below.y)) below = byX[j];
+    }
+    if (!below) return;
+    const top = a.y + a.width / 2, bottom = below.y - below.width / 2;
+    if (bottom - top > 40) return;
+    const left = Math.max(a.x - a.length / 2, below.x - below.length / 2) - 2;
+    const right = Math.min(a.x + a.length / 2, below.x + below.length / 2) + 2;
+    for (let row = Math.floor(top / cell); row <= Math.floor(bottom / cell); row++) {
+      for (let col = Math.floor(left / cell); col <= Math.floor(right / cell); col++) {
+        if (grid.paths[row]?.[col]) return;
+      }
+    }
+    lawn(left, top, right, bottom);
+  });
+}
+
+export const onLane = (x: number, y: number) => !!lane[Math.floor(y / patch) * patchCols + Math.floor(x / patch)];
+
 export function ground(ctx: CanvasRenderingContext2D, left: number, top: number, width: number, height: number) {
   rect(ctx, '#284e3d', 0, 0, width, height);
   for (let row = Math.max(0, Math.floor(top / cell)); row < Math.min(grid.height, Math.ceil((top + height) / cell)); row++) {
