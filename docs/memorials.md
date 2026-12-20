@@ -362,7 +362,10 @@ nor grave position. The walk keeps its existing estimated stones.
 
 A verified notice that places the burial in another cemetery is listed in
 `reports/burial-place-conflicts.csv` and kept off the card until reviewed,
-because the stone, the Vincent link or the notice may be wrong.
+because the stone, the Vincent link or the notice may be wrong. A `verified`
+row in `decisions.csv` for that notice and person is the review: it puts the
+citation back on the card. Use it when the OCR ran two notices together and
+the burial was read from the other one.
 
 `survey_cards` writes only citation metadata for verified notices:
 publication, date, page, notice type, an archive viewer URL and

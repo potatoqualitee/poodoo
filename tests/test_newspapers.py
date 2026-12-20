@@ -289,6 +289,19 @@ class BuildTests(unittest.TestCase):
         self.assertIn('newspapers', cards(self.root, research=self.paths['target'])['A-2-1'])
         self.assertNotIn('newspapers', cards(self.root)['A-2-1'], 'the published directory never carries newspapers')
 
+    def test_reviewed_notice_overrides_another_cemetery(self):
+        with closing(self.run_build()) as db:
+            leo = db.execute("SELECT article_id FROM articles WHERE name_raw='Leo Datewrong'").fetchone()[0]
+        self.paths['decisions'].write_text(f'article_id,target,decision,note\n{leo},survey:5,verified,two notices in one segment\n',
+                                           encoding='utf-8')
+        with closing(self.run_build()) as db:
+            # As if the burial had been read from a neighbouring notice in the same segment.
+            db.execute("UPDATE articles SET burial_class='other_cemetery'")
+            db.commit()
+        exported = cards(self.root, research=self.paths['target'])
+        self.assertEqual([s['published'] for s in exported['A-3-1']['newspapers']], ['1961-06-14'], 'reviewed by hand')
+        self.assertNotIn('newspapers', exported['A-1-1'], 'matched by rule, still waits for review')
+
 
 class PublishTests(unittest.TestCase):
     def test_directory_people_carry_only_citations(self):

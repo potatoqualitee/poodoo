@@ -11524,6 +11524,24 @@
  ],
  "1324,384": [
   {
+   "text": "Gladys Mire",
+   "reported": false,
+   "years": [
+    "1919"
+   ],
+   "newspapers": [
+    {
+     "id": "np-78c8dfbc0e8e",
+     "type": "newspaper",
+     "category": "obituary",
+     "publisher": "Kaplan Herald",
+     "published": "2002-07-24",
+     "page": "2",
+     "url": "https://vermilion.advantage-preservation.com/viewer/?fn=kaplan_herald_usa_louisiana_kaplan_20020724_english_2&df=1&dt=1"
+    }
+   ]
+  },
+  {
    "text": "Victor Adams",
    "newspapers": [
     {

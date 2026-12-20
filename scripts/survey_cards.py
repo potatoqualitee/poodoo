@@ -36,7 +36,11 @@ def newspaper_sources(database):
             JOIN articles a ON a.source_id=s.source_id
             WHERE ps.status='verified' AND s.source_type='newspaper' AND p.survey_line IS NOT NULL
               -- A notice that places the burial in another cemetery waits for review (burial-place-conflicts.csv).
-              AND a.burial_class NOT IN ('other_cemetery', 'holy_rosary_church_burial_elsewhere')
+              -- A reviewer's verified decision for this person settles it, for instance when OCR
+              -- ran two notices together and the burial was read from the other one.
+              AND (a.burial_class NOT IN ('other_cemetery', 'holy_rosary_church_burial_elsewhere')
+                   OR EXISTS (SELECT 1 FROM matches m WHERE m.article_id=a.article_id AND m.target=ps.person_id
+                              AND m.status='verified' AND m.decided_by='manual'))
             ORDER BY p.survey_line, s.published, s.publisher, CAST(s.page AS INTEGER), s.page, s.source_id""").fetchall()
         for line, sid, article, kind, publisher, published, page, url in rows:
             if not trusted(url, ARCHIVE_HOST):
