@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { route, walkable } from '../game/src/route';
-import { clearOfMemorials, fixtures, roadsideCross, stones, walkwayCross } from '../game/src/cemetery';
+import { clearOfMemorials, fixtures, placed as drawnAt, roadsideCross, stoneByKey, stones, walkwayCross } from '../game/src/cemetery';
+import alignment from '../world/holy-rosary-alignment.json' with { type: 'json' };
 import { expect, test, type Page } from '@playwright/test';
 import { canStand } from '../game/src/collision';
 import grid from '../world/generated/holy-rosary-tiles.json' with { type: 'json' };
@@ -53,7 +54,7 @@ test('walk around a mapped tree', async ({ page }, testInfo) => {
     const start = placed(stone);
     const span = start && Math.max(640, 32 * (Math.max(Math.abs(start[0] - behind[0]), Math.abs(start[1] - behind[1])) + 12));
     if (start && route(start[0], start[1], behind[0], behind[1], span).length) {
-      plan = { key: stone.x + ',' + stone.y, start, behind, past };
+      plan = { key: stone.key, start, behind, past };
       break;
     }
   }
@@ -315,6 +316,35 @@ test('the published walk includes individual memorials without private survey re
   expect(forms.every(f => Object.keys(f).every(k => allowed.has(k)))).toBe(true);
   expect(roadsideCross).toBeTruthy();
   expect(walkable(roadsideCross!.x/16, roadsideCross!.y/16)).toBe(false);
+});
+
+// Straightened rows redraw stones in their aerial columns. Each keeps its
+// original key, so names, carvings, heights and links still find it.
+test('straightened stones keep their keys and stay clear of each other', () => {
+  const entries = Object.entries(alignment.stones as Record<string, number[]>);
+  expect(entries.length).toBeGreaterThan(2500);
+  for (const [key, [x, y, length, width]] of entries) {
+    const stone = stoneByKey.get(key)!;
+    expect(stone, key).toBeTruthy();
+    expect([stone.x, stone.y, stone.length, stone.width, stone.angle]).toEqual([x, y, length, width, 0]);
+    const [kx, ky] = key.split(',').map(Number);
+    expect(drawnAt([kx, ky])).toEqual([x, y]);
+    // Most move well under a metre. A stone whose estimate sat on walk
+    // concrete the aerial shows clear may take a free row up to 3 m away.
+    expect(Math.hypot(x - kx, y - ky), key).toBeLessThanOrEqual(24);
+  }
+  expect(stoneByKey.size).toBe(stones.length);
+  const moved = new Set(entries.map(([key]) => key));
+  const box = (s: typeof stones[number]) => [s.x - s.length/2, s.y - s.width/2, s.x + s.length/2, s.y + s.width/2];
+  for (const a of stones) {
+    if (!moved.has(a.key)) continue;
+    const [l, t, r, b] = box(a);
+    for (const other of stones) {
+      if (other === a || Math.abs(other.x - a.x) > 40 || Math.abs(other.y - a.y) > 30) continue;
+      const [l2, t2, r2, b2] = box(other);
+      expect(l < r2 && l2 < r && t < b2 && t2 < b, a.key + ' overlaps ' + other.key).toBe(false);
+    }
+  }
 });
 
 test('the flag, paired monument and section boards leave room for visitors', () => {

@@ -10,6 +10,7 @@ import { headstones, inscriptions } from './inscription';
 import { walkingMarker } from './headstone-art';
 import corrections from '../../world/holy-rosary-corrections.json' with { type: 'json' };
 import directory from '../../world/holy-rosary-memorials.json' with { type: 'json' };
+import alignment from '../../world/holy-rosary-alignment.json' with { type: 'json' };
 
 const [west, north] = grid.origin_northwest_m;
 const scale = 16 / grid.cell_metres;
@@ -62,6 +63,10 @@ export const walkwayCross = { x: eastPx(222), y: southPx(849) };
 declare const __STREET_FORMS__: Record<string, StreetForm> | null;
 const streetForms = typeof __STREET_FORMS__ === 'undefined' ? null : __STREET_FORMS__;
 type Stone = {
+  // The stone's identity: its original walking-pixel centre. Names, carvings,
+  // laser heights, inscriptions, links and reports all use this key, even when
+  // the straightened rows draw the stone somewhere else.
+  key: string;
   form?: StreetForm;
   survey?: { height: number; endRise: number };
   x: number;
@@ -91,10 +96,16 @@ const lines = [...detail.roads, ...detail.walks, ...corrections.walks].map(([a,b
   width: i < detail.roads.length ? 44 : metres ? Math.round(metres*scale) : 12
 }));
 
-function addStone(data: Omit<Stone, 'tone' | 'survey' | 'named'>) {
+// Straightened rows redraw a stone in its aerial column and row without
+// touching its key: [x, y, length, width, angle] in walking pixels.
+const aligned = alignment.stones as Record<string, number[]>;
+function addStone(data: Omit<Stone, 'tone' | 'survey' | 'named' | 'key'>) {
+  const key = data.x + ',' + data.y;
   const survey = data.form ? undefined : surfaces.get(data.y*grid.width*16+data.x);
-  const stone = { ...data, survey, named: namedKeys.has(data.x + ',' + data.y),
+  const placed = estimates ? undefined : aligned[key];
+  const stone = { ...data, key, survey, named: namedKeys.has(key),
     tone: Math.max(0, Math.min(5, Math.round((data.gray-140)/22))) };
+  if (placed) [stone.x, stone.y, stone.length, stone.width, stone.angle] = placed;
   stones.push(stone);
   const row = Math.floor(stone.y/16), half = stone.length/2+2;
   for (let j = row-1; j <= row+1; j++) {
@@ -134,6 +145,13 @@ if (estimates) {
 }
 for (const [x,y,length,width,angle,gray,form] of corrections.stones as RecordRow[]) {
   addStone({ x, y, length, width, angle, gray, form });
+}
+
+export const stoneByKey = new Map(stones.map(stone => [stone.key, stone]));
+// Where a stone named by its key is drawn. Unknown keys stay where they are.
+export function placed(marker: number[]) {
+  const stone = stoneByKey.get(marker.join(','));
+  return stone ? [stone.x, stone.y] : marker;
 }
 
 // Use the same stepped edge for foot collisions and the stone's ground contact.
@@ -387,7 +405,7 @@ const granite: Record<string, string> = {
 // sits mid-slab and keeps a few pixels of room. A carved design such as the
 // fairy and palette slant covers its plate, so it keeps the small one.
 function plateSize(stone: Stone, plate: number) {
-  if (plate < 2 || !stone.named || inscriptions[stone.x + ',' + stone.y]?.design) return 1;
+  if (plate < 2 || !stone.named || inscriptions[stone.key]?.design) return 1;
   const room = stone.length/2 - (stone.form?.standing ? 5 : 2);
   return Math.max(1, Math.min(2, Math.floor(room/4), Math.floor((stone.width-2)/2)));
 }
@@ -433,7 +451,7 @@ function monument(ctx: CanvasRenderingContext2D, x: number, y: number, stone: St
     box(front,u,v,2,d);
     box(light,u,v,3,1);
   }
-  const recipe = headstones[stone.x + ',' + stone.y];
+  const recipe = headstones[stone.key];
   if (stone.named) {
     // Brass plate on the foot end of the top surface, clear of the marker.
     // A reviewed headstone stands at the east end unless recorded on the west.
@@ -444,7 +462,7 @@ function monument(ctx: CanvasRenderingContext2D, x: number, y: number, stone: St
     box('#d9a441',u,v,4*plate,2*plate);
     box('#ffe39a',u,v,3*plate,plate);
   }
-  if (inscriptions[stone.x + ',' + stone.y]?.design === 'fairy-palette') {
+  if (inscriptions[stone.key]?.design === 'fairy-palette') {
     const right = left + length;
     artistSlant.forEach((row, j) => {
       for (let i=0; i<row.length; i++) {
@@ -461,9 +479,11 @@ function monument(ctx: CanvasRenderingContext2D, x: number, y: number, stone: St
     const west = (recipe.end ?? stone.form?.end) === 'W';
     // One wide monument over two mapped plots stands once, on the seam. The
     // southern plot draws it, after its northern neighbour.
+    // Compare keys to choose the plot that draws, and drawn rows for the seam.
     const pair = recipe.shared && headstones[recipe.shared] ? recipe.shared.split(',').map(Number) : undefined;
-    if (pair && (pair[1] > stone.y || (pair[1] === stone.y && pair[0] > stone.x))) return;
-    const lift = pair ? Math.max(-12, Math.round((pair[1] - stone.y) / 2)) : 0;
+    const [ownX, ownY] = stone.key.split(',').map(Number);
+    if (pair && (pair[1] > ownY || (pair[1] === ownY && pair[0] > ownX))) return;
+    const lift = pair ? Math.max(-12, Math.round((placed(pair)[1] - stone.y) / 2)) : 0;
     const u = west ? left + 1 : left + length - wide - 1;
     const v = offset(u + (wide >> 1)) - h - high + 2 + lift;
     sprite.grid.forEach((row, j) => {

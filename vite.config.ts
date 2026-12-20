@@ -39,6 +39,7 @@ export default defineConfig(({command, isPreview}) => ({
       resolve('world/holy-rosary-inscriptions.json'),
       resolve('world/holy-rosary-scene.json'), resolve('world/holy-rosary-relief.json'),
       resolve('world/holy-rosary-corrections.json'),
+      resolve('world/holy-rosary-alignment.json'),
       resolve('art-direction/h3-lane-v03')] },
   },
   build: {

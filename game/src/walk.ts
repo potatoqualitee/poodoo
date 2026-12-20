@@ -1,4 +1,4 @@
-import { cemeteryGround, cemeteryObjects, outlineStone, stones } from './cemetery';
+import { cemeteryGround, cemeteryObjects, outlineStone, placed, stoneByKey as byKey } from './cemetery';
 import { cards, setupCards, setupArrival } from './memorial-card';
 import { headstones } from './inscription';
 import { hasSources } from './obituary-sources';
@@ -36,12 +36,11 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
   // The stone whose card is open, or the one chosen with Walk here, and the
   // stone under the pointer or finger before its card opens.
   let highlighted = '', hovered = '';
-  const byKey = new Map(stones.map(stone => [stone.x + ',' + stone.y, stone]));
   const closeCard = setupCards(canvas, () => active === 'rosary'
     ? cameraOrigin() : undefined,
     (entry, marker) => {
       stopWalking();
-      arrival.show(entry, marker, () => visit({entry, name: entry.text, marker, stop: marker.map(n => n/cell)}));
+      arrival.show(entry, marker, () => visit({entry, name: entry.text, marker, stop: placed(marker).map(n => n/cell)}));
     },
     marker => walkToStone(marker),
     key => {
@@ -107,8 +106,10 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     return [x,y];
   }, visit);
   // Leave the east-end carving and the highlighted slab visible to the right
-  // of the visitor, whether walking here or opening a direct link.
-  function viewingPoint([px,py]: number[]): [number, number] | undefined {
+  // of the visitor, whether walking here or opening a direct link. Markers
+  // are stone keys; the straightened rows may draw the stone elsewhere.
+  function viewingPoint(marker: number[]): [number, number] | undefined {
+    const [px,py] = placed(marker);
     const u = (px - 24) / cell, v = py / cell;
     if (walkable(u,v)) return [u,v];
   }
@@ -128,10 +129,11 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
   }
   // Try the closest clear ground around the stone first; give up after a
   // few rings rather than flooding the whole cemetery for every candidate.
-  function walkToStone([px, py]: number[]) {
+  function walkToStone(marker: number[]) {
     if (active !== 'rosary') return;
     stopVisit();
-    const key = px + ',' + py;
+    const key = marker.join(',');
+    const [px, py] = placed(marker);
     let attempts = 0;
     for (let radius = 12; radius <= 64 && attempts < 4; radius += 6) {
       for (let i = 0; i < 16; i++) {
@@ -288,7 +290,7 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     const marked = highlighted && byKey.get(highlighted);
     if (marked) outlineStone(ctx, marked, left, top);
     if (destination) {
-      const [px,py] = destination.marker;
+      const [px,py] = placed(destination.marker);
       const radius = Math.max(destination.entry.inscription ? 17 : 12, canvas.width / 40);
       ctx.save();
       ctx.beginPath();
@@ -364,9 +366,9 @@ export function createWalk(canvas: HTMLCanvasElement, startWide = false) {
     button.addEventListener('lostpointercapture', release);
   });
   function focusStone(key: string, index: number) {
-    const stone = stones.find(s => s.x + ',' + s.y === key);
+    const stone = byKey.get(key);
     if (!stone) return;
-    const marker = [stone.x, stone.y];
+    const marker = key.split(',').map(Number);
     const entries = cards[key] ?? [];
     const entry = entries[index] ?? (entries.length === 1 ? entries[0] : undefined);
     const name = entry?.matches[0]?.name || entry?.text || entries.map(e => e.text).join(' · ') || 'Stone ' + key;

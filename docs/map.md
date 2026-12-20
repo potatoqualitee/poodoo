@@ -109,9 +109,10 @@ photograph.
   block, from the aerial.
 - **Narrow walks in the older blocks.** Fifty 0.8 m concrete walks run north–south
   between the double grave rows of the six western and eastern blocks, every
-  7.5–7.8 m. Their centre lines come from the aerial's column profile, and
-  panorama 13 shows them between the rows. They stop at mapped roofs. The east
-  section between Irving and the east lane keeps its single central walk, plus a
+  7.6–7.75 m, or 7.4–8.25 m in the east block north of the lane. Their centre
+  lines are fitted to the concrete in the aerial (see the straightened rows
+  below), and panorama 13 shows them between the rows. They stop at mapped
+  roofs. The east section between Irving and the east lane keeps its single central walk, plus a
   short stub north of it. The detail walk on the east block's centre moves from
   286 m to 284.8 m east, the aerial's centre line, off a column of stones.
 - **Central walk south of the cross (held).** Panorama 47 shows the central walk
@@ -126,8 +127,55 @@ photograph.
   west, at most 1 m, where they fit (19); the rest straddled walk concrete the
   aerial shows clear and are dropped (80). Named stones, reviewed headstones,
   stones with a laser-survey height and stones the private headstone review
-  matched to a visible marker stay for review, including 76 that still reach
-  into a narrow walk.
+  matched to a visible marker were kept for review; the straightened rows below
+  now move every one of them off the narrow walks.
+- **Straightened rows.** The older blocks were drawn from individual slab
+  estimates, which left each stone up to about half a metre off its neighbours.
+  [`holy-rosary-alignment.json`](../world/holy-rosary-alignment.json) redraws
+  2,879 of them on the grid the 2023 aerial shows, block by block:
+  1. *Walks.* In each block of narrow walks, a low-percentile column profile of
+     the aerial shows the concrete as a bright plateau. One regular comb per
+     block fits it with a pitch of about 7.63 m (25 ft); the irregular east
+     block north of the lane is fitted walk by walk. The walks are redrawn on
+     those centre lines, north–south on whole walking pixels. The aerial
+     suggests leans under 1°, within the scatter of the same fit on the roads,
+     so rows stay square.
+  2. *Columns.* Each bay holds two columns. The aerial's shadow lines and the
+     stones' own end positions agree within about 0.15 m: the west column
+     starts about 1.3 m east of its walk's centre line, and the two columns
+     meet back to back about 0.2 m east of the bay centre. Each column gets one length (2.5–3 m)
+     and one centre line. Stones under about 70% of the column length keep
+     their length and stand against the back-to-back line. The three central
+     blocks have single columns on a comb of about 3.9 m either side of the
+     222 m walk.
+  3. *Rows.* Stones in a column sit on a 1.52 m (5 ft) row pitch with a phase
+     fitted per block, which drifts by up to about 0.9 m across a block as the
+     aerial's rows do. The central blocks fit a block-wide phase poorly, so each
+     of their columns takes its own phase. Row order is preserved, each stone
+     takes the nearest free row, and a slab too wide for its row is narrowed to
+     keep a 0.25 m gap. Angles become 0.
+  4. *Limits.* Most moves stay within 1 m (median 0.28 m, 90% under 0.8 m).
+     Where the evidence is doubtful, alignment wins. A stone whose estimate overlapped a neighbour
+     or sat on walk concrete the aerial shows clear takes the nearest free row
+     up to 2 m away, or 3 m for one on a walk. Twenty-two stones with no free row
+     keep their estimated place. A private list under `review/` records every
+     move over 1 m and every stone held.
+  5. *Northeast block.* The rebuilt block already stands on straight columns.
+     One run of nine stones in column x 1657, from key `1657,408` south to
+     `1657,503` and including marker `1660,481`, sat about half a row north of
+     the stones back to back with it, so the aerial's stone tops fell between
+     them. A grass bed to the north and the 2 m walk to the south leave room
+     for nine rows at about 1.45 m. The run is redrawn evenly between them,
+     0.1–0.6 m south, on the rows of the column back to back with it, and
+     `1660,481` also moves 3 px west onto the column line. The rest of the
+     block is unchanged.
+
+  A straightened stone keeps its key, the walking-pixel centre it had in the
+  scene or corrections. Names, newspapers, reviewed headstones, laser heights,
+  inscriptions, `#holy-rosary/KEY` links and correction reports all use that
+  key. The walk draws the stone at its aligned place, and search, walking,
+  arrival and the memorial card look up where the key is drawn. Local survey
+  drafts ignore the file.
 
 The walk does not draw the board fence with brick pillars beside the main road
 north of the west lane (panoramas 04 and 05). It lies outside the walkable

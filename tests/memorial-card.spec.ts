@@ -99,7 +99,8 @@ test('inspect a stone offline and dismiss the card', async ({page,context}, info
 
 // A pointer on the grass just beside a small named stone still selects it.
 test('select a named stone from beside it, then walk there', async ({page,context}, info) => {
-  const stone = stones.find(s => s.x === 1253 && s.y === 647)!;
+  // Look the stone up by its key: straightened rows may draw it elsewhere.
+  const stone = stones.find(s => s.key === '1253,647')!;
   expect(stone.named).toBe(true);
   const gap = (x: number, y: number, s: typeof stone) =>
     Math.hypot(Math.max(0, Math.abs(x - s.x) - s.length/2), Math.max(0, Math.abs(y - s.y) - s.width/2));

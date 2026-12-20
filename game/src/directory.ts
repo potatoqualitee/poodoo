@@ -2,6 +2,7 @@ import type { Entry } from './memorial-card';
 import { headstones, headstoneThumbnail } from './inscription';
 import { hasSources } from './obituary-sources';
 import { recordedAs, sourceLinks, textLine } from './survey-label';
+import { placed } from './cemetery';
 
 export type Memorial = { name: string; marker: number[]; stop: number[]; entry: Entry };
 type Survey = Record<string, Entry[]>;
@@ -15,7 +16,8 @@ export function surveyDirectory(cards: Survey): Memorial[] {
       if (entry.surveyNote && !entry.matches.length) continue;
       const name = entry.text.trim();
       if ((!entry.reported && !hasSources(entry)) || !name || !/\p{L}/u.test(name)) continue;
-      people.push({ entry, name, marker, stop: marker.map(n => n/16) });
+      // The marker is the stone's key; walk to where the stone is drawn.
+      people.push({ entry, name, marker, stop: placed(marker).map(n => n/16) });
     }
   }
   return people.sort((a,b) => a.name.localeCompare(b.name));

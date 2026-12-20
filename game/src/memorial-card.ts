@@ -209,7 +209,7 @@ export function setupCards(canvas: HTMLCanvasElement, origin: () => number[] | u
     const x = start[0] + Math.floor(e.offsetX * perPixel);
     const y = start[1] + Math.floor(e.offsetY * canvas.height / canvas.clientHeight);
     const stone = stoneNear(x, y, (e.pointerType === 'touch' ? reach.touch : reach.mouse) * perPixel);
-    return stone ? [stone.x,stone.y].join(',') : '';
+    return stone ? stone.key : '';
   }
   canvas.addEventListener('pointermove', e => {
     if (e.pointerType === 'touch' || e.buttons) return;
