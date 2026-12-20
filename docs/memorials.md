@@ -249,6 +249,33 @@ The same run writes `world/holy-rosary-findagrave.json` for the walk.
   Earlier deaths missing from the survey stay out of the walk: most are the same
   person spelled or dated differently.
 
+## Other sources for burials after 1997
+
+The December 2026 search found no public record of plot locations after the
+1997 survey other than Find a Grave's plot notes. The export has 2,445 memorials
+for deaths from 1997 on. Of those, 698 carry a plot note: 610 give a section and
+row, 79 name only the catacomb or a mausoleum and 9 use other wording. A few of these
+name sections the survey never had, such as "Assumption Section, Row 15, Lot 229N",
+St Jude, Immaculata, Visitation and Southwest. Those sections are probably the
+newer ground north of the lanes, but no public map shows where they are. Here is
+what else was checked.
+
+| Source | Result |
+| --- | --- |
+| [VA Nationwide Gravesite Locator data](https://catalog.data.gov/dataset/nationwide-gravesite-locator) (CC0, last updated November 2022) | 199 veterans in Kaplan whose cemetery name is a spelling of Holy Rosary or "Kaplan Cemetery". 183 died from 1997 on. 157 of the 199 match a Find a Grave memorial by name and death date, so "Kaplan Cemetery" means Holy Rosary there too. Section, row and site are blank for every record, so these records confirm a burial but give no location. The extract and the matches are in `review/holy-rosary-db/va/`. |
+| BillionGraves, Holy Rosary Cemetery (44717) | Only 6 headstones. Nearby Kaplan cemeteries have fewer than 10 each. |
+| Parish website, Funerals & Cemeteries | No map or burial list. The office bills annual care by plot, so its plot register is the authoritative record. It isn't public. Request it from the parish office. |
+| Vincent obituaries, Kaplan Herald notices | Searched locally for section, row, lot, crypt and niche wording. None gives a plot at Holy Rosary. |
+| USGenWeb Vermilion archives | Lists Edwin Hebert's July 1998 transcription, probably the source of `review/holros.txt`. The server didn't answer during the search. |
+| FamilySearch catalog, "Holy Rosary Catholic Cemetery records" | Opening the catalog requires a FamilySearch sign-in. Not checked. |
+| Louisiana death index | Covers deaths through 1975 only. |
+
+Two leads remain open. About one memorial in ten carries GPS coordinates on its
+Find a Grave page, but the export leaves them out. Saving those pages by hand,
+as the search pages were saved, would give real positions, including for the
+named northern sections. Second, the Find a Grave headstone photos could be
+compared with the June 2022 panoramas.
+
 ## Automatic Vincent updates
 
 The **Vincent memorials** workflow runs daily at 10:23 UTC on GitHub.
