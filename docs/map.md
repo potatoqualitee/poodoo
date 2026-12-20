@@ -132,7 +132,7 @@ photograph.
 - **Straightened rows.** The older blocks were drawn from individual slab
   estimates, which left each stone up to about half a metre off its neighbours.
   [`holy-rosary-alignment.json`](../world/holy-rosary-alignment.json) redraws
-  2,891 of them on the grid the 2023 aerial shows, block by block:
+  2,892 of them on the grid the 2023 aerial shows, block by block:
   1. *Walks.* In each block of narrow walks, a low-percentile column profile of
      the aerial shows the concrete as a bright plateau. One regular comb per
      block fits it with a pitch of about 7.63 m (25 ft); the irregular east
@@ -157,7 +157,7 @@ photograph.
   4. *Limits.* Most moves stay within 1 m (median 0.28 m, 90% under 0.8 m).
      Where the evidence is doubtful, alignment wins. A stone whose estimate overlapped a neighbour
      or sat on walk concrete the aerial shows clear takes the nearest free row
-     up to 2 m away, or 3 m for one on a walk. Eleven stones with no free row
+     up to 2 m away, or 3 m for one on a walk. Ten stones with no free row
      keep their estimated place. A private list under `review/` records every
      move over 1 m and every stone held.
   5. *Northeast block.* The rebuilt block already stands on straight columns.
